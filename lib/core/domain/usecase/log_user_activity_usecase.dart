@@ -3,7 +3,6 @@ import 'package:opennutritracker/core/domain/usecase/add_tracked_day_usecase.dar
 import 'package:opennutritracker/core/domain/usecase/add_user_activity_usercase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
-import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 
 /// Writes an activity and raises the day's budget by what it burned — the
@@ -60,11 +59,27 @@ class LogUserActivityUsecase {
       );
     }
     await _addTrackedDayUsecase.increaseDayCalorieGoal(day, caloriesBurned);
+    // The burned energy raises the goal in the user's own split, not the
+    // 60/25/15 default. Crediting the default against a goal built on the
+    // user's split made the Diary's macro targets climb more slowly than the
+    // kcal target beside them, so the same day read differently on Home and
+    // in the Diary.
+    final raisedKcalGoal = await _getKcalGoalUsecase.getKcalGoal();
     await _addTrackedDayUsecase.increaseDayMacroGoals(
       day,
-      carbsAmount: MacroCalc.getTotalCarbsGoal(caloriesBurned),
-      fatAmount: MacroCalc.getTotalFatsGoal(caloriesBurned),
-      proteinAmount: MacroCalc.getTotalProteinsGoal(caloriesBurned),
+      carbsAmount: await _getMacroGoalUsecase.getCarbsGoal(raisedKcalGoal) -
+          await _getMacroGoalUsecase.getCarbsGoal(
+            raisedKcalGoal - caloriesBurned,
+          ),
+      fatAmount: await _getMacroGoalUsecase.getFatsGoal(raisedKcalGoal) -
+          await _getMacroGoalUsecase.getFatsGoal(
+            raisedKcalGoal - caloriesBurned,
+          ),
+      proteinAmount:
+          await _getMacroGoalUsecase.getProteinsGoal(raisedKcalGoal) -
+              await _getMacroGoalUsecase.getProteinsGoal(
+                raisedKcalGoal - caloriesBurned,
+              ),
     );
   }
 }

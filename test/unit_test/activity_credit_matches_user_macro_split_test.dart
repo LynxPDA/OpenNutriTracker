@@ -64,7 +64,8 @@ void main() {
   late GetTrackedDayUsecase getTrackedDayUsecase;
 
   setUp(() async {
-    registerHiveAdaptersOnce();
+    // Never `Hive.init('.')`: that writes the boxes into the repository.
+    initHiveInTempDir();
     final suffix = DateTime.now().microsecondsSinceEpoch;
     configBox = await Hive.openBox<ConfigDBO>('cfg_$suffix');
     activityBox = await Hive.openBox<UserActivityDBO>('act_$suffix');
@@ -140,8 +141,13 @@ void main() {
     );
 
     // What Home shows: the base goal, raised by the burned energy, scaled by
-    // the user's split.
-    final homeKcalGoal = await getKcalGoalUsecase.getKcalGoal();
+    // the user's split. The activity was logged on `_day`, but `getKcalGoal`
+    // sums the *current* logical day when it is not told which, so the day's
+    // own activities have to be named — otherwise this compares a day raised
+    // by 300 kcal against a goal that never saw them.
+    final homeKcalGoal = await getKcalGoalUsecase.getKcalGoal(
+      totalKcalActivitiesParam: burnedKcal,
+    );
     final homeProteinGoal = await getMacroGoalUsecase.getProteinsGoal(
       homeKcalGoal,
     );
