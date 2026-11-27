@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/utils/app_locale.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_food_data_source.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
@@ -15,9 +16,16 @@ void main() {
 
     setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
+      // The table names each row in the app's language, so the language has
+      // to be Russian for a Russian query to come back with the Russian name.
+      // Without this the harness reports `en` and "греч" resolves to
+      // "Buckwheat flakes".
+      AppLocale.select('ru');
       source = BundledFoodDataSource(rootBundle);
       await source.load();
     });
+
+    tearDownAll(() => AppLocale.select(null));
 
     test('loads the shipped table', () {
       expect(source.isLoaded, isTrue);

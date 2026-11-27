@@ -99,10 +99,23 @@ class BundledFoodDataSource {
 
     // Intersect the posting lists, smallest first: the rarest token is the
     // cheapest way to shrink the candidate set.
+    //
+    // A token matches every word it is a *prefix* of, not only a whole one.
+    // The index is keyed by whole words, so a plain lookup made "греч" miss
+    // "гречка", "курин" miss "курица" and "buckwheat" miss nothing only
+    // because that word happens to be complete — a typed search stopped
+    // working after three letters.
     final postings = <List<_BundledFood>>[];
     for (final token in tokens) {
-      final hits = index[token];
-      if (hits == null) return const [];
+      final hits = <_BundledFood>[];
+      final seen = <_BundledFood>{};
+      for (final entry in index.entries) {
+        if (!entry.key.startsWith(token)) continue;
+        for (final food in entry.value) {
+          if (seen.add(food)) hits.add(food);
+        }
+      }
+      if (hits.isEmpty) return const [];
       postings.add(hits);
     }
     postings.sort((a, b) => a.length.compareTo(b.length));
