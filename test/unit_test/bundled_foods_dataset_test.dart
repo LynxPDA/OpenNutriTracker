@@ -132,12 +132,31 @@ void main() {
       final protein = (food['protein'] as num).toDouble();
       final fat = (food['fat'] as num).toDouble();
       final carbs = (food['carbs'] as num).toDouble();
-      final implied = 4 * protein + 9 * fat + 4 * carbs;
-      final drift = (implied - kcal).abs();
+      final fibre = (food['fiber'] as num?)?.toDouble() ?? 0;
+      final alcohol = (food['alcohol'] as num?)?.toDouble() ?? 0;
+      // Two readings of the same row, because the catalogue holds both kinds:
+      // a row whose carbohydrate is a total (fibre inside it, so fibre is
+      // charged 2 kcal/g rather than 4) and a row whose carbohydrate is what
+      // the body absorbs (so the plain Atwater sum is the right one). A row
+      // that satisfies neither is the defect this test exists to catch.
+      final total = 4 * protein +
+          9 * fat +
+          2 * (carbs > fibre ? fibre : carbs) +
+          4 * (carbs > fibre ? carbs - fibre : 0) +
+          7 * alcohol;
+      final absorbed = 4 * protein +
+          9 * fat +
+          2 * fibre +
+          4 * carbs +
+          7 * alcohol;
       final allowed = kcal * 0.30 > 20 ? kcal * 0.30 : 20.0;
+      final totalDrift = (total - kcal).abs();
+      final absorbedDrift = (absorbed - kcal).abs();
+      final drift = totalDrift < absorbedDrift ? totalDrift : absorbedDrift;
       expect(drift, lessThanOrEqualTo(allowed),
           reason: '${food['id']} states $kcal kcal, macros imply '
-              '${implied.toStringAsFixed(0)}');
+              '${total.toStringAsFixed(0)} (total carbs) or '
+              '${absorbed.toStringAsFixed(0)} (absorbed carbs)');
     }
   });
 
@@ -186,8 +205,13 @@ void main() {
   });
 
   test('the table stays small enough to be worth bundling', () {
+    // A guard against a rebuild silently dragging in an order of magnitude
+    // more rows, not a target. The table is read once into memory at startup
+    // and indexed there; 3 MB of JSON is roughly 6 MB of strings and maps,
+    // which a phone carries without noticing. Rows that carry a full
+    // micronutrient panel are what the extra weight buys.
     final bytes = File('assets/data/bundled_foods.json').lengthSync();
-    expect(bytes, lessThan(2 * 1024 * 1024),
+    expect(bytes, lessThan(4 * 1024 * 1024),
         reason: 'the table grew to ${(bytes / 1024).round()} KB');
   });
 }

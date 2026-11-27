@@ -7,7 +7,7 @@
 library;
 
 /// Atwater coefficients, kcal per gram.
-const kProtein = 4.0, kFat = 9.0, kCarbs = 4.0, kFibre = 2.0;
+const kProtein = 4.0, kFat = 9.0, kCarbs = 4.0, kFibre = 2.0, kAlcohol = 7.0;
 
 /// Energy the macros imply, in kcal per 100 g.
 ///
@@ -16,14 +16,24 @@ const kProtein = 4.0, kFat = 9.0, kCarbs = 4.0, kFibre = 2.0;
 /// already counted the fibre inside it, and charging all of it at 4
 /// double-counts. When the source does not report fibre the term is simply
 /// zero, which is the plain Atwater sum.
+///
+/// [alcohol] is ethanol in grams per 100 g, charged at its own 7 kcal/g. A
+/// drink that reports 33 g of ethanol and no carbohydrate is still 235 kcal,
+/// and without this term every wine and spirit in a catalogue fails the
+/// energy check for a reason that has nothing to do with a wrong number.
 double atwaterKcal({
   required double protein,
   required double fat,
   required double carbs,
   double fibre = 0,
+  double alcohol = 0,
 }) {
   final netCarbs = carbs - fibre < 0 ? 0.0 : carbs - fibre;
-  return protein * kProtein + fat * kFat + netCarbs * kCarbs + fibre * kFibre;
+  return protein * kProtein +
+      fat * kFat +
+      netCarbs * kCarbs +
+      fibre * kFibre +
+      alcohol * kAlcohol;
 }
 
 /// How far the stated energy may sit from the energy its macros imply.
@@ -44,12 +54,14 @@ bool atwaterHolds({
   required double fat,
   required double carbs,
   double fibre = 0,
+  double alcohol = 0,
 }) {
   final implied = atwaterKcal(
     protein: protein,
     fat: fat,
     carbs: carbs,
     fibre: fibre,
+    alcohol: alcohol,
   );
   final drift = (implied - kcal).abs();
   final relative = kcal * atwaterTolerance;

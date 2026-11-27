@@ -82,8 +82,13 @@ void main(List<String> args) {
       names[key] = id;
     }
 
-    if (!categories.contains(food['category'])) {
-      problems.add('$id: unknown category "${food['category']}"');
+    // A row may carry no category: most of the table was recovered row by row
+    // and has only a name and the numbers, and nothing renders from the
+    // category, so an absent one is a complete row. A present one has to be a
+    // value the renderer knows.
+    final category = food['category'];
+    if (category != null && !categories.contains(category)) {
+      problems.add('$id: unknown category "$category"');
     }
 
     double? number(String key) {
@@ -95,6 +100,8 @@ void main(List<String> args) {
     final protein = number('protein');
     final fat = number('fat');
     final carbs = number('carbs');
+    final alcohol = number('alcohol') ?? 0;
+    final fibre = number('fiber') ?? 0;
     if (kcal == null || protein == null || fat == null || carbs == null) {
       problems.add('$id: kcal/protein/fat/carbs are required');
       continue;
@@ -107,11 +114,34 @@ void main(List<String> args) {
       final sum = protein + fat + carbs;
       problems.add('$id: macros sum to ${sum.toStringAsFixed(1)} g per 100 g');
     }
-    if (!atwaterHolds(kcal: kcal, protein: protein, fat: fat, carbs: carbs)) {
+    // Two readings of the same row, because the table holds both kinds: a row
+    // whose carbohydrate is a total with fibre inside it, and a row whose
+    // carbohydrate is what the body absorbs with fibre reported beside it.
+    // The two differ only by how fibre's 2 kcal/g is charged, and a row that
+    // satisfies neither is the defect worth failing the build for.
+    final asTotal = atwaterHolds(
+      kcal: kcal,
+      protein: protein,
+      fat: fat,
+      carbs: carbs,
+      fibre: fibre,
+      alcohol: alcohol,
+    );
+    final asAbsorbed = atwaterHolds(
+      kcal: kcal,
+      protein: protein,
+      fat: fat,
+      carbs: carbs + fibre,
+      fibre: fibre,
+      alcohol: alcohol,
+    );
+    if (!asTotal && !asAbsorbed) {
       final implied = atwaterKcal(
         protein: protein,
         fat: fat,
         carbs: carbs,
+        fibre: fibre,
+        alcohol: alcohol,
       );
       problems.add('$id: Atwater ${implied.toStringAsFixed(0)} kcal vs '
           'stated ${kcal.toStringAsFixed(0)}');

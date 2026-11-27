@@ -117,4 +117,40 @@ void main() {
       expect(fake.byCode('builtin:absent'), isNull);
     });
   });
+
+  group('a nutrient the table carries reaches the screen', () {
+    late BundledFoodDataSource source;
+
+    setUpAll(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      AppLocale.select('ru');
+      source = BundledFoodDataSource(rootBundle);
+      await source.load();
+    });
+
+    tearDownAll(() => AppLocale.select(null));
+
+    test('every field the asset fills is a field the entity exposes', () {
+      // The asset is written by one tool and read by another. A key the reader
+      // does not map is a number the user paid for in download size and never
+      // sees — which is what had happened to fibre, sugars and saturated fat:
+      // the table carried them, the reader dropped them, and the diary panel
+      // showed zero for a food whose composition page lists them.
+      final row = source.byCode('builtin:ikra_iz_baklazhanov_konservy');
+      expect(row, isNotNull);
+      final n = row!.nutriments;
+      expect(n.fiber100, isNotNull, reason: 'fibre is in the table');
+      expect(n.sugars100, isNotNull, reason: 'sugars are in the table');
+      expect(n.saturatedFat100, isNotNull,
+          reason: 'saturated fat is in the table');
+      expect(n.vitaminA100, isNotNull);
+      expect(n.vitaminC100, isNotNull);
+      expect(n.niacin100, isNotNull);
+      // A field the table has no value for stays empty rather than becoming
+      // zero: an aubergine spread carries no cholesterol, and a row that said
+      // 0 mg would read as a measured zero.
+      expect(n.cholesterol100, isNull);
+      expect(n.vitaminD100, isNull);
+    });
+  });
 }
