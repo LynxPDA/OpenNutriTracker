@@ -782,6 +782,29 @@
   "mealKcalLabel": "kcal",
   "mealNameLabel": "Meal name",
   "mealNameValidationError": "Meal name must contain at least one letter",
+  "macroExceedsBaseQty": "{macro} cannot exceed base quantity ({qty} g/ml)",
+  "@macroExceedsBaseQty": {
+    "description": "Validation: one macro's grams are larger than the whole product quantity.",
+    "placeholders": {
+      "macro": {"type": "String"},
+      "qty": {"type": "String"}
+    }
+  },
+  "totalMacrosExceedBaseQty": "Total macros ({total} g) exceed base quantity ({qty} g)",
+  "@totalMacrosExceedBaseQty": {
+    "description": "Validation: the three macros add up to more than the whole product quantity.",
+    "placeholders": {
+      "total": {"type": "String"},
+      "qty": {"type": "String"}
+    }
+  },
+  "kcalTooHighForBaseQty": "Kcal value seems too high for {qty} g/ml",
+  "@kcalTooHighForBaseQty": {
+    "description": "Validation: 9 kcal per gram is the physical maximum, so more than that is a typo.",
+    "placeholders": {
+      "qty": {"type": "String"}
+    }
+  },
   "mealNutrientsPerQtyLabel": "Per {qty} {unit}",
   "mealNutrientsTotalLabel": "Total amount",
   "mealPatternFiveSmall": "Five-small",

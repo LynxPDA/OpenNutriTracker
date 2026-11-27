@@ -177,7 +177,7 @@
   "clearOffCacheConfirmContent": "Удаляет локально сохранённые результаты поиска и сканирования из Open Food Facts и FDC. Кэш восстановится автоматически по мере поиска и сканирования продуктов. На ваши свои продукты это не влияет.",
   "clearOffCacheConfirmTitle": "Очистить кэш?",
   "clearOffCacheLabel": "Очистить кэш",
-  "clearOffCacheSubtitle": "{count} элемент(ов) · {size}",
+  "clearOffCacheSubtitle": "{count, plural, one{{count} элемент} few{{count} элемента} many{{count} элементов} other{{count} элемента}} · {size}",
   "@clearOffCacheSubtitle": {
     "placeholders": {
       "count": {
@@ -203,7 +203,7 @@
   "csvImportContributeOffIosLink": "iOS",
   "csvImportContributeOffPrefix": "Есть штрихкод? Помогите всем — добавьте продукт в Open Food Facts:",
   "csvImportErrorLabel": "Не удалось прочитать CSV-файл. Проверьте формат и попробуйте снова.",
-  "csvImportPartialLabel": "Импортировано {imported} приём(ов) пищи; {skipped} строк(и) пропущено из-за некорректных данных.",
+  "csvImportPartialLabel": "Импортировано {imported, plural, one{{imported} приём} few{{imported} приёма} many{{imported} приёмов} other{{imported} приёма}} пищи; {skipped, plural, one{{skipped} строка} few{{skipped} строки} many{{skipped} строк} other{{skipped} строки}} пропущено из-за некорректных данных.",
   "@csvImportPartialLabel": {
     "placeholders": {
       "imported": {
@@ -214,7 +214,7 @@
       }
     }
   },
-  "csvImportSuccessLabel": "Импортировано {count} приём(ов) пищи.",
+  "csvImportSuccessLabel": "Импортировано {count, plural, one{{count} приём} few{{count} приёма} many{{count} приёмов} other{{count} приёма}} пищи.",
   "@csvImportSuccessLabel": {
     "placeholders": {
       "count": {
@@ -269,7 +269,7 @@
     }
   },
   "lowKcalWarningViewDisclaimer": "Посмотреть предупреждение",
-  "deleteSelectedRecipesConfirmTitle": "Удалить {count} рецепт(ов)?",
+  "deleteSelectedRecipesConfirmTitle": "Удалить {count, plural, one{{count} рецепт} few{{count} рецепта} many{{count} рецептов} other{{count} рецепта}}?",
   "@deleteSelectedRecipesConfirmTitle": {
     "placeholders": {
       "count": {
@@ -412,7 +412,7 @@
       }
     }
   },
-  "importMealConfirmTitle": "Импортировать {count} элемент(ов)?",
+  "importMealConfirmTitle": "Импортировать {count, plural, one{{count} элемент} few{{count} элемента} many{{count} элементов} other{{count} элемента}}?",
   "@importMealConfirmTitle": {
     "placeholders": {
       "count": {
@@ -425,7 +425,7 @@
   "importMealSuccessLabel": "Приём пищи импортирован",
   "importMealsCsvAction": "Импорт приёмов пищи (csv)",
   "importMealsJsonAction": "Импорт приёмов пищи (json)",
-  "importOffFetchFailedLabel": "Не удалось загрузить {count} элемент(ов) из OpenFoodFacts.",
+  "importOffFetchFailedLabel": "Не удалось загрузить {count, plural, one{{count} элемент} few{{count} элемента} many{{count} элементов} other{{count} элемента}} из OpenFoodFacts.",
   "@importOffFetchFailedLabel": {
     "placeholders": {
       "count": {
@@ -897,7 +897,7 @@
   "recipeImageReplace": "Заменить фото",
   "recipeImageTakePhoto": "Сделать фото",
   "recipeIngredientAmountLabel": "Количество",
-  "recipeIngredientCountLabel": "{count} ингредиент(ов)",
+  "recipeIngredientCountLabel": "{count, plural, one{{count} ингредиент} few{{count} ингредиента} many{{count} ингредиентов} other{{count} ингредиента}}",
   "@recipeIngredientCountLabel": {
     "placeholders": {
       "count": {

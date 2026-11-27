@@ -15,10 +15,6 @@ bundled_foods:
   dart run tools/bundled_foods/build.dart
   dart run tools/bundled_foods/validate.dart
 
-# Check the committed table without rebuilding it.
-check_bundled_foods:
-  dart run tools/bundled_foods/validate.dart
-
 # Check the bundled offline food table.
 #
 # The output (assets/data/bundled_foods.json) IS committed: a build must never

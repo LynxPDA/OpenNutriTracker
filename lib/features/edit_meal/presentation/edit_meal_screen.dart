@@ -875,15 +875,19 @@ class _EditMealScreenState extends State<EditMealScreen> {
         final enteredFat = double.tryParse(_fatTextController.text);
         final enteredProtein = double.tryParse(_proteinTextController.text);
 
+        // The three validation messages were English literals in a form
+        // that is otherwise fully translated, and the macro names beside
+        // them were English too.
         for (final entry in {
-          'Carbs': enteredCarbs,
-          'Fat': enteredFat,
-          'Protein': enteredProtein,
+          S.of(context).carbsLabel: enteredCarbs,
+          S.of(context).fatLabel: enteredFat,
+          S.of(context).proteinLabel: enteredProtein,
         }.entries) {
           if (entry.value != null && entry.value! > baseQty) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(
-                    '${entry.key} cannot exceed base quantity (${baseQty}g/ml)')));
+                    S.of(context).macroExceedsBaseQty(
+                        entry.key, baseQty.toStringAsFixed(0)))));
             return;
           }
         }
@@ -894,16 +898,18 @@ class _EditMealScreenState extends State<EditMealScreen> {
           final totalMacros = enteredCarbs + enteredFat + enteredProtein;
           if (totalMacros > baseQty * 1.05) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(
-                    'Total macros (${totalMacros.toStringAsFixed(1)}g) exceed base quantity (${baseQty.toStringAsFixed(0)}g)')));
+                content: Text(S.of(context).totalMacrosExceedBaseQty(
+                    totalMacros.toStringAsFixed(1),
+                    baseQty.toStringAsFixed(0)))));
             return;
           }
         }
 
         if (enteredKcal != null && enteredKcal > baseQty * 9) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(
-                  'Kcal value seems too high for ${baseQty.toStringAsFixed(0)}g/ml')));
+              content: Text(S
+                  .of(context)
+                  .kcalTooHighForBaseQty(baseQty.toStringAsFixed(0)))));
           return;
         }
 
