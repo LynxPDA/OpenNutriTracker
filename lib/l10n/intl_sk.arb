@@ -351,6 +351,8 @@
   "goalMaintainWeight": "Udržať hmotnosť",
   "gramMilliliterUnit": "g/ml",
   "gramUnit": "g",
+  "milligramUnit": "mg",
+  "microgramUnit": "µg",
   "heightLabel": "Výška",
   "homeLabel": "Domov",
   "homeFirstMealHint": "Klepnutím na + zaznamenáte svoje prvé jedlo alebo aktivitu",

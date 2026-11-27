@@ -352,6 +352,8 @@
   "goalMaintainWeight": "Gewicht halten",
   "gramMilliliterUnit": "g/ml",
   "gramUnit": "g",
+  "milligramUnit": "mg",
+  "microgramUnit": "µg",
   "heightLabel": "Größe",
   "homeLabel": "Startseite",
   "homeFirstMealHint": "Tippe auf +, um deine erste Mahlzeit oder Aktivität zu erfassen",

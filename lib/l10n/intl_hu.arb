@@ -363,6 +363,8 @@
   "goalMaintainWeight": "Súlyfenntartás",
   "gramMilliliterUnit": "g/ml",
   "gramUnit": "g",
+  "milligramUnit": "mg",
+  "microgramUnit": "µg",
   "heightLabel": "Magasság",
   "homeLabel": "Főoldal",
   "homeFirstMealHint": "Érintse meg a + gombot az első étkezés vagy tevékenység rögzítéséhez",

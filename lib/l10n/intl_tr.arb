@@ -351,6 +351,8 @@
   "goalMaintainWeight": "Kilo Koru",
   "gramMilliliterUnit": "g/ml",
   "gramUnit": "g",
+  "milligramUnit": "mg",
+  "microgramUnit": "µg",
   "heightLabel": "Boy",
   "homeLabel": "Ana Sayfa",
   "homeFirstMealHint": "İlk öğününü veya aktiviteni eklemek için + simgesine dokun",

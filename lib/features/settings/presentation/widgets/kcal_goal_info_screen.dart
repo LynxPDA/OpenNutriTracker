@@ -443,26 +443,26 @@ class _MacroCard extends StatelessWidget {
         const SizedBox(height: Dimens.spacing12),
         _FormulaText.raw(
           text: '${l10n.carbsLabel}: '
-              '${_macroLine(goalKcal, breakdown.carbsFractionGoal, MacroCalc.carbsKcalPerGram, breakdown.carbsGoalGrams)}\n'
+              '${_macroLine(goalKcal, breakdown.carbsFractionGoal, MacroCalc.carbsKcalPerGram, breakdown.carbsGoalGrams, l10n.gramUnit)}\n'
               '${l10n.fatLabel}: '
-              '${_macroLine(goalKcal, breakdown.fatsFractionGoal, MacroCalc.fatKcalPerGram, breakdown.fatsGoalGrams)}\n'
+              '${_macroLine(goalKcal, breakdown.fatsFractionGoal, MacroCalc.fatKcalPerGram, breakdown.fatsGoalGrams, l10n.gramUnit)}\n'
               '${l10n.proteinLabel}: '
-              '${_macroLine(goalKcal, breakdown.proteinsFractionGoal, MacroCalc.proteinKcalPerGram, breakdown.proteinsGoalGrams)}',
+              '${_macroLine(goalKcal, breakdown.proteinsFractionGoal, MacroCalc.proteinKcalPerGram, breakdown.proteinsGoalGrams, l10n.gramUnit)}',
         ),
         const Divider(height: Dimens.spacing20),
         _ValueRow(
           label: l10n.carbsLabel,
-          value: '${breakdown.carbsGoalGrams.toInt()} g',
+          value: '${breakdown.carbsGoalGrams.toInt()} ${S.of(context).gramUnit}',
           emphasized: true,
         ),
         _ValueRow(
           label: l10n.fatLabel,
-          value: '${breakdown.fatsGoalGrams.toInt()} g',
+          value: '${breakdown.fatsGoalGrams.toInt()} ${S.of(context).gramUnit}',
           emphasized: true,
         ),
         _ValueRow(
           label: l10n.proteinLabel,
-          value: '${breakdown.proteinsGoalGrams.toInt()} g',
+          value: '${breakdown.proteinsGoalGrams.toInt()} ${S.of(context).gramUnit}',
           emphasized: true,
         ),
       ],
@@ -473,16 +473,20 @@ class _MacroCard extends StatelessWidget {
   /// `2100 × 60 % ÷ 4 = 315 g`. Percentages are shown rounded the way the
   /// macro-split dialog edits them; the gram result comes from the entity,
   /// not from re-deriving it here.
+  ///
+  /// [gramUnit] is the caller's localised unit: this helper has no
+  /// `BuildContext`, so the caller passes it in rather than reaching for one.
   String _macroLine(
     int goalKcal,
     double fraction,
     double kcalPerGram,
     double grams,
+    String gramUnit,
   ) {
     final pct = (fraction * 100).round();
     final density = kcalPerGram.toStringAsFixed(0);
     // Grams truncate (not round) to match the dashboard's macro tiles.
-    return '$goalKcal × $pct % ÷ $density = ${grams.toInt()} g';
+    return '$goalKcal × $pct % ÷ $density = ${grams.toInt()} $gramUnit';
   }
 }
 

@@ -231,6 +231,8 @@
   "goalLoseWeight": "Afvallen",
   "goalMaintainWeight": "Op gewicht blijven",
   "gramUnit": "g",
+  "milligramUnit": "mg",
+  "microgramUnit": "µg",
   "heightLabel": "Lengte",
   "homeLabel": "Home",
   "homeFirstMealHint": "Klik op + om je eerste maaltijd of activiteit te registreren",

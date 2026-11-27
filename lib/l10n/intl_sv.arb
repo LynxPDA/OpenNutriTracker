@@ -372,6 +372,8 @@
   "goalMaintainWeight": "Behålla vikten",
   "gramMilliliterUnit": "g/ml",
   "gramUnit": "g",
+  "milligramUnit": "mg",
+  "microgramUnit": "µg",
   "heightLabel": "Längd",
   "homeLabel": "Hem",
   "homeFirstMealHint": "Tryck på + för att registrera din första måltid eller aktivitet",

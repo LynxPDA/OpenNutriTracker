@@ -351,6 +351,8 @@
   "goalMaintainWeight": "Підтримувати вагу",
   "gramMilliliterUnit": "г/мл",
   "gramUnit": "г",
+  "milligramUnit": "мг",
+  "microgramUnit": "мкг",
   "heightLabel": "Зріст",
   "homeLabel": "Головна",
   "homeFirstMealHint": "Натисніть +, щоб додати першу їжу чи активність",

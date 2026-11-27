@@ -69,6 +69,9 @@ class MealDetailNutrimentsTable extends StatelessWidget {
 
     final n = product.nutriments;
     final hasMicroData = n.hasMicronutrientData;
+    // Every unit below is a translated string, not a Latin literal: the
+    // nutriments table used to write "25.0g" beside a row that read "20 г".
+    final grammar = S.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +104,7 @@ class MealDetailNutrimentsTable extends StatelessWidget {
             ),
             _getNutrimentsTableRow(
               S.of(context).fatLabel,
-              _formatValue(n.fat100, 'g'),
+              _formatValue(n.fat100, grammar.gramUnit),
               textStyleNormal,
             ),
             // Saturated fat, sugar and fibre carry a published key of their
@@ -112,29 +115,29 @@ class MealDetailNutrimentsTable extends StatelessWidget {
             if (_shows(NutrientPanelKeys.saturatedFat))
               _getNutrimentsTableRow(
                 '   ${S.of(context).saturatedFatLabel}',
-                _formatValue(n.saturatedFat100, 'g'),
+                _formatValue(n.saturatedFat100, grammar.gramUnit),
                 textStyleNormal,
               ),
             _getNutrimentsTableRow(
               S.of(context).carbohydrateLabel,
-              _formatValue(n.carbohydrates100, 'g'),
+              _formatValue(n.carbohydrates100, grammar.gramUnit),
               textStyleNormal,
             ),
             if (_shows(NutrientPanelKeys.sugar))
               _getNutrimentsTableRow(
                 '    ${S.of(context).sugarLabel}',
-                _formatValue(n.sugars100, 'g'),
+                _formatValue(n.sugars100, grammar.gramUnit),
                 textStyleNormal,
               ),
             if (_shows(NutrientPanelKeys.fiber))
               _getNutrimentsTableRow(
                 S.of(context).fiberLabel,
-                _formatValue(n.fiber100, 'g'),
+                _formatValue(n.fiber100, grammar.gramUnit),
                 textStyleNormal,
               ),
             _getNutrimentsTableRow(
               S.of(context).proteinLabel,
-              _formatValue(n.proteins100, 'g'),
+              _formatValue(n.proteins100, grammar.gramUnit),
               textStyleNormal,
             ),
             ],
@@ -174,105 +177,105 @@ class MealDetailNutrimentsTable extends StatelessWidget {
                     _microRow(
                       '   ${S.of(context).monounsaturatedFatLabel}',
                       n.monounsaturatedFat100,
-                      'g',
+                      grammar.gramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       '   ${S.of(context).polyunsaturatedFatLabel}',
                       n.polyunsaturatedFat100,
-                      'g',
+                      grammar.gramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       '   ${S.of(context).transFatLabel}',
                       n.transFat100,
-                      'g',
+                      grammar.gramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).cholesterolLabel,
                       n.cholesterol100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     // Minerals
                     _microRow(
                       S.of(context).sodiumLabel,
                       n.sodium100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).potassiumLabel,
                       n.potassium100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).magnesiumLabel,
                       n.magnesium100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).calciumLabel,
                       n.calcium100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).ironLabel,
                       n.iron100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).zincLabel,
                       n.zinc100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).phosphorusLabel,
                       n.phosphorus100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     // Vitamins
                     _microRow(
                       S.of(context).vitaminALabel,
                       n.vitaminA100,
-                      'µg',
+                      grammar.microgramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).vitaminCLabel,
                       n.vitaminC100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).vitaminDLabel,
                       n.vitaminD100,
-                      'µg',
+                      grammar.microgramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).vitaminB6Label,
                       n.vitaminB6100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).vitaminB12Label,
                       n.vitaminB12100,
-                      'µg',
+                      grammar.microgramUnit,
                       textStyleNormal,
                     ),
                     _microRow(
                       S.of(context).niacinLabel,
                       n.niacin100,
-                      'mg',
+                      grammar.milligramUnit,
                       textStyleNormal,
                     ),
                     ],
@@ -294,10 +297,12 @@ class MealDetailNutrimentsTable extends StatelessWidget {
     return (value * servingQuantity!) / 100;
   }
 
+  /// [unit] is the already-localised unit, and it is separated from the
+  /// number by a space: "25.0g" sat next to a row that wrote "20 g".
   String _formatValue(double? valuePer100, String unit) {
     if (valuePer100 == null) return missingNutrientPlaceholder;
     final adjusted = _adjustValueForServing(valuePer100);
-    return '${adjusted.roundToPrecision(2)}$unit';
+    return '${adjusted.roundToPrecision(2)} $unit';
   }
 
   TableRow _microRow(

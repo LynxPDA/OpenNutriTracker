@@ -172,7 +172,7 @@ class OnboardingOverviewPageBody extends StatelessWidget {
           ),
           const SizedBox(width: 8.0),
           Text(
-            '$grams g',
+            '$grams ${S.of(context).gramUnit}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

@@ -353,6 +353,8 @@
   "goalMaintainWeight": "维持体重",
   "gramMilliliterUnit": "g/ml",
   "gramUnit": "g",
+  "milligramUnit": "毫克",
+  "microgramUnit": "微克",
   "heightLabel": "身高",
   "homeLabel": "主页",
   "homeFirstMealHint": "点按 + 记录你的第一餐或运动",
