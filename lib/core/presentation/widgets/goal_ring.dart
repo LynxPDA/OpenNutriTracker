@@ -66,8 +66,15 @@ class GoalRing extends StatelessWidget {
   static double goalShare(double percent) {
     if (!percent.isFinite || percent <= 0) return 0;
     if (percent <= 1) return 1;
-    // Held back so the overshoot keeps a visible arc of its own.
-    return math.min(1 / percent, 1 - minOvershootShare);
+    // The tick moves in as the overshoot grows, which shrinks the tail. A
+    // gross overshoot would shrink it to a hairline, so past the point where
+    // the tail is the smallest readable arc the tick stops moving in: the
+    // tail may be longer than proportional, never shorter.
+    final exact = 1 / percent;
+    // The tail is what is left past the tick. Too short and the overshoot
+    // stops reading as one, so the tail is what gets the floor.
+    final tail = 1 - exact;
+    return tail < minOvershootShare ? 1 - minOvershootShare : exact;
   }
 
   @override

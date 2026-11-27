@@ -31,17 +31,24 @@ void main() {
       expect(GoalRing.goalShare(1.09), closeTo(1 / 1.09, 1e-9));
     });
 
-    test('a gross overshoot still leaves the excess a visible arc', () {
-      // 300 % would put the goal at a third of the circle, leaving two
-      // thirds of tail — fine. But 1000 % would leave a sliver, so the share
-      // is floored rather than letting the tail vanish.
-      final share = GoalRing.goalShare(20);
+    test('just past the goal the tail is floored, not left a hairline', () {
+      // At 101 % the proportional tail is a fraction of a degree, which reads
+      // as "exactly on target" — the opposite of the truth. The tick gives up
+      // `minOvershootShare` of the circle so the excess is visible.
+      final share = GoalRing.goalShare(1.01);
       expect(share, closeTo(1 - GoalRing.minOvershootShare, 1e-9));
       expect(
         share,
         lessThan(1.0),
         reason: 'the goal tick must sit inside the ring, not on its end',
       );
+    });
+
+    test('a gross overshoot keeps the proportional share', () {
+      // The floor is a minimum for the tail, not a cap on the tick: at 2000 %
+      // the excess really is almost the whole circle, and drawing it as a
+      // 3.5 % sliver would understate it to the point of lying.
+      expect(GoalRing.goalShare(20), closeTo(1 / 20, 1e-9));
     });
 
     test('a nonsense percent does not divide by zero', () {

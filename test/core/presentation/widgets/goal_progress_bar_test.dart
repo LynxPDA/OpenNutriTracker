@@ -15,11 +15,18 @@ Widget _wrap(Widget child, {double width = 400}) {
   );
 }
 
-/// The bars actually painted, in the order the widget draws them: the fill up
-/// to the goal, then the overshoot, then the notch.
+/// The bars actually painted, in the order the widget draws them: the track,
+/// then the fill up to the goal, then the overshoot, then the notch.
+///
+/// Scoped to the bar's own subtree: `Material` paints a full-screen
+/// `ColoredBox` of its own, so an unscoped search returns it first and every
+/// index below lands on the wrong box.
 List<Rect> _rects(WidgetTester tester) {
+  final bar = find.byType(GoalProgressBar);
   return tester
-      .widgetList<ColoredBox>(find.byType(ColoredBox))
+      .widgetList<ColoredBox>(
+        find.descendant(of: bar, matching: find.byType(ColoredBox)),
+      )
       .map((box) => tester.getRect(find.byWidget(box)))
       .toList();
 }

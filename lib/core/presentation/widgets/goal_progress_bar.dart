@@ -96,13 +96,28 @@ class GoalProgressBar extends StatelessWidget {
     }
 
     if (!over) {
+      // The same two boxes the overshoot case draws, in the same order, so
+      // the bar is one widget with one geometry rather than two that happen
+      // to look alike. Under the goal there is simply no third box and no
+      // notch: the fill is the value's share of the goal.
       return ClipRRect(
         borderRadius: radius,
-        child: LinearProgressIndicator(
-          value: value / goal!,
-          minHeight: minHeight,
-          backgroundColor: track,
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+        child: SizedBox(
+          height: minHeight,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              children: [
+                Positioned.fill(child: ColoredBox(color: track)),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: constraints.maxWidth * (value / goal!).clamp(0.0, 1.0),
+                  child: ColoredBox(color: color),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
