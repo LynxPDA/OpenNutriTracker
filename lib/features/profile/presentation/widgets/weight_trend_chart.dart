@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:opennutritracker/core/utils/calc/weight_line_decimation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
@@ -126,9 +127,17 @@ class WeightTrendChart extends StatelessWidget {
       );
     }
 
+    // Thin the stroke before it reaches fl_chart: a "All" window over years of
+    // daily weigh-ins carries more readings than the plot has pixels to
+    // separate, and every dot past that is a dot nobody can read. The peaks
+    // and troughs survive the thinning, so the shape does not change.
+    final drawn = decimateWeightLine(
+      [for (final entry in inWindow) (date: entry.date, value: entry.weightKg)],
+      maxPoints: _maxDrawnPoints,
+    );
     final spots = <FlSpot>[
-      for (final entry in inWindow)
-        FlSpot(dayIndex(entry.date).toDouble(), _toChartY(entry.weightKg)),
+      for (final point in drawn)
+        FlSpot(dayIndex(point.date).toDouble(), _toChartY(point.value)),
     ];
 
     // Compute the moving average against the *full* log and clip to the

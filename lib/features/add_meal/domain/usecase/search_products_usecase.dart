@@ -150,18 +150,6 @@ class SearchProductsUseCase {
     }
   }
 
-  /// Whether Settings → Food sources has Open Food Facts switched on.
-  ///
-  /// Read by the text search before it touches the network and by
-  /// `_buildResult` before it keeps cached OFF rows, so switching the source
-  /// off removes it from the All tab, the Products tab and the AI resolver at
-  /// once. Barcode lookup does not consult it: a scan asks for one named
-  /// product, not for a search across sources.
-  Future<bool> _offEnabled() async {
-    final config = await _getConfigUsecase.getConfig();
-    return config.isFoodSourceEnabled(FoodSourceEntity.off.code);
-  }
-
   Future<SearchProductsResult> _buildResult(
     String searchString,
     List<MealEntity> remoteResults, {

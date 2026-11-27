@@ -55,7 +55,7 @@ class _Calls {
   bool shared = false;
 }
 
-Widget wrap(
+Widget _wrap(
   _Calls calls, {
   bool canSaveToLibrary = false,
   bool canEdit = true,
@@ -98,7 +98,7 @@ void main() {
   final s = lookupS(const Locale('en'));
 
   testWidgets('the menu names the things the row can do', (tester) async {
-    await tester.pumpWidget(wrap(_Calls()));
+    await tester.pumpWidget(_wrap(_Calls()));
     await openMenu(tester);
 
     // Every one of these was reachable only by long-pressing, and where the
@@ -114,7 +114,7 @@ void main() {
     tester,
   ) async {
     final calls = _Calls();
-    await tester.pumpWidget(wrap(calls));
+    await tester.pumpWidget(_wrap(calls));
     await openMenu(tester);
 
     await tester.tap(find.text(s.editAmountLabel));
@@ -156,7 +156,7 @@ void main() {
   testWidgets('saving to the library appears only when it can act', (
     tester,
   ) async {
-    await tester.pumpWidget(wrap(_Calls(), canSaveToLibrary: true));
+    await tester.pumpWidget(_wrap(_Calls(), canSaveToLibrary: true));
     await openMenu(tester);
 
     expect(find.text(s.saveIntakeToLibraryLabel), findsOneWidget);
@@ -165,7 +165,7 @@ void main() {
   testWidgets('and is absent when the library already holds the food', (
     tester,
   ) async {
-    await tester.pumpWidget(wrap(_Calls()));
+    await tester.pumpWidget(_wrap(_Calls()));
     await openMenu(tester);
 
     expect(find.text(s.saveIntakeToLibraryLabel), findsNothing);
@@ -173,7 +173,7 @@ void main() {
 
   testWidgets('a Russian menu is Russian', (tester) async {
     await tester.pumpWidget(
-      wrap(_Calls(), locale: const Locale('ru')),
+      _wrap(_Calls(), locale: const Locale('ru')),
     );
     await openMenu(tester);
 

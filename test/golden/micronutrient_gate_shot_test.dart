@@ -27,8 +27,6 @@ import 'package:provider/provider.dart';
 /// with a hidden nutrient still recorded — the last one is what the user
 /// sees after toggling the master switch off and on again, and it must look
 /// exactly like the second.
-class _Fake implements Exception {}
-
 void main() {
   const update = bool.fromEnvironment('UPDATE_GOLDENS');
 

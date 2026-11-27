@@ -436,4 +436,38 @@ void main() {
       expect(_renderedLeftLabels(tester).map((l) => l.$1), ['80.0']);
     });
   });
+
+  group('a window denser than the plot can separate is thinned', () {
+    testWidgets('the stroke carries at most 120 readings, and the shape '
+        'survives', (tester) async {
+      // Two years of daily weigh-ins: far more dots than the plot has pixels
+      // to separate at radius 3. Every extra dot is one nobody can read.
+      WeightTrendChart.clock = () => DateTime(2026, 10, 22, 9);
+      final first = DateTime(2024, 10, 23);
+      final entries = _dailyEntries(first, DateTime(2026, 10, 22));
+      expect(entries.length, greaterThan(700));
+
+      final data = await _pumpChart(tester, entries: entries, windowDays: 800);
+
+      final drawn = data.lineBarsData.first.spots;
+      expect(drawn.length, lessThanOrEqualTo(120));
+      // Both ends are the log's own readings, not a truncated series. The
+      // window is wider than the data, so the first entry does not sit at 0:
+      // it sits where its date falls.
+      expect(drawn.first.x, 70);
+      expect(drawn.last.x, 799);
+    });
+
+    testWidgets('an ordinary window is left alone', (tester) async {
+      WeightTrendChart.clock = () => DateTime(2026, 10, 22, 9);
+      final entries = _dailyEntries(
+        DateTime(2026, 9, 23),
+        DateTime(2026, 10, 22),
+      );
+
+      final data = await _pumpChart(tester, entries: entries, windowDays: 30);
+
+      expect(data.lineBarsData.first.spots, hasLength(30));
+    });
+  });
 }

@@ -433,7 +433,10 @@ class ExportDataUsecase {
   /// Pure, and separated from the file reads for that reason: which photos
   /// belong in the bundle is the part worth testing, and it needs no
   /// filesystem to answer.
-  @visibleForTesting
+  ///
+  /// Public because the library bundle (`ExportLibraryUsecase`) picks its
+  /// photos by the same rule: one set of photos, in two formats, and a second
+  /// copy of this loop is how the two would drift.
   static List<String> userImagePaths({
     required Iterable<RecipeDBO> recipes,
     required Iterable<MealDBO> customMeals,
