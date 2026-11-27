@@ -249,7 +249,7 @@
   "@foodSourceOwnProductsDescription": {
     "description": "Subtitle for the my-products food source switch."
   },
-  "foodSourceOwnProductsLabel": "My food",
+  "foodSourceOwnProductsLabel": "Saved foods",
   "@foodSourceOwnProductsLabel": {
     "description": "Short chip on a search result that is the user's own food"
   },
@@ -517,7 +517,7 @@
   "copyCodeLabel": "Copy code",
   "copyDialogTitle": "Which meal type do you want to copy to?",
   "copyOrDeleteTimeDialogContent": "With \"Copy to today\" you can copy the meal to today. With \"Delete\" you can delete the meal.",
-  "saveIntakeToLibraryLabel": "Save to my products",
+  "saveIntakeToLibraryLabel": "Save to my foods",
   "saveIntakeToLibraryContent": "Keep this food in your own library, so you can log it again without retyping it.",
   "copyOrDeleteTimeDialogTitle": "What do you want to do?",
   "createCustomDialogContent": "Do you want create a custom meal item?",
@@ -854,7 +854,6 @@
   "noResultsCreateCustomFood": "Create custom food",
   "noResultsSearchAll": "Search all",
   "partialResultsNotice": "One food source didn't respond. Some results might be missing.",
-  "partialResultsAllSourcesDownNotice": "No online food source responded. Showing your saved foods only.",
   "notAvailableLabel": "N/A",
   "nothingAddedLabel": "Nothing added",
   "notificationsDailyReminderBody": "Don't forget to log your meals today!",

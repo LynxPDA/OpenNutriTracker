@@ -16,8 +16,8 @@ import '../../../../helpers/test_l10n.dart';
 /// each row is a switch. Open Food Facts used to sit below the list as a
 /// permanently-enabled row; it is now the fifth switchable source.
 ///
-/// The Base foods row carries a count and nothing else — a build month in the
-/// subtitle told the user nothing they could act on.
+/// The Base foods row is a plain description: neither a build month nor the
+/// table's row count is something the user can act on in a list of sources.
 void main() {
   late _FakeGetConfigUsecase getConfig;
   late _FakeAddConfigUsecase addConfig;
@@ -68,6 +68,29 @@ void main() {
     }
   });
 
+  testWidgets('the saved-foods row is named after the shelf it fills', (
+    tester,
+  ) async {
+    // The row used to borrow `saveIntakeToLibraryLabel`, which is the *action*
+    // ("Save to my foods") — in a list of sources it read as a button. The
+    // name and the action are separate strings now.
+    await pump(tester);
+
+    final row = find.bySemanticsIdentifier('food-source-own-products');
+    expect(
+      find.descendant(of: row, matching: find.text(l10nEn.foodSourceOwnProductsLabel)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(l10nEn.saveIntakeToLibraryLabel),
+      ),
+      findsNothing,
+      reason: 'the action wording must not come back as a source name',
+    );
+  });
+
   testWidgets('switching Open Food Facts off is stored', (tester) async {
     await pump(tester);
 
@@ -79,20 +102,17 @@ void main() {
     expect(addConfig.saved?[FoodSourceEntity.off.code], isFalse);
   });
 
-  testWidgets('the Base foods row shows a count and no build version', (
+  testWidgets('the Base foods row carries no count and no build version', (
     tester,
   ) async {
     await pump(tester);
 
-    // The facts line is the count of rows the table actually holds: a
-    // description of what the table is, or a build month, told the user
-    // nothing they could act on.
-    expect(find.text(l10nEn.foodSourceBundledRowCount(42)), findsOneWidget);
-    expect(
-      find.textContaining('2026-11'),
-      findsNothing,
-      reason: 'the table version is not something the user can act on',
-    );
+    // The row used to append the table's row count. Neither that nor a build
+    // month is something the user can act on in a list of sources, so the
+    // row is a plain description now.
+    expect(find.text(l10nEn.foodSourceBundledRowCount(42)), findsNothing);
+    expect(find.textContaining('2026-11'), findsNothing);
+    expect(find.text(l10nEn.foodSourceBundledDescription), findsOneWidget);
   });
 }
 

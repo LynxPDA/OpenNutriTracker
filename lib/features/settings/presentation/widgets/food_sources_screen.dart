@@ -7,7 +7,6 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/off_const.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
-import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_food_data_source.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,11 +31,6 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
   Map<String, bool> _toggles = <String, bool>{};
   bool _loading = true;
 
-  /// How many rows the offline table holds, or null before it has loaded.
-  /// Shown as the Base foods row's facts line: the count is the one thing
-  /// about that source the user can act on.
-  int? _bundledRowCount;
-
   @override
   void initState() {
     super.initState();
@@ -45,12 +39,9 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
 
   Future<void> _loadToggles() async {
     final config = await locator<GetConfigUsecase>().getConfig();
-    final table = locator<BundledFoodDataSource>();
-    if (!table.isLoaded) await table.load();
     if (!mounted) return;
     setState(() {
       _toggles = Map<String, bool>.from(config.foodSourceToggles);
-      _bundledRowCount = table.rowCount;
       _loading = false;
     });
   }
@@ -129,25 +120,25 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
   ///
   /// The tier names reuse the app's existing labels rather than inventing a
   /// second wording for the same thing: "Products" is what the search chip
-  /// already says for Open Food Facts, so the user's own products are *My
-  /// products*, the phrasing the save action already uses
-  /// (`saveIntakeToLibraryLabel`).
+  /// already says for Open Food Facts, so the user's own products are
+  /// "Saved foods".
+  ///
+  /// Deliberately not `saveIntakeToLibraryLabel`: that one is the *action*
+  /// ("Save to my foods") and reads as a button in a list of sources.
   String _label(S s, FoodSourceEntity source) => switch (source) {
-    FoodSourceEntity.ownProducts => s.saveIntakeToLibraryLabel,
+    FoodSourceEntity.ownProducts => s.foodSourceOwnProductsLabel,
     FoodSourceEntity.recipes => s.recipesLabel,
     FoodSourceEntity.diary => s.diaryLabel,
     FoodSourceEntity.bundled => s.foodSourceBundledLabel,
     FoodSourceEntity.off => OFFConst.offSourceName,
   };
 
-  /// The row's second line: a description, or for the bundled table the
-  /// count of rows it actually holds.
-  String _subtitle(S s, FoodSourceEntity source) {
-    if (source == FoodSourceEntity.bundled && _bundledRowCount != null) {
-      return s.foodSourceBundledRowCount(_bundledRowCount!);
-    }
-    return _description(s, source);
-  }
+  /// The row's second line: what the source holds.
+  ///
+  /// The bundled table used to append its row count here; the count is a
+  /// build detail that changes whenever the table is rebuilt, and a user
+  /// reading a list of sources learns nothing from it.
+  String _subtitle(S s, FoodSourceEntity source) => _description(s, source);
 
   String _description(S s, FoodSourceEntity source) => switch (source) {
     FoodSourceEntity.ownProducts => s.foodSourceOwnProductsDescription,

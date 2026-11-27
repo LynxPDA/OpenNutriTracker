@@ -87,9 +87,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10nRu.foodSourceOffDescription), findsOneWidget);
-    // The count is the whole of the Base foods facts line.
-    expect(find.textContaining('6169'), findsOneWidget);
+    // Neither the row count nor a build month: the Base foods row is a plain
+    // description, like every other source.
+    expect(find.textContaining('6169'), findsNothing);
     expect(find.textContaining('2026-11'), findsNothing);
+    expect(find.text(l10nRu.foodSourceBundledDescription), findsOneWidget);
 
     await expectLater(
       find.byType(MaterialApp),
