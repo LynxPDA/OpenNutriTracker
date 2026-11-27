@@ -28,7 +28,7 @@ double atwaterKcal({
 
 /// How far the stated energy may sit from the energy its macros imply.
 ///
-/// Measured against calorizator's own catalogue rather than assumed: see
+/// Measured against the shipped catalogue rather than assumed: see
 /// `validate.dart`, which prints the rejection rate the threshold produces.
 const atwaterTolerance = 0.30;
 

@@ -129,8 +129,8 @@ flutter:
   uses-material-design: true
 
   assets:
-    # Bundled offline food table crawled from calorizator.ru, with photos
-    # scaled to 144 px WebP (see docs/bundled-foods.md). Built by
+    # Bundled offline food table, shipped with its photos scaled to 144 px
+    # WebP (see docs/bundled-foods.md). Built by
     # `just bundled_foods`; the JSON and the photos are both committed.
     - assets/data/bundled_foods.json
     - assets/icon/ont_logo_square.svg

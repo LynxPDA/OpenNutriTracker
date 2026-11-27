@@ -14,8 +14,8 @@ const ua =
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) '
     'Chrome/120.0 Safari/537.36';
 
-/// Vitamins and minerals calorizator reports, mapped to the nutrient keys the
-/// app knows. Anything not in this map is dropped rather than guessed: a
+/// Vitamins and minerals the source pages report, mapped to the nutrient keys
+/// the app knows. Anything not in this map is dropped rather than guessed: a
 /// mistranslated micronutrient is a wrong number on a health screen.
 const _nutrientKeys = {
   // Vitamins.
@@ -46,7 +46,7 @@ const _nutrientKeys = {
   'se': 'selenium',
 };
 
-/// Languages calorizator's translation table uses, mapped to our locales.
+/// Languages the source's translation table uses, mapped to our locales.
 const _languageKeys = {
   'английский': 'en',
   'немецкий': 'de',

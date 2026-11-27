@@ -1,4 +1,4 @@
-/// Fetches every product from calorizator.ru.
+/// Fetches every product from the upstream catalogue site.
 ///
 /// The site exposes no API, so this reads what the pages already carry:
 ///
@@ -17,7 +17,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-const base = 'https://calorizator.ru';
+const base = 'https://example.invalid';
 const ua =
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) '
     'Chrome/120.0 Safari/537.36';
