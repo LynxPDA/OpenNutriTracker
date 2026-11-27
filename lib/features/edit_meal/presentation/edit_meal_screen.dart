@@ -11,12 +11,15 @@ import 'package:image_picker/image_picker.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
+import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
+import 'package:opennutritracker/core/data/dbo/bundled_food_override_dbo.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/user_image_picker_tile.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/app_locale.dart';
 import 'package:opennutritracker/core/utils/barcode_validator.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
@@ -64,6 +67,10 @@ class _EditMealScreenState extends State<EditMealScreen> {
   /// bloc finishes loading, and persisted back whenever the user toggles.
   CustomMealFormMode _formMode = CustomMealFormMode.simple;
   bool _formModeHydrated = false;
+
+  /// The correction stored over this base row, if any. Read when the form
+  /// opens, so Reset appears only for a row the user has actually changed.
+  BundledFoodOverrideDBO? _bundledOverride;
 
   final _nameTextController = TextEditingController();
   final _brandsTextController = TextEditingController();
@@ -212,6 +219,17 @@ class _EditMealScreenState extends State<EditMealScreen> {
       setState(() => _config = config);
     });
 
+    // A base row opens over the shipped values; a correction the user saved
+    // earlier is what the form should show instead, and is what decides
+    // whether Reset has anything to undo.
+    final builtinId = _mealEntity.code;
+    if (_mealEntity.source == MealSourceEntity.builtin && builtinId != null) {
+      final override =
+          locator<BundledFoodOverrideDataSource>().overrideFor(builtinId);
+      _bundledOverride = override;
+      if (override != null) _applyOverrideToControllers(override);
+    }
+
     // Convert meal size to imperial units if necessary
     if (_usesImperialUnits) {
       _mealQuantityTextController.text = _convertToImperial(
@@ -284,6 +302,18 @@ class _EditMealScreenState extends State<EditMealScreen> {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           actions: [
+            // Reset exists only when there is something to reset: a button
+            // that removes a record nobody wrote is a control that cannot do
+            // anything. Kept in the overflow-free part of the bar as a plain
+            // text button so the title keeps its width.
+            if (_hasBundledOverride)
+              Semantics(
+                identifier: 'bundled-row-reset',
+                child: TextButton(
+                  onPressed: _onResetPressed,
+                  child: Text(S.of(context).buttonResetLabel),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(Dimens.spacing16, 0, Dimens.spacing16, 0),
               child: Semantics(
@@ -353,7 +383,14 @@ class _EditMealScreenState extends State<EditMealScreen> {
   }
 
   Widget _getLoadedContent(bool usesImperialUnits, bool usesKj) {
-    final isSimple = _formMode == CustomMealFormMode.simple;
+    // A base row is per 100 g by definition and has no serving, so the simple
+    // form's "per one serving" helper would be wrong over every field. Same
+    // for an OFF product: its record is per 100 g, and the mode toggle is not
+    // even shown for it, so the stored mode must not decide how it is edited.
+    final isBuiltin = _mealEntity.source == MealSourceEntity.builtin;
+    final isSimple =
+        _mealEntity.source == MealSourceEntity.custom &&
+        _formMode == CustomMealFormMode.simple;
     final energyUnitSuffix =
         usesKj ? S.of(context).kjLabel : S.of(context).kcalLabel;
     // The mass unit every Advanced field is read in, following the unit
@@ -444,38 +481,45 @@ class _EditMealScreenState extends State<EditMealScreen> {
           keyboardType: TextInputType.text,
         ),
         const SizedBox(height: 16),
-        TextFormField(
-          controller: _brandsTextController,
-          decoration: InputDecoration(
-            labelText: S.of(context).mealBrandsLabel,
-            border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM),
-          ),
-          keyboardType: TextInputType.text,
-        ),
-        const SizedBox(height: 16),
-        // Optional barcode (#167). Lets the user attach a code to a custom
-        // meal so a future scan recalls the saved version directly without
-        // round-tripping through Open Food Facts.
-        Semantics(
-          identifier: 'edit-meal-barcode-input',
-          child: TextFormField(
-            controller: _barcodeTextController,
+        // Brand and barcode belong to the custom-meal library. A base row's
+        // correction record holds a name, four numbers and a photo — nothing
+        // here would reach it, so neither field is drawn.
+        if (!isBuiltin) ...[
+          TextFormField(
+            controller: _brandsTextController,
             decoration: InputDecoration(
-              labelText: S.of(context).customMealBarcodeLabel,
-              hintText: S.of(context).customMealBarcodeHint,
-              border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM),
-              suffixIcon: Semantics(
-                identifier: 'edit-meal-barcode-scan',
-                child: IconButton(
-                  tooltip: S.of(context).customMealBarcodeScanButton,
-                  icon: const Icon(Icons.barcode_reader),
-                  onPressed: _scanBarcodeIntoField,
+              labelText: S.of(context).mealBrandsLabel,
+              border:
+                  const OutlineInputBorder(borderRadius: Dimens.borderRadiusM),
+            ),
+            keyboardType: TextInputType.text,
+          ),
+          const SizedBox(height: 16),
+          // Optional barcode (#167). Lets the user attach a code to a custom
+          // meal so a future scan recalls the saved version directly without
+          // round-tripping through Open Food Facts.
+          Semantics(
+            identifier: 'edit-meal-barcode-input',
+            child: TextFormField(
+              controller: _barcodeTextController,
+              decoration: InputDecoration(
+                labelText: S.of(context).customMealBarcodeLabel,
+                hintText: S.of(context).customMealBarcodeHint,
+                border: const OutlineInputBorder(
+                    borderRadius: Dimens.borderRadiusM),
+                suffixIcon: Semantics(
+                  identifier: 'edit-meal-barcode-scan',
+                  child: IconButton(
+                    tooltip: S.of(context).customMealBarcodeScanButton,
+                    icon: const Icon(Icons.barcode_reader),
+                    onPressed: _scanBarcodeIntoField,
+                  ),
                 ),
               ),
+              keyboardType: TextInputType.number,
             ),
-            keyboardType: TextInputType.number,
           ),
-        ),
+        ],
         // Advanced mode: quantity, unit, base-qty, and per/total toggle.
         // Simple mode omits these — the user types totals for one serving
         // and the scaffolding is hidden to reduce cognitive load (#232).
@@ -668,7 +712,9 @@ class _EditMealScreenState extends State<EditMealScreen> {
             perQtyHelper,
           ),
         ],
-        if (!_editOnly) ...[
+        // "Save for next time" keeps a custom-meal template. A base row lives
+        // in the asset, not the library, so the switch could not do anything.
+        if (!_editOnly && !isBuiltin) ...[
           const SizedBox(height: 24),
           _SaveForLaterField(
             value: _saveForLater,
@@ -1024,6 +1070,19 @@ class _EditMealScreenState extends State<EditMealScreen> {
         );
       }
 
+      // A base row is not a library entry: its correction goes over the
+      // shipped record, keyed by its `builtin:` id, so the row stays the same
+      // food and a logged intake keeps pointing at it. Only the four numbers
+      // the record holds are written, and only the ones the user actually
+      // changed -- an untouched macro left as null means "keep the shipped
+      // value", which is not the same as storing a zero over it.
+      if (newMealEntity.source == MealSourceEntity.builtin) {
+        await _saveBundledOverride(newMealEntity);
+        if (!mounted) return;
+        Navigator.of(context).pop();
+        return;
+      }
+
       // Persist custom meal template (#267). Skipped for one-off entries
       // (#249) when the user has turned off "Save for next time" — the
       // intake itself is still logged below, but no template is kept.
@@ -1060,6 +1119,111 @@ class _EditMealScreenState extends State<EditMealScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(S.of(context).errorMealSave)));
     }
+  }
+
+  /// Whether the base row on screen already carries a correction.
+  bool get _hasBundledOverride => _bundledOverride != null;
+
+  /// Fills the form from a stored correction without touching the shipped
+  /// row: the record holds only what the user changed, so a null field keeps
+  /// the value the asset already shows.
+  void _applyOverrideToControllers(BundledFoodOverrideDBO override) {
+    final corrected = override.names[AppLocale.localeName] ??
+        override.names['ru'];
+    if (corrected != null && corrected.trim().isNotEmpty) {
+      _nameTextController.text = corrected;
+    }
+    if (override.kcal != null) {
+      _kcalTextController.text = override.kcal!.toStringOrEmpty();
+    }
+    if (override.protein != null) {
+      _proteinTextController.text = override.protein!.toStringOrEmpty();
+    }
+    if (override.fat != null) {
+      _fatTextController.text = override.fat!.toStringOrEmpty();
+    }
+    if (override.carbs != null) {
+      _carbsTextController.text = override.carbs!.toStringOrEmpty();
+    }
+    if (override.localImagePath != null) {
+      _localImagePath = override.localImagePath;
+    }
+  }
+
+  /// Writes the correction over the base row.
+  ///
+  /// Only what differs from the shipped values is stored. A null field means
+  /// "keep the asset's number", which is how an untouched macro stays out of
+  /// the record; a real zero is stored as `0` and survives the null check.
+  Future<void> _saveBundledOverride(MealEntity edited) async {
+    final builtinId = _mealEntity.code;
+    if (builtinId == null) return;
+    final shipped = _mealEntity;
+    final names = <String, String>{};
+    final editedName = edited.name?.trim() ?? '';
+    if (editedName.isNotEmpty && editedName != (shipped.name ?? '').trim()) {
+      names[AppLocale.localeName] = editedName;
+    }
+
+    double? corrected(double? editedValue, double? shippedValue) {
+      if (editedValue == null) return null;
+      return editedValue == shippedValue ? null : editedValue;
+    }
+
+    final nutriments = edited.nutriments;
+    final shippedNutriments = shipped.nutriments;
+    final override = BundledFoodOverrideDBO(
+      builtinId: builtinId,
+      names: names,
+      kcal: corrected(nutriments.energyKcal100, shippedNutriments.energyKcal100),
+      protein: corrected(nutriments.proteins100, shippedNutriments.proteins100),
+      fat: corrected(nutriments.fat100, shippedNutriments.fat100),
+      carbs: corrected(
+        nutriments.carbohydrates100,
+        shippedNutriments.carbohydrates100,
+      ),
+      localImagePath: _localImagePath,
+      updatedAt: DateTime.now(),
+    );
+
+    final store = locator<BundledFoodOverrideDataSource>();
+    // "Changed nothing" is a delete, not a stored blank -- the record's own
+    // rule, so no path can store an override that says nothing.
+    if (override.isEmpty) {
+      await store.remove(builtinId);
+    } else {
+      await store.save(override);
+    }
+  }
+
+  /// Drops the correction and puts the shipped values back on screen.
+  ///
+  /// The form has to be re-read as well as the record deleted: leaving the
+  /// corrected numbers in the fields after Reset would show the user their
+  /// change still applied over a row they had just restored.
+  Future<void> _onResetPressed() async {
+    final builtinId = _mealEntity.code;
+    if (builtinId == null) return;
+    await locator<BundledFoodOverrideDataSource>().remove(builtinId);
+    if (!mounted) return;
+    _applyShippedValuesToControllers();
+    setState(() {
+      _bundledOverride = null;
+    });
+  }
+
+  /// Restores every field the correction can touch from the shipped row.
+  void _applyShippedValuesToControllers() {
+    _nameTextController.text = _mealEntity.name ?? '';
+    _kcalTextController.text =
+        _mealEntity.nutriments.energyKcal100?.toStringOrEmpty() ?? '';
+    _proteinTextController.text =
+        _mealEntity.nutriments.proteins100?.toStringOrEmpty() ?? '';
+    _fatTextController.text =
+        _mealEntity.nutriments.fat100?.toStringOrEmpty() ?? '';
+    _carbsTextController.text =
+        _mealEntity.nutriments.carbohydrates100?.toStringOrEmpty() ?? '';
+    _localImagePath = _mealEntity.localImagePath;
   }
 
   /// Push a lightweight `MobileScanner` page that returns the first product

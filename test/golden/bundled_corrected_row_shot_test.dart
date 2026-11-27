@@ -4,13 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_food_data_source.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_item_card.dart';
+import 'package:opennutritracker/features/add_meal/presentation/bloc/favourite_toggle_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
+import 'package:provider/provider.dart';
+
+import '../helpers/fake_favourites.dart';
 
 /// A corrected base row, as a person sees it.
 ///
@@ -19,6 +25,16 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.da
 /// "Base foods" chip — because a correction is not a new source. Add a
 /// second user photo and a long German compound and this is exactly the
 /// layout that broke twice before.
+/// The card's star resolves its bloc from the locator, as it does in the app;
+/// without one the whole row fails to build and nothing below it -- the source
+/// chip included -- ever renders.
+void registerFavouriteBloc() {
+  final favourites = FakeFavourites();
+  locator.registerFactory<FavouriteToggleBloc>(
+    () => FavouriteToggleBloc(favourites.get, favourites.toggle),
+  );
+}
+
 void main() {
   const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
@@ -70,6 +86,7 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await locator.reset();
+      registerFavouriteBloc();
 
       // "Buchweizen, von Hand gemahlen, aus biologischem Anbau" is what a
       // corrected name looks like when a user writes it out: long enough to
@@ -82,7 +99,9 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
+        ChangeNotifierProvider<EnergyUnitProvider>(
+          create: (_) => EnergyUnitProvider(),
+          child: MaterialApp(
           debugShowCheckedModeBanner: false,
           localizationsDelegates: const [
             S.delegate,
@@ -103,6 +122,7 @@ void main() {
               ),
             ),
           ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -115,7 +135,10 @@ void main() {
         findsOneWidget,
         reason: 'a corrected row is still a base food',
       );
-      expect(find.text(row.name!), findsOneWidget);
+      // The name is the first span of an `AutoSizeText.rich`, with the brand
+      // as a second span, so `find.text` (which matches a whole `Text`)
+      // cannot see it; `find.textContaining` reads the rich text.
+      expect(find.textContaining(row.name!), findsOneWidget);
 
       if (update) {
         await expectLater(
@@ -134,6 +157,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await locator.reset();
+    registerFavouriteBloc();
 
     final row = correctedRow(
       name: 'Buchweizen, handgemahlen, aus biologischem Anbau',
@@ -141,7 +165,9 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      ChangeNotifierProvider<EnergyUnitProvider>(
+        create: (_) => EnergyUnitProvider(),
+        child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: const [
           S.delegate,
@@ -168,6 +194,7 @@ void main() {
             ),
           ),
         ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -189,8 +216,40 @@ void main() {
   test('the table reports the corrected count from the store', () async {
     // The Settings line reads through this, so the number has to come from
     // the store and not from a global.
-    final table = locator<BundledFoodDataSource>();
+    final overrides = _CountingOverrides(3);
+    final table = BundledFoodDataSource(
+      _EmptyBundle(),
+      overrides: overrides,
+    );
     await table.load();
-    expect(table.correctedCount, greaterThanOrEqualTo(0));
+    expect(table.correctedCount, 3);
   });
+}
+
+/// A store that reports a fixed number of corrections.
+class _CountingOverrides implements BundledFoodOverrideDataSource {
+  _CountingOverrides(this._count);
+
+  final int _count;
+
+  @override
+  int get count => _count;
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Unexpected call: ${invocation.memberName}');
+}
+
+/// An empty food table: the count comes from the override store, so no rows
+/// are needed to ask what it reports.
+class _EmptyBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async => ByteData(0);
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async =>
+      '{"foods": []}';
 }

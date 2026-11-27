@@ -193,7 +193,7 @@ class MealItemCard extends StatelessWidget {
     // (Open Food Facts, BLS, FDC SR Legacy...) so users can tell sources
     // apart. OFF products may additionally have a package quantity — keep
     // it visible next to the chip.
-    final sourceLabel = _sourceLabel();
+    final sourceLabel = _sourceLabel(context);
     final chip = sourceLabel != null
         ? _labelChip(
             context,
@@ -277,11 +277,17 @@ class MealItemCard extends StatelessWidget {
   /// Database-of-origin label: the Supabase backend source (BLS, FDC SR
   /// Legacy...) when known, Open Food Facts for OFF products, null for the
   /// user's own custom meals.
-  String? _sourceLabel() {
+  String? _sourceLabel(BuildContext context) {
     final backendLabel = SPConst.foodSourceShortNames[mealEntity.backendSource];
     if (backendLabel != null) return backendLabel;
     if (mealEntity.source == MealSourceEntity.off) {
       return OFFConst.offSourceName;
+    }
+    // A base food says where it came from too. Without this a corrected row
+    // -- the user's own name over the shipped record -- read like a custom
+    // food, which is exactly what it is not.
+    if (mealEntity.source == MealSourceEntity.builtin) {
+      return S.of(context).foodSourceBundledLabel;
     }
     return null;
   }

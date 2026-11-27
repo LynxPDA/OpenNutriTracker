@@ -99,8 +99,16 @@ const _off = MealEntity(
 
 class _Config implements GetConfigUsecase {
   @override
-  Future<ConfigEntity> getConfig() async =>
-      const ConfigEntity(true, true, false, AppThemeEntity.system);
+  Future<ConfigEntity> getConfig() async => const ConfigEntity(
+    true,
+    true,
+    false,
+    AppThemeEntity.system,
+    // The editor's nutrient fields follow the display setting, so a fixture
+    // with the panel off would hide them in every mode and pin nothing about
+    // the mode. This is a user who has the section enabled.
+    showMicronutrients: true,
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -217,7 +225,10 @@ Future<void> _pump(
         ],
         supportedLocales: S.supportedLocales,
         locale: Locale(locale),
-        home: const EditMealScreen(),
+        // Pushed as a route rather than set as `home`: the screen reads its
+        // meal from `ModalRoute.settings.arguments`, which only exists on a
+        // route. A `home:` screen has no arguments and the cast fails before
+        // the first frame.
         onGenerateRoute: (settings) => MaterialPageRoute<void>(
           settings: RouteSettings(
             arguments: EditMealScreenArguments(
@@ -230,15 +241,37 @@ Future<void> _pump(
           ),
           builder: (_) => const EditMealScreen(),
         ),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/edit'),
+            child: const Text('open'),
+          ),
+        ),
       ),
     ),
   );
+  await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 }
 
 /// Scrolls the form until [finder] is on screen.
+///
+/// Scoped to the form's own list: the screen has a second scrollable (the
+/// quantity fields' horizontal row), so an unscoped `scrollUntilVisible`
+/// cannot tell which one to drive and throws "Too many elements".
 Future<void> _reveal(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(finder, 120, maxScrolls: 60);
+  await tester.scrollUntilVisible(
+    finder,
+    120,
+    scrollable: find
+        .descendant(
+          of: find.byType(EditMealScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+    maxScrolls: 60,
+  );
   await tester.pumpAndSettle();
 }
 
@@ -302,10 +335,14 @@ void main() {
       tester,
     ) async {
       await _pump(tester, meal: _builtin, editOnly: false);
-      await tester.enterText(
-        find.widgetWithText(TextFormField, l10nRu.mealEnergyLabel),
-        '350',
+      // The field labels its unit, so the label is "Energy (kcal)", not the
+      // bare key.
+      final energyField = find.widgetWithText(
+        TextFormField,
+        '${l10nRu.mealEnergyLabel} (${l10nRu.kcalLabel})',
       );
+      await _reveal(tester, energyField);
+      await tester.enterText(energyField, '350');
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsIdentifier('edit-meal-save'));
       await tester.pumpAndSettle();
@@ -327,6 +364,9 @@ void main() {
 
       // Hidden in Simple mode, which an OFF row fell into because the toggle
       // that would move it to Advanced is rendered for custom meals alone.
+      // The section sits well below the fold, and a ListView only builds what
+      // it has scrolled to.
+      await _reveal(tester, find.text(l10nRu.micronutrientsLabel));
       expect(find.text(l10nRu.micronutrientsLabel), findsOneWidget);
 
       await _reveal(tester, find.text(l10nRu.fiberLabel));
