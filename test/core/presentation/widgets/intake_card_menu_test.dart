@@ -145,10 +145,10 @@ void main() {
         ),
       ),
     );
-    await openMenu(tester);
-
     // A card rendered without callbacks — a drag feedback, a preview — gets
-    // no menu at all rather than a menu of dead items.
+    // no menu at all rather than a menu of dead items. There is no button to
+    // open, so opening it is not part of this test.
+    expect(find.bySemanticsIdentifier('intake-item-menu'), findsNothing);
     expect(find.text(s.deleteLabel), findsNothing);
     expect(find.text(s.shareFoodLabel), findsNothing);
   });

@@ -374,6 +374,21 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                       intake: intakeEntity,
                       onItemLongPressed: widget.onItemLongPressedCallback,
                       onItemTapped: widget.onItemTappedCallback,
+                      // The section's ⋮ and the card's own ⋮ used to
+                      // disagree: long-press deleted, the visible menu only
+                      // shared. The card now carries the actions the section
+                      // can actually perform (#1662).
+                      onEditAmount: widget.onItemTappedCallback == null
+                          ? null
+                          : (intake) => widget.onItemTappedCallback!(
+                              context,
+                              intake,
+                              widget.usesImperialUnits,
+                            ),
+                      onDelete: (intake) => widget.onDeleteIntakeCallback(
+                        intake,
+                        widget.trackedDayEntity,
+                      ),
                       onShare: () => _shareIntakes(
                         [intakeEntity],
                         title: S.of(context).shareFoodLabel,
