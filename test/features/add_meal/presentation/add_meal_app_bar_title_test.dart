@@ -142,6 +142,7 @@ Future<void> _pump(
 
   await tester.pumpWidget(
     MaterialApp(
+      key: ValueKey(type),
       theme: buildAppTheme(AppPalette.light),
       localizationsDelegates: const [
         S.delegate,
@@ -157,7 +158,22 @@ Future<void> _pump(
         ).copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
       ),
-      home: AddMealScreen(key: UniqueKey()),
+      // The screen reads its meal type and day off the route arguments, so
+      // this route supplies them. The key is per-pump: a second pump in the
+      // same test would otherwise reuse the first route's state, and
+      // `didChangeDependencies` would keep the previous meal type.
+      home: Builder(
+        builder: (context) => Material(
+          child: Navigator(
+            onGenerateRoute: (settings) => MaterialPageRoute<void>(
+              settings: RouteSettings(
+                arguments: AddMealScreenArguments(type, DateTime(2026, 11, 26)),
+              ),
+              builder: (context) => AddMealScreen(key: UniqueKey()),
+            ),
+          ),
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -209,7 +225,11 @@ void main() {
   testWidgets('the title survives a doubled font in Russian', (tester) async {
     await _pump(tester, locale: 'ru', type: AddMealType.breakfastType, scale: 2);
 
-    expect(tester.takeException(), isNull);
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'the toolbar sizes its actions to the room the title leaves',
+    );
     expect(
       _title('Завтрак'),
       findsOneWidget,

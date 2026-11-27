@@ -1,3 +1,4 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/presentation/widgets/empty_hint.dart';
@@ -163,13 +164,26 @@ class _AddMealScreenState extends State<AddMealScreen> {
       // search bar + tab bar, which otherwise overflows (issue #165 testing).
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(_mealType.getTypeName(context)),
+        // "Быстрое добавление" is the widest action label in the app, and in
+        // a 390 dp toolbar it left the title room for "Завт…". The title now
+        // shrinks to fit rather than being clipped, and the action that
+        // creates a library product is an icon with a tooltip instead of a
+        // second text button — the ⊕ next to a full-width label read as a
+        // variant of it rather than a different thing.
+        title: AutoSizeText(
+          _mealType.getTypeName(context),
+          maxLines: 1,
+          minFontSize: 15,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         actions: [
           Semantics(
             identifier: 'add-meal-quick-add',
-            child: TextButton(
+            child: IconButton(
               onPressed: _onQuickAddPressed,
-              child: Text(S.of(context).quickAddCardLabel),
+              tooltip: S.of(context).quickAddCardLabel,
+              icon: const Icon(Icons.bolt_outlined),
             ),
           ),
           BlocBuilder<AddMealBloc, AddMealState>(
@@ -181,6 +195,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                   child: IconButton(
                     onPressed: () =>
                         _onCustomAddButtonPressed(state.usesImperialUnits),
+                    tooltip: S.of(context).noResultsCreateCustomFood,
                     icon: const Icon(Icons.add_circle_outline),
                   ),
                 );
