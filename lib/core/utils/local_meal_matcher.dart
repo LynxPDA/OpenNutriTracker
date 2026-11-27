@@ -93,6 +93,22 @@ bool mealNameAnswersQuery(String? lowerName, List<String> queryWords) {
   // Most of the name, and never none of it. `~(foodWords.length ~/ 2)`
   // rounds a two-word name up to two — both must answer — and a four-word
   // name down to two.
+  //
+  // The name side alone cannot tell "one word of a two-word name" from "a
+  // name that answers one of two typed words": "колбаса" is a declension of
+  // "Колбаса копчёная" and must find it, while "колбаса сыр" is a request for
+  // something cheese-flavoured that the name does not answer. What separates
+  // them is the query, not the name: a one-word query is a word to look for,
+  // a multi-word one is a phrase whose words all have to land. So the loose
+  // reading is allowed only for a single typed word.
+  // A typed phrase is a set of constraints, and a row that answers only one
+  // of two typed words is not what was asked for. The meal-line case is
+  // longer than that and still has to land: "нарезка копченой колбасы с
+  // фокаччей" shares no whole word with "Колбаса копчёная" and must find it,
+  // so the loose reading stays for phrases long enough to carry a
+  // conjunction, a container or a preparation.
+  if (queryWords.length == 1) return answered >= 1;
+  if (queryWords.length == 2) return answered == foodWords.length;
   return answered >= foodWords.length - (foodWords.length ~/ 2);
 }
 

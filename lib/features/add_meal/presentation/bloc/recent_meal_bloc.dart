@@ -2,6 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/utils/local_meal_matcher.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
@@ -73,9 +74,16 @@ class RecentMealBloc extends Bloc<RecentMealEvent, RecentMealState> {
   }
 
   bool Function(IntakeEntity) matchesSearchString(String searchString) {
-    return (intake) =>
-        (intake.meal.name?.toLowerCase().contains(searchString) ?? false) ||
-        (intake.meal.brands?.toLowerCase().contains(searchString) ?? false);
+    // The same matcher Search uses, not a `contains` of its own: Recent and
+    // Search sit next to each other in the same sheet, and a user typing
+    // "колбаса копченая" got the row from Search and not from Recent because
+    // only one of them folded ё or an ending.
+    final query = searchString.trim().toLowerCase();
+    return (intake) => mealMatchesQuery(
+      name: intake.meal.name,
+      brands: intake.meal.brands,
+      query: query,
+    );
   }
 }
 

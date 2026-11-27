@@ -103,9 +103,13 @@ void main() {
     expect(await found('lindta'), contains('Dark Chocolate'));
   });
 
-  test('an empty query returns everything, as before', () async {
+  test('a blank query returns no local rows', () async {
+    // Not "everything": the local tiers are filters, and an empty filter
+    // would put the whole custom box, every recipe and the recent-intake
+    // history on screen the moment the field is cleared. A blank query
+    // returns the remote page alone, which here is empty.
     final result = await useCase.searchOFFProductsByString('   ');
-    expect(result.meals, isNotEmpty);
+    expect(result.meals, isEmpty);
   });
 
   test('the reported meal line resolves to the user\'s own foods', () async {

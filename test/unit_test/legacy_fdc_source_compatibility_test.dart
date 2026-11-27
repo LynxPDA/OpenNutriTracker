@@ -45,13 +45,25 @@ void main() {
       // order. Pinning the whole list catches an inserted member as well as
       // a removed one: inserting before `fdc` shifts it to 4 and every old
       // row decodes as the wrong source.
-      expect(MealSourceDBO.values.map((e) => e.name).toList(), [
+      // `builtin` was appended after `recipe` when the bundled table
+      // shipped. Appending is the one edit this list allows: it moves no
+      // existing index, so a diary written before the table existed still
+      // decodes. Pinning the prefix rather than the whole list keeps that
+      // distinction visible — a member inserted anywhere above `recipe` is
+      // what breaks old rows, and the indices below are what catch it.
+      expect(MealSourceDBO.values.map((e) => e.name).take(5).toList(), [
         'unknown',
         'custom',
         'off',
         'fdc',
         'recipe',
       ]);
+      expect(MealSourceDBO.unknown.index, 0);
+      expect(MealSourceDBO.custom.index, 1);
+      expect(MealSourceDBO.off.index, 2);
+      expect(MealSourceDBO.fdc.index, 3);
+      expect(MealSourceDBO.recipe.index, 4);
+      expect(MealSourceDBO.builtin.index, 5);
     });
 
     test('a stored fdc meal survives a round trip through the adapter', () async {
