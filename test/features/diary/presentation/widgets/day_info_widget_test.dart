@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -73,6 +74,7 @@ final _dinner = _intake(IntakeTypeEntity.dinner, 'Dinner Stew');
 Future<void> _pumpOmadDay(
   WidgetTester tester, {
   required List<IntakeEntity> breakfastIntake,
+  String locale = 'en',
   void Function(IntakeEntity intake, DateTime day)? onDeleteIntake,
   void Function(IntakeEntity intake)? onCopyIntake,
   // A past day unless a test says otherwise.
@@ -81,8 +83,14 @@ Future<void> _pumpOmadDay(
   await tester.pumpWidget(ChangeNotifierProvider<EnergyUnitProvider>(
     create: (_) => EnergyUnitProvider(),
     child: MaterialApp(
-      localizationsDelegates: const [S.delegate],
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       supportedLocales: S.supportedLocales,
+      locale: Locale(locale),
       home: Scaffold(
         body: SingleChildScrollView(
           child: DayInfoWidget(
@@ -227,5 +235,25 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier('intake-section-menu'));
     await tester.pumpAndSettle();
     expect(find.text(l10nEn.dialogCopyLabel), findsOneWidget);
+  });
+
+  // The selected-day header read "Thursday, June 15, 2026" inside every
+  // locale: the DateFormat had no locale argument, while the weight history
+  // and health sync screens already passed `toLanguageTag()`.
+  testWidgets('the day header follows the UI locale', (
+    WidgetTester tester,
+  ) async {
+    await _pumpOmadDay(
+      tester,
+      breakfastIntake: const [],
+      locale: 'ru',
+    );
+
+    expect(
+      find.textContaining('июня', findRichText: true),
+      findsOneWidget,
+      reason: 'a Russian UI must not print an English month',
+    );
+    expect(find.textContaining('June'), findsNothing);
   });
 }

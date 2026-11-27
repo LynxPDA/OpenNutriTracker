@@ -198,7 +198,11 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
             Dimens.spacing4,
           ),
           child: Text(
-            DateFormat.yMMMMEEEEd().format(widget.selectedDay),
+            // Without the locale the header read "Thursday, November 26,
+            // 2026" inside a Russian, German, Spanish or Chinese UI.
+            DateFormat.yMMMMEEEEd(
+              Localizations.localeOf(context).toLanguageTag(),
+            ).format(widget.selectedDay),
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
