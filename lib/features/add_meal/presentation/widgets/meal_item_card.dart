@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/off_const.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
@@ -51,13 +52,29 @@ class MealItemCard extends StatelessWidget {
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     final accent = Theme.of(context).colorScheme.primary;
     final isRecipe = mealEntity.source == MealSourceEntity.recipe;
-    // Colored emoji is reserved for FDC base-food items where the head
-    // noun reliably identifies the food ("Milk, fluid, nonfat..." → milk).
-    // OFF products are branded, so a head-noun match would often be
-    // misleading; they keep the outline icon as a placeholder.
-    final emoji = (mealEntity.thumbnailImageUrl == null && mealEntity.source == MealSourceEntity.fdc)
-        ? resolveFoodEmoji(mealEntity.name)
-        : null;
+    // Colored emoji is reserved for named base-food records where a food
+    // noun reliably identifies the food ("Milk, fluid, nonfat" -> milk).
+    // OFF products are branded, so a noun match would often be misleading;
+    // they keep the outline icon as a placeholder.
+    //
+    // Bundled rows used to be excluded, and their name is the *active
+    // locale's* — a Russian "Гречка" matched no English noun, so every one
+    // of the 6,169 shipped foods fell back to the fork icon. They now pass
+    // their English name and slug as extra tokens.
+    final emoji = mealEntity.thumbnailImageUrl != null
+        ? null
+        : switch (mealEntity.source) {
+            MealSourceEntity.fdc => resolveFoodEmoji(mealEntity.name),
+            MealSourceEntity.builtin => resolveFoodEmoji(
+              mealEntity.name,
+              tokens: [
+                mealEntity.namesInOtherLanguages['en'],
+                if (mealEntity.code != null)
+                  mealEntity.code!.replaceFirst('builtin:', ''),
+              ],
+            ),
+            _ => null,
+          };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Dimens.spacing8),
       child: AppCard(
@@ -192,20 +209,69 @@ class MealItemCard extends StatelessWidget {
             usesImperialUnits: usesImperialUnits,
           )
         : null;
+    final nutrition = _buildNutritionLine(context, palette);
 
-    if (chip != null && quantity != null) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Flexible too: on a narrow phone the chip alone can be wider
-          // than the column the favourite star leaves it.
-          Flexible(child: chip),
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Flexible too: on a narrow phone the chip alone can be wider
+        // than the column the favourite star leaves it.
+        if (chip != null) Flexible(child: chip),
+        if (chip != null && quantity != null)
           const SizedBox(width: Dimens.spacing8),
-          Flexible(child: quantity),
+        if (quantity != null) Flexible(child: quantity),
+      ],
+    );
+
+    // The numbers sit above the source chips rather than beside them: four
+    // results for "греч" all read "100 г" and hid the difference between dry
+    // flakes (330 kcal) and boiled buckwheat (110 kcal) until each was
+    // opened. Body copy wraps, so no ellipsis here (AGENTS.md exempts it).
+    if (nutrition == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        nutrition,
+        if (chip != null || quantity != null) ...[
+          const SizedBox(height: Dimens.spacing4),
+          row,
         ],
-      );
-    }
-    return chip ?? quantity ?? const SizedBox();
+      ],
+    );
+  }
+
+  /// Energy and the three macros per the amounts the card already names —
+  /// 100 g for a base row, one serving where the food carries one.
+  ///
+  /// Null when the record has no energy figure, so a card never prints
+  /// "0 kcal" for a food whose calories are simply unknown.
+  Widget? _buildNutritionLine(BuildContext context, AppPalette palette) {
+    final nutriments = mealEntity.nutriments;
+    final kcal = nutriments.energyKcal100;
+    if (kcal == null) return null;
+    final protein = nutriments.proteins100;
+    final fat = nutriments.fat100;
+    final carbs = nutriments.carbohydrates100;
+    if (protein == null || fat == null || carbs == null) return null;
+
+    final grammar = S.of(context);
+    // "330 ккал · Б 9 · Ж 2.4 · У 67" — one line per card, shrunk to fit
+    // rather than wrapped, so the row of four stays a row of four.
+    final text =
+        '${EnergyDisplay.formatWithUnit(context, kcal)}'
+        ' · ${grammar.proteinLabelShort} ${protein.roundToPrecision(1)}'
+        ' · ${grammar.fatLabelShort} ${fat.roundToPrecision(1)}'
+        ' · ${grammar.carbsLabelShort} ${carbs.roundToPrecision(1)}';
+    return AutoSizeText(
+      text,
+      maxLines: 1,
+      minFontSize: 10,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
+    );
   }
 
   /// Database-of-origin label: the Supabase backend source (BLS, FDC SR

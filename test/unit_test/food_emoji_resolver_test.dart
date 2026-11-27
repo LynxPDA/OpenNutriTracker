@@ -113,4 +113,49 @@ void main() {
       expect(resolveFoodEmoji('greens'), '🥬');
     });
   });
+
+  group('resolveFoodEmoji — localised and multi-word bundled rows', () {
+    // #1401: the shipped table names each food in the active locale, so a
+    // Russian UI asked this resolver about "Гречка" and got nothing back.
+    // Every one of the 6,169 bundled rows fell to the fork icon. The caller
+    // now passes the row's English name and its slug as extra tokens.
+
+    test('the localised name alone matches nothing', () {
+      expect(resolveFoodEmoji('Гречка'), isNull);
+    });
+
+    test('the English name passed as a token resolves the row', () {
+      expect(
+        resolveFoodEmoji('Гречка', tokens: ['Buckwheat']),
+        '🌾',
+      );
+    });
+
+    test('the slug alone resolves a row whose name is a locale away', () {
+      expect(
+        resolveFoodEmoji('Молоко', tokens: ['cow_milk']),
+        '🥛',
+      );
+    });
+
+    test('a multi-word name matches on its noun, not its first word', () {
+      // "Boiled green buckwheat": "green" is in no noun list, "boiled" is
+      // not either; the food noun is the last word and must win.
+      expect(resolveFoodEmoji('Boiled green buckwheat'), '🌾');
+    });
+
+    test('a word has to be a known noun, not a prefix of one', () {
+      // A branded name must not slip in on a prefix match.
+      expect(resolveFoodEmoji('Buckwheaties'), isNull);
+    });
+
+    test('the visible name is tried before the tokens', () {
+      // The user renamed the food; the rename wins over the shipped English
+      // name, so the card follows what the row now says.
+      expect(
+        resolveFoodEmoji('apple', tokens: ['buckwheat']),
+        '🍎',
+      );
+    });
+  });
 }

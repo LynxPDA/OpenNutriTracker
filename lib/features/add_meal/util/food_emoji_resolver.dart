@@ -14,11 +14,55 @@
 /// should fall back to their existing iconography. Keeping the map small
 /// and curated avoids a long-tail with mismatched emoji ("seaweed" → 🌿
 /// looks wrong; we'd rather show no emoji than a misleading one).
-String? resolveFoodEmoji(String? name) {
-  if (name == null || name.isEmpty) return null;
-  final head = name.split(',').first.trim().toLowerCase();
+/// Resolves an emoji for a food.
+///
+/// Lookup is noun-only — no category fallback. USDA descriptions follow
+/// `Head noun, qualifier, qualifier, …`, so the first comma-separated token
+/// is the real identity of the food ("Milk, fluid, nonfat" -> "milk").
+///
+/// Bundled rows carry their display name in the active locale, so a Russian
+/// UI hands this function "Гречка" and no English noun ever matches — all
+/// 6,169 of them fell back to the fork icon. [tokens] lets the caller pass
+/// the row's English name and its slug alongside the visible name, which is
+/// tried first so a food the user renamed still resolves on that rename.
+///
+/// Returns `null` when nothing matches — callers should fall back to their
+/// existing iconography. Keeping the map small and curated avoids a long
+/// tail with mismatched emoji ("seaweed" -> leaf looks wrong; no emoji is
+/// better than a misleading one).
+String? resolveFoodEmoji(String? name, {Iterable<String?> tokens = const []}) {
+  final candidates = [
+    if (name != null && name.isNotEmpty) name,
+    ...tokens.whereType<String>().where((t) => t.isNotEmpty),
+  ];
+  for (final candidate in candidates) {
+    final hit = _lookup(candidate);
+    if (hit != null) return hit;
+  }
+  return null;
+}
+
+/// The whole-string head-noun lookup, then a word-by-word pass.
+///
+/// The head-noun pass is exact and cheap, and it is what a USDA description
+/// wants. A bundled slug ("buckwheat_flakes") and a natural multi-word name
+/// ("Boiled green buckwheat") have no such head, so their words are tried
+/// longest-first — "green" would otherwise beat "buckwheat" — and a word has
+/// to be a known noun exactly, so a branded "Buckwheaties" does not slip in
+/// on a prefix.
+String? _lookup(String text) {
+  final head = text.split(',').first.trim().toLowerCase();
   if (head.isEmpty) return null;
-  return _nounToEmoji[head];
+  final exact = _nounToEmoji[head];
+  if (exact != null) return exact;
+
+  final words = head.split(RegExp(r'[^a-z]+')).where((w) => w.length > 2).toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  for (final word in words) {
+    final hit = _nounToEmoji[word];
+    if (hit != null) return hit;
+  }
+  return null;
 }
 
 /// Source of truth: each emoji owns the head nouns it should match.

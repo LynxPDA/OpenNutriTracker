@@ -274,6 +274,7 @@ class _BundledFood {
     servingUnit: null,
     servingSize: null,
     localImagePath: override?.localImagePath,
+    namesInOtherLanguages: names,
     nutriments: MealNutrimentsEntity(
       energyKcal100: override?.kcal ?? kcal,
       proteins100: override?.protein ?? protein,

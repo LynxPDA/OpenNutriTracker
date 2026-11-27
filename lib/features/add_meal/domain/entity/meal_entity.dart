@@ -29,6 +29,17 @@ class MealEntity extends Equatable {
   final String? code;
   final String? name;
 
+  /// The other locales' names for a bundled row, keyed by locale code.
+  ///
+  /// The shipped table carries up to five names per food and the UI shows
+  /// only the active locale's, so nothing but the emoji resolver needs these —
+  /// it matches on English food nouns, and in `ru`/`de`/`es`/`zh` the visible
+  /// [name] is never one (#1401). Empty for every other source.
+  ///
+  /// Deliberately outside `props`: identity stays `code` + `name`, so two
+  /// rows that differ only in the names they carry still compare equal.
+  final Map<String, String> namesInOtherLanguages;
+
   final String? brands;
 
   final String? thumbnailImageUrl;
@@ -239,6 +250,7 @@ class MealEntity extends Equatable {
     this.portionsUnavailable = false,
     this.localImagePath,
     this.detailed = false,
+    this.namesInOtherLanguages = const {},
   });
 
   /// The same meal with a verified translation in place of the English
@@ -270,6 +282,7 @@ class MealEntity extends Equatable {
     portionsUnavailable: portionsUnavailable,
     localImagePath: localImagePath,
     detailed: detailed,
+    namesInOtherLanguages: namesInOtherLanguages,
   );
 
   /// The same meal knowing every portion it can be counted in.
@@ -298,6 +311,7 @@ class MealEntity extends Equatable {
     portionsUnavailable: portionsUnavailable,
     localImagePath: localImagePath,
     detailed: detailed,
+    namesInOtherLanguages: namesInOtherLanguages,
   );
 
   /// The same meal, recording that its portions could not be looked up.
@@ -326,6 +340,7 @@ class MealEntity extends Equatable {
     portionsUnavailable: true,
     localImagePath: localImagePath,
     detailed: detailed,
+    namesInOtherLanguages: namesInOtherLanguages,
   );
 
   /// The same meal under [newName]; nothing else moves.
@@ -350,6 +365,7 @@ class MealEntity extends Equatable {
     portionsUnavailable: portionsUnavailable,
     localImagePath: localImagePath,
     detailed: detailed,
+    namesInOtherLanguages: namesInOtherLanguages,
   );
 
   factory MealEntity.empty() => MealEntity(
