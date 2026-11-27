@@ -1,15 +1,25 @@
+import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/repository/intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
+import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
+import 'package:opennutritracker/core/utils/meal_identity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 
 class GetIntakeUsecase {
   final IntakeRepository _intakeRepository;
   final RecipeRepository _recipeRepository;
+  final CustomMealDataSource? _customMealDataSource;
 
-  GetIntakeUsecase(this._intakeRepository, this._recipeRepository);
+  /// [customMealDataSource] is optional so callers that only need the plain
+  /// reads do not have to supply a library they never ask about.
+  GetIntakeUsecase(
+    this._intakeRepository,
+    this._recipeRepository, {
+    CustomMealDataSource? customMealDataSource,
+  }) : _customMealDataSource = customMealDataSource;
 
   /// The day label the `getToday…` reads below filter on. The queries
   /// take a label, so the boundary has to be resolved here rather than
@@ -115,22 +125,60 @@ class GetIntakeUsecase {
   /// its last snapshot, and the intakes themselves are never rewritten.
   Future<List<IntakeEntity>> getRecentIntake() async {
     final recent = await _intakeRepository.getRecentIntake();
+    final library = _libraryByName();
     return recent.map((intake) {
       final meal = intake.meal;
-      if (meal.source != MealSourceEntity.recipe || meal.code == null) {
+      if (meal.source == MealSourceEntity.recipe && meal.code != null) {
+        final recipe = _recipeRepository.getRecipeById(meal.code!);
+        if (recipe == null) return intake;
+        return IntakeEntity(
+          id: intake.id,
+          unit: intake.unit,
+          amount: intake.amount,
+          type: intake.type,
+          meal: recipe.toMealEntity(),
+          dateTime: intake.dateTime,
+        );
+      }
+
+      // A one-off food keeps its own snapshot, so Recent offered the numbers
+      // it was logged with even after the user saved it to the library and
+      // corrected them there. The maintained copy wins: re-logging a stale
+      // draft would quietly write calories the user had already fixed.
+      //
+      // Only for an unbarcoded entry: two products that share a name but have
+      // different barcodes are different foods, and the logged one keeps its
+      // own numbers.
+      // A UUID is the id this app minted for a library-sized meal, not a
+      // barcode; a real barcode means a branded product.
+      if (meal.source != MealSourceEntity.custom || !isGeneratedId(meal.code)) {
         return intake;
       }
-      final recipe = _recipeRepository.getRecipeById(meal.code!);
-      if (recipe == null) return intake;
+      final corrected = library[foldFoodName(meal.name)];
+      if (corrected == null) return intake;
       return IntakeEntity(
         id: intake.id,
         unit: intake.unit,
         amount: intake.amount,
         type: intake.type,
-        meal: recipe.toMealEntity(),
+        meal: MealEntity.fromMealDBO(corrected),
         dateTime: intake.dateTime,
       );
     }).toList();
+  }
+
+  /// The library's unbarcoded meals, keyed by the name they are found by.
+  ///
+  /// Empty when this use case was built without a library, which is how the
+  /// plain reads are wired.
+  Map<String, MealDBO> _libraryByName() {
+    final library = _customMealDataSource;
+    if (library == null) return const {};
+    return {
+      for (final meal in library.getAllCustomMeals())
+        if (meal.code == null || meal.code!.isEmpty)
+          foldFoodName(meal.name): meal,
+    };
   }
 
   Future<IntakeEntity?> getIntakeById(String intakeId) async {

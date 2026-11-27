@@ -84,7 +84,10 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(find.text(l10nEn.foodSourceBundledDescription), findsOneWidget);
+    // The facts line is the count of rows the table actually holds: a
+    // description of what the table is, or a build month, told the user
+    // nothing they could act on.
+    expect(find.text(l10nEn.foodSourceBundledRowCount(42)), findsOneWidget);
     expect(
       find.textContaining('2026-11'),
       findsNothing,

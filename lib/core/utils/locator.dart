@@ -472,7 +472,13 @@ Future<void> initLocator() async {
     ),
   );
   locator.registerLazySingleton<GetIntakeUsecase>(
-    () => GetIntakeUsecase(locator(), locator()),
+    () => GetIntakeUsecase(
+      locator(),
+      locator(),
+      // Recent offers the library's maintained copy of a one-off food the
+      // user has since saved and corrected there.
+      customMealDataSource: locator(),
+    ),
   );
   locator.registerLazySingleton<AddIntakeUsecase>(
     () => AddIntakeUsecase(locator()),

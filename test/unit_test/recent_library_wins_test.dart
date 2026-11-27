@@ -68,8 +68,7 @@ void main() {
 
   setUp(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    Hive.init('.');
-    registerHiveAdaptersOnce();
+    initHiveInTempDir();
     final provider = FakeHiveDBProvider(
       intakeBox: await Hive.openBox<IntakeDBO>('libwins_intake'),
       customMealBox: await Hive.openBox<MealDBO>('libwins_custom'),
@@ -80,6 +79,7 @@ void main() {
     usecase = GetIntakeUsecase(
       IntakeRepository(intakes),
       RecipeRepository(RecipeDataSource(provider)),
+      customMealDataSource: library,
     );
   });
 

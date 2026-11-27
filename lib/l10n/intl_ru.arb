@@ -1935,6 +1935,7 @@
   "foodSourceDiaryDescription": "Продукты, которые вы уже записали",
   "foodSourceBundledLabel": "Базовые продукты",
   "foodSourceBundledDescription": "Офлайн-таблица распространённых продуктов",
+  "foodSourceBundledRowCount": "{count, plural, one{{count} продукт} few{{count} продукта} many{{count} продуктов} other{{count} продукта}}",
   "libraryShareLabel": "Поделиться продуктами и рецептами",
   "foodSourcesHelpText": "Результаты поиска берутся из этих источников. Свои продукты, рецепты и дневник хранятся на этом устройстве; Open Food Facts работает онлайн и отвечает за поиск продуктов и штрихкодов.",
   "foodSourceOwnProductsDescription": "Продукты, которые вы создали или сохранили",

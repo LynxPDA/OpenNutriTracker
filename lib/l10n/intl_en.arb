@@ -269,6 +269,15 @@
   "@foodSourceBundledDescription": {
     "description": "Subtitle for the bundled base-food switch."
   },
+  "foodSourceBundledRowCount": "{count, plural, one{{count} food} other{{count} foods}}",
+  "@foodSourceBundledRowCount": {
+    "description": "How many rows the bundled offline table holds; the Base foods switch's facts line.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "foodSourcesAlwaysEnabledLabel": "Always enabled",
   "foodSourceOffDescription": "Open Food Facts: barcode scan and text search",
   "machineTranslatedNameHint": "Name translated automatically",
