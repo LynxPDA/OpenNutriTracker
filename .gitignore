@@ -80,3 +80,7 @@ ios/vendor/
 
 # Fork working plan — scratch, rewritten as stages land, never shipped.
 todo.md
+
+# Artefacts `flutter test --update-goldens` leaves behind for every frame that
+# does not match: the diff, the mask and the expected image of the moment.
+test/golden/failures/

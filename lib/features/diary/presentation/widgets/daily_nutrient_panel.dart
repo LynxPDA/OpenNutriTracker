@@ -10,6 +10,7 @@ import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
+import 'package:opennutritracker/core/presentation/widgets/goal_progress_bar.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/dri_reference.dart';
@@ -776,7 +777,6 @@ class _NutrientRow extends StatelessWidget {
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     final textTheme = Theme.of(context).textTheme;
     final ratio = reference > 0 ? value / reference : 0.0;
-    final clamped = ratio.clamp(0.0, 1.0).toDouble();
     final color = _colorForRatio(context, ratio);
     final valueLabel = '${value.toStringAsFixed(value >= 10 ? 0 : 1)}'
         ' / ${reference.toStringAsFixed(reference >= 10 ? 0 : 1)}$unit';
@@ -825,14 +825,16 @@ class _NutrientRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Dimens.spacing8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8.0),
-            child: LinearProgressIndicator(
-              value: clamped,
-              minHeight: 8.0,
-              backgroundColor: palette.surfaceMuted,
-              valueColor: AlwaysStoppedAnimation<Color>(color),
-            ),
+          // A ceiling nutrient (sodium, sugar) already turns the whole bar
+          // the error colour once it is crossed, so its overshoot needs no
+          // second shade — the bar is red in full. A floor reference reads
+          // as "reached", and there the extra grams have to be visible.
+          GoalProgressBar(
+            value: value,
+            goal: reference,
+            color: color,
+            minHeight: 8.0,
+            overshootColor: excessMatters ? color : null,
           ),
         ],
       ),

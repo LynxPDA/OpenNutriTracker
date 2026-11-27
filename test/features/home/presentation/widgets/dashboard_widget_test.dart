@@ -10,7 +10,8 @@ import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/dashboard_widget.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:opennutritracker/core/presentation/widgets/goal_progress_bar.dart';
+import 'package:opennutritracker/core/presentation/widgets/goal_ring.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../fixture/user_entity_fixtures.dart';
@@ -77,11 +78,9 @@ void main() {
       await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: -300)));
       await tester.pumpAndSettle();
 
-      final gauge = tester.widget<CircularPercentIndicator>(
-        find.byType(CircularPercentIndicator),
-      );
+      final gauge = tester.widget<GoalRing>(find.byType(GoalRing));
 
-      expect(gauge.progressColor, ThemeData().colorScheme.error);
+      expect(gauge.color, ThemeData().colorScheme.error);
     },
   );
 
@@ -97,10 +96,8 @@ void main() {
       await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
       await tester.pumpAndSettle();
 
-      final gauge = tester.widget<CircularPercentIndicator>(
-        find.byType(CircularPercentIndicator),
-      );
-      expect(gauge.progressColor, ThemeData().colorScheme.primary);
+      final gauge = tester.widget<GoalRing>(find.byType(GoalRing));
+      expect(gauge.color, ThemeData().colorScheme.primary);
 
       final gaugeFinder = find.byWidgetPredicate(
         (widget) =>
@@ -127,4 +124,33 @@ void main() {
       semanticsHandle.dispose();
     },
   );
+
+  testWidgets('the kcal ring keeps the overshoot instead of clamping it', (
+    tester,
+  ) async {
+    // 300 kcal past a 2500 goal is 1.12, not 1.0. Clamped, the ring closed at
+    // "exactly on target" and the user could not see they had gone over.
+    await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: -300)));
+    await tester.pumpAndSettle();
+
+    final gauge = tester.widget<GoalRing>(find.byType(GoalRing));
+    expect(gauge.percent, greaterThan(1.0));
+    expect(gauge.percent, closeTo(1.12, 0.001));
+  });
+
+  testWidgets('a macro bar keeps the overshoot instead of clamping it', (
+    tester,
+  ) async {
+    // Carbs are 100 of 375 here, so the bar is under and this pins the plain
+    // case: the widget is fed the raw pair, not a pre-divided fraction.
+    await tester.pumpWidget(_wrap(dashboardWidget(totalKcalLeft: 1900)));
+    await tester.pumpAndSettle();
+
+    final bars = tester
+        .widgetList<GoalProgressBar>(find.byType(GoalProgressBar))
+        .toList();
+    expect(bars, hasLength(3));
+    expect(bars.first.value, 100);
+    expect(bars.first.goal, 375);
+  });
 }

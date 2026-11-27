@@ -1,13 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:animated_flip_counter/animated_flip_counter.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
+import 'package:opennutritracker/core/presentation/widgets/goal_progress_bar.dart';
+import 'package:opennutritracker/core/presentation/widgets/goal_ring.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
 
@@ -53,7 +56,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
   @override
   Widget build(BuildContext context) {
     double kcalValue = 0;
-    double gaugeValue = 0;
     final usesKilojoules = context.watch<EnergyUnitProvider>().usesKilojoules;
     String kcalLabelText = usesKilojoules
         ? '${S.of(context).kjLabel} ${S.of(context).energyLeftLabel}'
@@ -61,18 +63,24 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
     if (widget.totalKcalLeft > widget.totalKcalDaily) {
       kcalValue = widget.totalKcalDaily;
-      gaugeValue = 0;
     } else if (widget.totalKcalLeft < 0) {
       kcalValue = widget.totalKcalLeft.abs();
-      gaugeValue = 1;
       kcalLabelText = usesKilojoules
           ? '${S.of(context).kjLabel} ${S.of(context).energyTooMuchLabel}'
           : S.of(context).kcalTooMuchLabel;
     } else {
       kcalValue = widget.totalKcalLeft;
-      gaugeValue =
-          (widget.totalKcalDaily - widget.totalKcalLeft) / widget.totalKcalDaily;
     }
+
+    // The ring's `percent` is the eaten share and is deliberately *not*
+    // clamped: `GoalRing` draws the tick at the goal and a dimmer tail past
+    // it, which is the whole point of replacing the clamped indicator.
+    // Nothing eaten (a goal that has not started) floors at zero; there is
+    // no ceiling.
+    final daily = widget.totalKcalDaily;
+    final gaugePercent = daily > 0
+        ? math.max(0.0, (daily - widget.totalKcalLeft) / daily)
+        : 0.0;
     final displayValue = usesKilojoules ? UnitCalc.kcalToKj(kcalValue) : kcalValue;
     final displaySupplied = usesKilojoules
         ? UnitCalc.kcalToKj(widget.totalKcalSupplied)
@@ -141,25 +149,20 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: _openKcalGoalInfoScreen,
-                      child: CircularPercentIndicator(
+                      // The ring takes the logged share, not the clamped
+                      // one: past the goal it keeps drawing, with a tick at
+                      // the target and a dimmer tail for the excess, so 109 %
+                      // and 170 % stop looking identical.
+                      child: GoalRing(
+                        percent: gaugePercent,
                         radius: 90,
                         lineWidth: 16,
-                        percent: gaugeValue.clamp(0.0, 1.0),
-                        animation: true,
-                        // The dashboard's first-ever build of a session (a
-                        // cold start, or landing on Home right after
-                        // seeding/onboarding) must show the real value
-                        // immediately — animating up from 0% every time
-                        // reads as the data being wrong for a beat, not as
-                        // a nice reveal. Later rebuilds (e.g. logging a
-                        // meal) still animate from the old percent, since
-                        // that's a real, visible change worth animating.
-                        animateToInitialPercent: false,
-                        animationDuration: 800,
-                        curve: AppMotion.emphasized,
-                        circularStrokeCap: CircularStrokeCap.round,
-                        backgroundColor: palette.surfaceMuted,
-                        progressColor: progressColor,
+                        color: progressColor,
+                        animationDuration: const Duration(milliseconds: 800),
+                        // A cold start, or landing here right after seeding,
+                        // must show the real value at once — sweeping up from
+                        // 0 % reads as the data being wrong for a beat.
+                        animateFromZero: false,
                         center: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -274,7 +277,6 @@ class _MacroTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final pct = (goal <= 0) ? 0.0 : (intake / goal).clamp(0.0, 1.0);
     return AppCard(
       borderRadius: Dimens.radiusM,
       padding: const EdgeInsets.fromLTRB(Dimens.spacing16, Dimens.spacing16, Dimens.spacing16, Dimens.spacing16),
@@ -303,15 +305,8 @@ class _MacroTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Dimens.spacing12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: pct,
-              minHeight: 8,
-              backgroundColor: palette.surfaceMuted,
-              valueColor: AlwaysStoppedAnimation(color),
-            ),
-          ),
+          // Not clamped: a clamped bar paints 61/56 g and 109/65 g the same.
+          GoalProgressBar(value: intake, goal: goal, color: color),
           const SizedBox(height: Dimens.spacing12),
           Text(
             '${intake.toInt()}/${goal.toInt()} ${S.of(context).gramUnit}',

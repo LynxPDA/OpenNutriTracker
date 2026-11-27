@@ -35,6 +35,15 @@ class GoalRing extends StatelessWidget {
   final Duration animationDuration;
   final Curve curve;
 
+  /// Draw the first frame at its real value instead of growing it from zero.
+  ///
+  /// The dashboard needs this. Its first build in a session comes after a
+  /// cold start or straight off seeding/onboarding, and a ring that sweeps
+  /// up from 0 % then reads as the data being wrong for a beat rather than
+  /// as a nice reveal. Rebuilds after that (logging a meal) still animate,
+  /// because there the change is real and worth showing.
+  final bool animateFromZero;
+
   /// The smallest arc the overshoot may take, as a share of the circle.
   ///
   /// At 101 % the proportional tail is a sliver of a degree, which reads as
@@ -53,6 +62,7 @@ class GoalRing extends StatelessWidget {
     this.animation = true,
     this.animationDuration = const Duration(milliseconds: 800),
     this.curve = AppMotion.emphasized,
+    this.animateFromZero = true,
   });
 
   /// Whether the value is past the goal.
@@ -89,7 +99,11 @@ class GoalRing extends StatelessWidget {
       width: size,
       height: size,
       child: TweenAnimationBuilder(
-        tween: Tween(begin: 0.0, end: target),
+        // Starting at `target` draws the first frame at its real value: with
+        // no change to animate, the tween settles immediately. Later frames
+        // animate from whatever is on screen, which is the behaviour a
+        // rebuild after logging a meal should have.
+        tween: Tween(begin: animateFromZero ? 0.0 : target, end: target),
         duration: animation ? animationDuration : Duration.zero,
         curve: curve,
         builder: (context, value, _) {

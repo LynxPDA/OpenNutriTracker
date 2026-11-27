@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/domain/entity/weight_log_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/add_weight_log_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
+import 'package:opennutritracker/core/presentation/widgets/goal_progress_bar.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
@@ -767,15 +768,7 @@ class _MacrosTrendCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: goal <= 0 ? 0 : (intake / goal).clamp(0.0, 1.0),
-                minHeight: 8,
-                backgroundColor: palette.surfaceMuted,
-                valueColor: AlwaysStoppedAnimation(color),
-              ),
-            ),
+            GoalProgressBar(value: intake, goal: goal, color: color),
             const SizedBox(height: Dimens.spacing16),
           ],
         ],

@@ -123,4 +123,55 @@ void main() {
     expect(ring.animation, isFalse);
     expect(find.byType(CustomPaint), findsWidgets);
   });
+
+  testWidgets('animateFromZero: false draws the real value on frame one', (
+    tester,
+  ) async {
+    // The dashboard sets this: its first build of a session happens on a cold
+    // start, and sweeping up from 0 % there reads as the data being wrong.
+    // With the tween starting at its own end there is nothing to animate.
+    await tester.pumpWidget(
+      _wrap(
+        const GoalRing(
+          percent: 1.4,
+          color: Colors.green,
+          animateFromZero: false,
+          animationDuration: Duration(seconds: 10),
+        ),
+      ),
+    );
+
+    // One pump. `TweenAnimationBuilder` starts from `tween.begin`, so with
+    // `animateFromZero: false` the begin already equals the end and the first
+    // frame is the real value. A ten-second sweep from zero would not be.
+    final tween = tester
+        .widget<TweenAnimationBuilder<double>>(
+          find.byType(TweenAnimationBuilder<double>),
+        )
+        .tween;
+    expect(tween.begin, closeTo(1.4, 0.001));
+    expect(tween.end, closeTo(1.4, 0.001));
+  });
+
+  testWidgets('the default still animates from zero', (tester) async {
+    // Guards the flag from being inverted: without it the first frame is the
+    // start of the sweep, which is what the rest of the app expects.
+    await tester.pumpWidget(
+      _wrap(
+        const GoalRing(
+          percent: 1.4,
+          color: Colors.green,
+          animationDuration: Duration(seconds: 10),
+        ),
+      ),
+    );
+
+    final tween = tester
+        .widget<TweenAnimationBuilder<double>>(
+          find.byType(TweenAnimationBuilder<double>),
+        )
+        .tween;
+    expect(tween.begin, 0.0);
+    expect(tween.end, closeTo(1.4, 0.001));
+  });
 }
