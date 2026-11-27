@@ -200,3 +200,26 @@ dev:
 # Run with the active profile wiped and reseeded with demo data (skips onboarding)
 dev_seed:
   fvm flutter run --flavor develop -t lib/dev/main_dev.dart
+
+# Android refuses to install a build whose versionCode is not higher than the
+# one already on the device, so the pinned `+69` in pubspec.yaml meant every
+# install after the first needed an uninstall first. The code used here is the
+# commit count: it grows on every commit and cannot collide with a build made
+# from an earlier one.
+#
+# Build a sideloadable APK with a versionCode that always moves forward
+apk:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  export PATH="$HOME/.local/bin:$PATH"
+  code=$(git rev-list --count HEAD)
+  version=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+  flutter build apk \
+    --profile \
+    --flavor develop \
+    --build-name "$version" \
+    --build-number "$code"
+  out="build/app/outputs/flutter-apk/app-develop-profile.apk"
+  cp "$out" "${HOME}/tmp/app-develop-profile.apk"
+  echo "versionCode ${code}, versionName ${version}"
+  echo "APK: ${HOME}/tmp/app-develop-profile.apk"
