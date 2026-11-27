@@ -279,7 +279,14 @@ Future<void> initLocator() async {
     ),
   );
   locator.registerLazySingleton<ProfileBloc>(
-    () => ProfileBloc(locator(), locator(), locator(), locator(), locator()),
+    () => ProfileBloc(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
   );
   locator.registerLazySingleton<RecipesBloc>(() => RecipesBloc(locator()));
   // Singleton so a unit change in Settings can refresh the live Trends page

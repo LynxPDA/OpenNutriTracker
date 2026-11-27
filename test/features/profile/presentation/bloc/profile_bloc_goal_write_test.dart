@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
+import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
@@ -54,14 +55,17 @@ class _RecordingAddTrackedDayUsecase extends Fake
   }
 
   @override
-  Future<void> updateDayGoals(
+  Future<void> updateDayCalorieGoal(DateTime day, double calorieGoal) async {
+    kcalGoal = calorieGoal;
+  }
+
+  @override
+  Future<void> updateDayMacroGoals(
     DateTime day, {
-    required double calorieGoal,
     double? carbsGoal,
     double? fatGoal,
     double? proteinGoal,
   }) async {
-    kcalGoal = calorieGoal;
     this.carbsGoal = carbsGoal;
     this.fatGoal = fatGoal;
     this.proteinGoal = proteinGoal;
@@ -71,6 +75,23 @@ class _RecordingAddTrackedDayUsecase extends Fake
 class _FakeGetConfigUsecase extends Fake implements GetConfigUsecase {
   @override
   Future<ConfigEntity> getConfig() async => _config;
+}
+
+/// The real gram conversion, not a stand-in: the point of the test is that
+/// the row ends up carrying what Home computes, so a fake that converts
+/// differently would prove nothing.
+class _FakeGetMacroGoalUsecase extends Fake implements GetMacroGoalUsecase {
+  @override
+  Future<double> getCarbsGoal(double totalCalorieGoal) async =>
+      MacroCalc.getTotalCarbsGoal(totalCalorieGoal);
+
+  @override
+  Future<double> getFatsGoal(double totalCalorieGoal) async =>
+      MacroCalc.getTotalFatsGoal(totalCalorieGoal);
+
+  @override
+  Future<double> getProteinsGoal(double totalCalorieGoal) async =>
+      MacroCalc.getTotalProteinsGoal(totalCalorieGoal);
 }
 
 class _FakeGetKcalGoalUsecase extends Fake implements GetKcalGoalUsecase {
@@ -118,6 +139,7 @@ void main() {
       addTrackedDay,
       _FakeGetConfigUsecase(),
       _FakeGetKcalGoalUsecase(),
+      _FakeGetMacroGoalUsecase(),
     );
   }
 

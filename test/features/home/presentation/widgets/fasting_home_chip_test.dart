@@ -24,17 +24,21 @@ import 'package:opennutritracker/generated/l10n.dart';
 /// "Голодание · осталось 10:59" is the longest of the shipped strings and it
 /// ran 122 px past the right edge, clipping mid-word.
 void main() {
-  setUp(() {
-    // One bloc for the whole test, loaded before the first frame: the chip
-    // renders only in `FastingActive`, and a bloc that is still loading shows
-    // nothing at all.
-    final bloc = _blocWithActiveSession();
-    locator.registerSingleton<FastingBloc>(bloc);
-  });
-
   tearDown(() async => locator.reset());
 
   Future<void> pump(WidgetTester tester, String locale, {double scale = 1}) async {
+    // Registered inside the test body, not in `setUp`: a bloc created there
+    // lives outside the fake-async zone the widget's `FastingLoadRequested`
+    // is dispatched into, so the event is queued against a zone that never
+    // runs and the state stays `FastingInitial` forever.
+    locator.registerSingleton<FastingBloc>(_blocWithActiveSession());
+    // `find.bySemanticsIdentifier` reads the semantics tree, which is not
+    // built unless something asks for it — without this the chip renders and
+    // the finder still reports "0 widgets".
+    // Disposed by the caller rather than through `addTearDown`: a handle
+    // still open when the test ends is itself a failure, and `addTearDown`
+    // runs after that check.
+    final handle = tester.ensureSemantics();
     tester.view.physicalSize = const Size(1170, 2532); // 390x844 @ 3x
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -58,7 +62,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // ignore: avoid_print
+    handle.dispose();
   }
 
   for (final locale in const ['ru', 'de', 'es', 'zh', 'en']) {
