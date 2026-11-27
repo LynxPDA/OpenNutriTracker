@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
 import 'package:opennutritracker/features/fasting/data/repository/fasting_repository.dart';
 import 'package:opennutritracker/features/fasting/domain/entity/fasting_session_entity.dart';
 import 'package:opennutritracker/features/fasting/domain/usecase/acknowledge_fasting_warning_usecase.dart';
@@ -24,7 +25,11 @@ import 'package:opennutritracker/generated/l10n.dart';
 /// ran 122 px past the right edge, clipping mid-word.
 void main() {
   setUp(() {
-    locator.registerSingleton<FastingBloc>(_blocWithActiveSession());
+    // One bloc for the whole test, loaded before the first frame: the chip
+    // renders only in `FastingActive`, and a bloc that is still loading shows
+    // nothing at all.
+    final bloc = _blocWithActiveSession();
+    locator.registerSingleton<FastingBloc>(bloc);
   });
 
   tearDown(() async => locator.reset());
@@ -53,6 +58,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // ignore: avoid_print
   }
 
   for (final locale in const ['ru', 'de', 'es', 'zh', 'en']) {
@@ -98,25 +104,32 @@ FastingBloc _blocWithActiveSession() {
   );
 }
 
-class _FakeFastingRepository implements FastingRepository {
+/// A repository whose active session is whatever the test put in the list.
+///
+/// It extends the real one rather than implementing it: `FastingRepository`
+/// is a concrete class holding a data source, so `implements` leaves every
+/// method to `noSuchMethod` and `getActiveSession` never answers.
+class _FakeFastingRepository extends FastingRepository {
   final List<FastingSessionEntity> sessions = [];
+
+  _FakeFastingRepository() : super(FastingDataSource(HiveDBProvider()));
 
   @override
   Future<FastingSessionEntity?> getActiveSession() async =>
       sessions.where((s) => s.isActive).firstOrNull;
-
-  @override
-  Future<List<FastingSessionDBO>> allSessionDBOs() async => const [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
 
 class _FakeConfigRepository implements ConfigRepository {
   @override
-  Future<ConfigEntity> getConfig() async =>
-      ConfigEntity(true, true, false, AppThemeEntity.system);
+  Future<ConfigEntity> getConfig() async => ConfigEntity(
+    true,
+    true,
+    false,
+    AppThemeEntity.system,
+    // The chip only appears past the content warning: without this the bloc
+    // answers `FastingWarningRequired` and the home surface shows nothing.
+    fastingWarningAcknowledged: true,
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
