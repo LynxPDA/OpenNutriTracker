@@ -9,18 +9,14 @@ import 'package:opennutritracker/generated/l10n.dart';
 /// above whatever the surviving source returned, so a partial outage never
 /// reads as "no matching foods" or blocks browsing what did load.
 ///
-/// [allSourcesDown] is for both online sources failing while local matches
-/// (saved and cached foods) still fill the list: the notice then says that
-/// nothing online answered, instead of blaming a single source.
+/// The "no online source answered" variant was dropped: with every source
+/// able to be switched off in Settings, the banner fired on an ordinary
+/// offline search over the bundled table, telling the user something had
+/// failed when the app was working exactly as configured.
 class PartialResultsNotice extends StatelessWidget {
   final VoidCallback onRetry;
-  final bool allSourcesDown;
 
-  const PartialResultsNotice({
-    super.key,
-    required this.onRetry,
-    this.allSourcesDown = false,
-  });
+  const PartialResultsNotice({super.key, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +33,7 @@ class PartialResultsNotice extends StatelessWidget {
           const SizedBox(width: Dimens.spacing8),
           Expanded(
             child: Text(
-              allSourcesDown
-                  ? S.of(context).partialResultsAllSourcesDownNotice
-                  : S.of(context).partialResultsNotice,
+              S.of(context).partialResultsNotice,
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: palette.textMuted),

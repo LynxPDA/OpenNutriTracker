@@ -310,15 +310,11 @@ void main() {
       expect(_card('Apple, raw'), findsOneWidget);
       expect(find.byType(PartialResultsNotice), findsOneWidget);
       expect(find.text(l10nEn.partialResultsNotice), findsOneWidget);
-      expect(
-        find.text(l10nEn.partialResultsAllSourcesDownNotice),
-        findsNothing,
-      );
     });
 
     testWidgets(
-        'both providers down but saved foods match: the list, with a notice '
-        'that no online source answered and a Retry for both', (tester) async {
+        'both providers down but saved foods match: the list, with the '
+        'partial notice and a Retry for both', (tester) async {
       await _register();
       _customMeals.meals.add(
         MealDBO.fromMealEntity(_meal('Apple pie', MealSourceEntity.custom)),
@@ -329,11 +325,11 @@ void main() {
 
       await _search(tester, 'apple');
 
+      // One banner for every outage: the old "no online source answered"
+      // wording fired on an ordinary offline search once sources could be
+      // switched off, telling the user something failed when it had not.
       expect(_card('Apple pie'), findsOneWidget);
-      expect(find.text(l10nEn.partialResultsAllSourcesDownNotice),
-          findsOneWidget);
-      expect(find.text(l10nEn.partialResultsNotice), findsNothing,
-          reason: 'neither source answered, so none is "the one" missing');
+      expect(find.text(l10nEn.partialResultsNotice), findsOneWidget);
       expect(find.text(l10nEn.errorFetchingProductData), findsNothing);
 
       // Both recover; the notice's Retry re-runs both searches.

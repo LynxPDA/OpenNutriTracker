@@ -674,10 +674,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                           // Both down with local matches left: say nothing
                           // online answered, not that one source is missing.
                           if (productsFailed || foodFailed)
-                            PartialResultsNotice(
-                              onRetry: retryFailed,
-                              allSourcesDown: productsFailed && foodFailed,
-                            ),
+                            PartialResultsNotice(onRetry: retryFailed),
                           Expanded(
                             child: Semantics(
                               identifier: 'add-meal-all-list',
