@@ -76,10 +76,31 @@ class PhysicalActivityEntity extends Equatable {
   String getName(BuildContext context) {
     // A named Custom activity (e.g. from Quick Add) carries its label in
     // specificActivity; show that instead of the generic "Custom activity".
+    // It is the user's own words, so it is returned exactly as typed — only
+    // the shipped catalogue below is capitalised.
     if (isCustom && specificActivity.isNotEmpty && specificActivity != 'custom') {
       return specificActivity;
     }
-    return nameByCode(context)[code] ?? type.getName(context);
+    return _capitalised(
+      nameByCode(context)[code] ?? type.getName(context),
+    );
+  }
+
+  /// Upper-cases the first letter of a catalogue name.
+  ///
+  /// The ARB files came from Weblate with the activity names in lower case
+  /// ("стрельба из лука"), while every other list in the app — foods, meals —
+  /// starts with a capital, so activities read as a different kind of thing
+  /// in the same diary. Fixed at render rather than in the 121 Russian ARB
+  /// strings: the German entries are already capitalised (nouns), and a
+  /// display rule covers every locale without rewriting the translators'
+  /// work. Letters that have no case (Chinese, digits) come back unchanged.
+  String _capitalised(String name) {
+    if (name.isEmpty) return name;
+    final first = name.substring(0, 1);
+    final upper = first.toUpperCase();
+    if (upper == first) return name;
+    return upper + name.substring(1);
   }
 
   /// The English-keyed name of every Compendium row the picker lists, by
