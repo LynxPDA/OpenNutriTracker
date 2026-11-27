@@ -381,6 +381,7 @@
   "homeDemoBannerConfirmContent": "Демо-данные будут удалены, и вы настроите свой профиль. Отменить это нельзя.",
   "homeDemoBannerConfirmAction": "Продолжить",
   "trendsDailyAverageLabel": "Среднее в день",
+  "trendsMacrosLabel": "БЖУ",
   "trendsLabel": "Тенденции",
   "youLabel": "Вы",
   "trendsCaloriesLabel": "Калории",

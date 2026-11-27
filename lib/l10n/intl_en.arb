@@ -688,6 +688,10 @@
   "homeDemoBannerConfirmContent": "Sample data will be cleared and you'll set up your own profile. This cannot be undone.",
   "homeDemoBannerConfirmAction": "Continue",
   "trendsDailyAverageLabel": "Daily average",
+  "trendsMacrosLabel": "Macros",
+  "@trendsMacrosLabel": {
+    "description": "Heading of the Trends chart plotting daily carbs, fat and protein."
+  },
   "trendsLabel": "Trends",
   "youLabel": "You",
   "trendsCaloriesLabel": "Calories",

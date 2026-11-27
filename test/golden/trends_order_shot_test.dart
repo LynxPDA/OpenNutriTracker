@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,5 +268,55 @@ void main() {
     expect(tops['weight'], lessThan(tops['calories']!));
     expect(tops['calories'], lessThan(tops['macros']!));
     expect(tops['macros'], lessThan(tops['water']!));
+  });
+
+  testWidgets('the macro chart plots three lines and no goal line', (
+    tester,
+  ) async {
+    // Three lines because the request was carbs, fat and protein together;
+    // no goal line because the user asked for the shape of the intake here
+    // and left the target to the average card below it.
+    await pumpTrends(tester, showWater: true);
+
+    final chart = tester.widget<LineChart>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(lookupS(const Locale('ru')).trendsMacrosLabel),
+          matching: find.byType(AppCard),
+        ),
+        matching: find.byType(LineChart),
+      ),
+    );
+    expect(chart.data.lineBarsData, hasLength(3));
+    expect(chart.data.extraLinesData.horizontalLines, isEmpty);
+    // All three reach the axis, or one of them is drawn flat at zero.
+    for (final bar in chart.data.lineBarsData) {
+      expect(bar.spots, hasLength(30));
+      expect(bar.spots.any((spot) => spot.y > 0), isTrue);
+    }
+  });
+
+  testWidgets('the macro chart reads the day it is given, not a parallel one', (
+    tester,
+  ) async {
+    // A per-day series that ignored `days` would still draw three lines of
+    // the right length; pinning the peak to the seeded spike catches that.
+    await pumpTrends(tester, showWater: true);
+
+    final chart = tester.widget<LineChart>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(lookupS(const Locale('ru')).trendsMacrosLabel),
+          matching: find.byType(AppCard),
+        ),
+        matching: find.byType(LineChart),
+      ),
+    );
+    final carbs = chart.data.lineBarsData.first.spots;
+    final peak = carbs.reduce((a, b) => a.y >= b.y ? a : b);
+    // Window index 6 is 23 days ago, where the mimicked `i % 4 == 3` seeds
+    // the highest carb day; 150 + 3 * 40.
+    expect(peak.x, 6);
+    expect(peak.y, closeTo(270, 0.01));
   });
 }
