@@ -83,8 +83,6 @@ class _FakeGetKcalGoalUsecase extends Fake implements GetKcalGoalUsecase {
       2000;
 }
 
-class _FakeGetMacroGoalUsecase extends Fake implements GetMacroGoalUsecase {}
-
 class _FakeHomeBloc extends Fake implements HomeBloc {
   @override
   void add(HomeEvent event) {}
@@ -120,7 +118,6 @@ void main() {
       addTrackedDay,
       _FakeGetConfigUsecase(),
       _FakeGetKcalGoalUsecase(),
-      _FakeGetMacroGoalUsecase(),
     );
   }
 

@@ -17,6 +17,15 @@ import 'package:opennutritracker/core/data/data_source/user_activity_data_source
 import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/weight_log_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/meal_nutriments_dbo.dart';
+import 'package:opennutritracker/core/data/data_source/custom_activity_template_dbo.dart';
+import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/config_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/favourite_meal_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/intake_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/weight_log_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/water_intake_dbo.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
@@ -47,8 +56,15 @@ void main() {
   late Directory tempRoot;
   late PathProviderPlatform originalPathProvider;
 
+  late Directory hiveHome;
+
   setUpAll(() async {
-    Hive.init('.');
+    // Not Hive.init('.'): the boxes are named per tag, so a run left its rows
+    // in the repository and the next one opened them again — one device row
+    // became five. A temporary home per run also means `git status` stays
+    // clean.
+    hiveHome = await Directory.systemTemp.createTemp('new_datasets_hive');
+    Hive.init(hiveHome.path);
     registerHiveAdaptersOnce();
   });
 
@@ -189,8 +205,10 @@ ExportDataUsecase _exporterFor(FakeHiveDBProvider provider) => ExportDataUsecase
     CustomMealDataSource(provider),
     RecipeDataSource(provider),
   ),
-  WaterIntakeRepository(WaterIntakeDataSource(provider)),
-  FastingRepository(FastingDataSource(provider)),
+  waterIntakeRepository: WaterIntakeRepository(
+    WaterIntakeDataSource(provider),
+  ),
+  fastingRepository: FastingRepository(FastingDataSource(provider)),
 );
 
 ImportDataUsecase _importerFor(
@@ -212,9 +230,9 @@ ImportDataUsecase _importerFor(
     CustomMealDataSource(provider),
     RecipeDataSource(provider),
   ),
-  CustomMealDataSource(provider),
-  WaterIntakeRepository(WaterIntakeDataSource(provider)),
-  FastingRepository(FastingDataSource(provider)),
+  customMealDataSource: CustomMealDataSource(provider),
+  waterIntakeRepository: WaterIntakeRepository(WaterIntakeDataSource(provider)),
+  fastingRepository: FastingRepository(FastingDataSource(provider)),
   pickFile: () async => _PickedFile(fileName, uri),
 );
 
@@ -240,11 +258,22 @@ Future<_AllBoxes> _openAll(String tag) async {
   final waterBox = await open<WaterIntakeDBO>('water');
   final fastingBox = await open<FastingSessionDBO>('fasting');
 
+  // The bundle also carries the diary, activities and the recipe library,
+  // so the provider has to back every box the use cases write through.
   return _AllBoxes(
     FakeHiveDBProvider(
       customMealBox: customMealBox,
       waterIntakeBox: waterBox,
       fastingBox: fastingBox,
+      userActivityBox: await open<UserActivityDBO>('activity'),
+      intakeBox: await open<IntakeDBO>('intake'),
+      trackedDayBox: await open<TrackedDayDBO>('tracked_day'),
+      recipeBox: await open<RecipeDBO>('recipe'),
+      weightLogBox: await open<WeightLogDBO>('weight_log'),
+      customActivityTemplateBox:
+          await open<CustomActivityTemplateDBO>('template'),
+      configBox: await open<ConfigDBO>('config'),
+      favouriteMealBox: await open<FavouriteMealDBO>('favourite'),
     ),
     customMealBox: customMealBox,
     waterBox: waterBox,
@@ -269,8 +298,16 @@ MealDBO _meal(String name) => MealDBO(
   servingQuantity: 100,
   servingUnit: 'g',
   servingSize: '100 g',
-  nutriments: null,
-  source: null,
+  nutriments: MealNutrimentsDBO(
+    energyKcal100: 100,
+    carbohydrates100: 10,
+    fat100: 2,
+    proteins100: 5,
+    sugars100: 1,
+    saturatedFat100: 0.5,
+    fiber100: 1,
+  ),
+  source: MealSourceDBO.custom,
 );
 
 class _FakePathProvider extends PathProviderPlatform

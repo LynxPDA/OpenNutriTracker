@@ -80,7 +80,6 @@ void main() {
     usecase = GetIntakeUsecase(
       IntakeRepository(intakes),
       RecipeRepository(RecipeDataSource(provider)),
-      library,
     );
   });
 

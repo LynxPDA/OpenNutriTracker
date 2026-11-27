@@ -4,6 +4,7 @@ import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
+import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
 import 'package:opennutritracker/features/fasting/data/repository/fasting_repository.dart';
 import 'package:opennutritracker/features/fasting/domain/entity/fasting_session_entity.dart';
 import 'package:opennutritracker/features/fasting/domain/usecase/acknowledge_fasting_warning_usecase.dart';
@@ -49,6 +50,10 @@ class _FakeFastingRepository implements FastingRepository {
   @override
   Future<List<FastingSessionEntity>> allSessions() async =>
       _sessions.values.toList();
+
+  @override
+  Future<List<FastingSessionDBO>> getAllSessionsDBO() async =>
+      _sessions.values.map((s) => s.toDBO()).toList();
 }
 
 /// Minimal stub for [ConfigRepository] — only the surface the bloc reaches

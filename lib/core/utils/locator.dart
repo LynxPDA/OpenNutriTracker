@@ -562,6 +562,9 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      waterIntakeRepository: locator(),
+      fastingRepository: locator(),
+      bundledOverrideDataSource: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -574,6 +577,10 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      customMealDataSource: locator(),
+      waterIntakeRepository: locator(),
+      fastingRepository: locator(),
+      bundledOverrideDataSource: locator(),
       restoreTrackedDays:
           (
             write, {

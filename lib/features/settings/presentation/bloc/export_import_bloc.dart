@@ -34,6 +34,8 @@ class ExportImportBloc extends Bloc<ExportImportEvent, ExportImportState> {
   static const customMealJsonFileName = 'user_custom_meals.json';
   static const waterIntakeJsonFileName = 'water_intake.json';
   static const fastingSessionJsonFileName = 'fasting_sessions.json';
+  static const bundledFoodOverrideJsonFileName =
+      'bundled_food_overrides.json';
 
   static final _log = Logger('ExportImportBloc');
 
@@ -98,6 +100,10 @@ class ExportImportBloc extends Bloc<ExportImportEvent, ExportImportState> {
                 recipeJsonFileName,
                 weightLogJsonFileName,
                 customActivityTemplateJsonFileName,
+                customMealJsonFileName: customMealJsonFileName,
+                waterIntakeJsonFileName: waterIntakeJsonFileName,
+                fastingSessionJsonFileName: fastingSessionJsonFileName,
+                bundledOverrideJsonFileName: bundledFoodOverrideJsonFileName,
                 goalSettingsJsonFileName: goalSettingsJsonFileName,
                 favouriteJsonFileName: favouriteJsonFileName,
               );

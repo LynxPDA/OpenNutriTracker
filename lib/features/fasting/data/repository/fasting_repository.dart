@@ -1,3 +1,4 @@
+import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
 import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
 import 'package:opennutritracker/features/fasting/domain/entity/fasting_session_entity.dart';
 
@@ -30,4 +31,10 @@ class FastingRepository {
     final all = await _dataSource.allSessions();
     return all.map(FastingSessionEntity.fromDBO).toList();
   }
+
+  /// The sessions as stored, for the backup: export writes the DBO so the
+  /// file carries the same field names the rest of the bundle uses, and the
+  /// entity would have to be re-serialized into a shape it does not own.
+  Future<List<FastingSessionDBO>> getAllSessionsDBO() =>
+      _dataSource.allSessions();
 }

@@ -149,6 +149,16 @@ void main() {
     );
   }
 
+  /// Pumps past the splash's spin, which is the only thing between
+  /// `pumpWidget` and the route the audit drives. It used to be 2.05 s and
+  /// the audit waited it out with a bare `pump(seconds: 3)`; the spin is now
+  /// 180 ms, so this is the same wait expressed against the screen instead of
+  /// a guess at how long it lasts.
+  Future<void> passSplash(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 220));
+  }
+
   Future<void> settleAsync(WidgetTester tester, [int steps = 10]) async {
     for (int i = 0; i < steps; i++) {
       await tester.runAsync(

@@ -1,3 +1,5 @@
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,13 +24,29 @@ import '../helpers/hive_test_setup.dart';
 /// is small enough to send (it must not carry the diary), the receiving side
 /// gains libraries rather than diary entries, and nothing the recipient
 /// already had under the same name is overwritten.
+late Directory _photosDir;
+
 void main() {
   late Box<MealDBO> senderMeals;
   late Box<RecipeDBO> senderRecipes;
   late Box<MealDBO> receiverMeals;
   late Box<RecipeDBO> receiverRecipes;
 
-  setUpAll(registerHiveAdaptersOnce);
+  setUpAll(() {
+    // Importing a library restores the photos it carries, and that goes
+    // through `path_provider`, which needs a binding before it can be asked
+    // where the documents directory is.
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // The plugin has no implementation in a test, so point the documents
+    // directory at a temporary folder the restore can actually write to.
+    _photosDir = Directory.systemTemp.createTempSync('library_photos');
+    PathProviderPlatform.instance = _FakePathProvider(_photosDir.path);
+    registerHiveAdaptersOnce();
+  });
+
+  tearDownAll(() {
+    if (_photosDir.existsSync()) _photosDir.deleteSync(recursive: true);
+  });
 
   setUp(() async {
     final dir = await Directory.systemTemp.createTemp('library_exchange');
@@ -67,7 +85,7 @@ void main() {
     thumbnailImageUrl: null,
     mainImageUrl: null,
     url: null,
-    mealQuantity: 100,
+    mealQuantity: '100',
     mealUnit: 'g',
     servingQuantity: 100,
     servingUnit: 'g',
@@ -241,3 +259,15 @@ FakeHiveDBProvider _provider(
   Box<MealDBO> mealBox,
   Box<RecipeDBO> recipeBox,
 ) => FakeHiveDBProvider(customMealBox: mealBox, recipeBox: recipeBox);
+
+
+/// The documents directory, which is where a restored photo is written.
+class _FakePathProvider extends PathProviderPlatform
+    with MockPlatformInterfaceMixin {
+  _FakePathProvider(this.root);
+
+  final String root;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => root;
+}

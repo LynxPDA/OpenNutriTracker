@@ -5,8 +5,14 @@ import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:opennutritracker/core/data/data_source/custom_activity_template_dbo.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
+import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
+import 'package:opennutritracker/core/data/dbo/bundled_food_override_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/favourite_meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/intake_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/water_intake_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/weight_log_dbo.dart';
@@ -17,12 +23,15 @@ import 'package:opennutritracker/core/data/repository/intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
 import 'package:opennutritracker/core/data/repository/tracked_day_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
+import 'package:opennutritracker/core/data/repository/water_intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
 import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/core/utils/off_micronutrient_repair.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
+import 'package:opennutritracker/features/fasting/data/repository/fasting_repository.dart';
+import 'package:opennutritracker/features/fasting/domain/entity/fasting_session_entity.dart';
 import 'package:opennutritracker/features/settings/domain/export_import_failure.dart';
 import 'package:opennutritracker/features/settings/domain/goal_settings_backup.dart';
 import 'package:opennutritracker/features/settings/domain/tracked_day_boundary_record.dart';
@@ -54,6 +63,16 @@ class ImportDataUsecase {
   final CustomActivityTemplateRepository _customActivityTemplateRepository;
   final ConfigRepository _configRepository;
   final FavouriteMealRepository _favouriteMealRepository;
+  /// Null on a caller that has nothing to restore them into. The zip's own
+  /// files are what decide whether anything is read, so an absent repository
+  /// only means that dataset is skipped.
+  final CustomMealDataSource? _customMealDataSource;
+  final WaterIntakeRepository? _waterIntakeRepository;
+  final FastingRepository? _fastingRepository;
+
+  /// The correction table the zip may carry. Null when the box is not open,
+  /// which is what a unit test that does not restore corrections passes.
+  final BundledFoodOverrideDataSource? _bundledOverrideDataSource;
 
   /// Seam for tests: `FilePicker.pickFile` is static and needs a platform
   /// channel, so the picker outcomes (#1103: cancel, a pick without a
@@ -72,10 +91,18 @@ class ImportDataUsecase {
     this._customActivityTemplateRepository,
     this._configRepository,
     this._favouriteMealRepository, {
+    CustomMealDataSource? customMealDataSource,
+    WaterIntakeRepository? waterIntakeRepository,
+    FastingRepository? fastingRepository,
     PickImportFile pickFile = _pickAnyFile,
+    BundledFoodOverrideDataSource? bundledOverrideDataSource,
     RestoreTrackedDays? restoreTrackedDays,
-  }) : _pickFile = pickFile,
-       _restoreTrackedDays = restoreTrackedDays;
+  }) : _customMealDataSource = customMealDataSource,
+       _waterIntakeRepository = waterIntakeRepository,
+       _fastingRepository = fastingRepository,
+       _pickFile = pickFile,
+       _restoreTrackedDays = restoreTrackedDays,
+       _bundledOverrideDataSource = bundledOverrideDataSource;
 
   /// Imports user activity, intake, tracked day, and (optionally) recipe,
   /// weight log, Custom activity template, goal settings and favourites
@@ -95,6 +122,14 @@ class ImportDataUsecase {
     String recipeJsonFileName,
     String weightLogJsonFileName,
     String customActivityTemplateJsonFileName, {
+    // The datasets added after the original bundle. Named rather than
+    // positional so every caller written against the older signature keeps
+    // working: a zip without them still imports, and so does a caller that
+    // has never heard of them.
+    String customMealJsonFileName = 'user_custom_meals.json',
+    String waterIntakeJsonFileName = 'water_intake.json',
+    String fastingSessionJsonFileName = 'fasting_sessions.json',
+    String bundledOverrideJsonFileName = 'bundled_food_overrides.json',
     String goalSettingsJsonFileName = 'goal_settings.json',
     String favouriteJsonFileName = 'user_favourites.json',
   }) async {
@@ -141,6 +176,31 @@ class ImportDataUsecase {
         ? null
         : _decodeJsonList(weightLogFile, WeightLogDBO.fromJson);
 
+    // The user's own products, water log and fasting history. Absent from
+    // zips written before they were exported, so each is optional and a
+    // backup from an older build still imports.
+    final customMealFile = archive.findFile(customMealJsonFileName);
+    final customMealDBOs = customMealFile == null
+        ? null
+        : _decodeJsonList(customMealFile, MealDBO.fromJson);
+
+    final waterFile = archive.findFile(waterIntakeJsonFileName);
+    final waterDBOs = waterFile == null
+        ? null
+        : _decodeJsonList(waterFile, WaterIntakeDBO.fromJson);
+
+    final fastingFile = archive.findFile(fastingSessionJsonFileName);
+    final fastingDBOs = fastingFile == null
+        ? null
+        : _decodeJsonList(fastingFile, FastingSessionDBO.fromJson);
+
+    // The user's corrections to the shipped table, absent from any zip
+    // written before they were exported.
+    final overrideFile = archive.findFile(bundledOverrideJsonFileName);
+    final overrideDBOs = overrideFile == null
+        ? null
+        : _decodeJsonList(overrideFile, BundledFoodOverrideDBO.fromJson);
+
     final templateFile = archive.findFile(customActivityTemplateJsonFileName);
     final templateDBOs = templateFile == null
         ? null
@@ -185,6 +245,36 @@ class ImportDataUsecase {
       }
       if (weightLogDBOs != null) {
         await _weightLogRepository.addAllEntries(weightLogDBOs);
+      }
+      if (customMealDBOs != null && _customMealDataSource != null) {
+        // Upsert by the meal's own key: a product the recipient already has
+        // keeps their version, and one they do not have is added.
+        for (final meal in customMealDBOs) {
+          await _customMealDataSource.saveCustomMeal(meal);
+        }
+      }
+      if (waterDBOs != null && _waterIntakeRepository != null) {
+        await _waterIntakeRepository.addAllEntries(waterDBOs);
+      }
+      if (fastingDBOs != null && _fastingRepository != null) {
+        for (final session in fastingDBOs) {
+          // Upsert rather than insert: a session the recipient already has
+          // is the same session, and an insert would duplicate it.
+          await _fastingRepository.addSession(FastingSessionEntity.fromDBO(session));
+        }
+      }
+      if (overrideDBOs != null && _bundledOverrideDataSource != null) {
+        // The sender's numbers win — the user asked for that backup — but a
+        // photo the recipient already attached to the same row is theirs and
+        // stays. `replaceFromImport` owns that rule, so the import does not
+        // have to restate it.
+        await _bundledOverrideDataSource.replaceFromImport(
+          overrideDBOs,
+          keepPhotosOf: {
+            for (final stored in _bundledOverrideDataSource.all)
+              if (stored.localImagePath != null) stored.builtinId,
+          },
+        );
       }
       if (templateDBOs != null) {
         await _customActivityTemplateRepository.upsertAllTemplateDBOs(

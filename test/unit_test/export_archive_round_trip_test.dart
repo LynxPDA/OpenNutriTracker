@@ -11,6 +11,8 @@ import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/favourite_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/intake_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
+import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/tracked_day_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_data_source.dart';
@@ -24,7 +26,9 @@ import 'package:opennutritracker/core/data/dbo/meal_nutriments_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/water_intake_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/weight_log_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
 import 'package:opennutritracker/core/data/data_source/custom_activity_template_dbo.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/custom_activity_template_repository.dart';
@@ -33,7 +37,9 @@ import 'package:opennutritracker/core/data/repository/intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
 import 'package:opennutritracker/core/data/repository/tracked_day_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
+import 'package:opennutritracker/core/data/repository/water_intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
+import 'package:opennutritracker/features/fasting/data/repository/fasting_repository.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/set_day_boundary_usecase.dart';
@@ -136,6 +142,24 @@ class _StubConfigRepository extends ConfigRepository {
 
   @override
   Future<ConfigDBO> getConfigDBO() async => ConfigDBO.empty();
+}
+
+
+/// Water and fasting read nothing here: this file is about the archive's
+/// intake and boundary behaviour, and both datasets are simply empty.
+class _StubWaterIntakeRepository extends WaterIntakeRepository {
+  _StubWaterIntakeRepository()
+    : super(WaterIntakeDataSource(FakeHiveDBProvider()));
+
+  @override
+  Future<List<WaterIntakeDBO>> getAllEntriesDBO() async => const [];
+}
+
+class _StubFastingRepository extends FastingRepository {
+  _StubFastingRepository() : super(FastingDataSource(FakeHiveDBProvider()));
+
+  @override
+  Future<List<FastingSessionDBO>> getAllSessionsDBO() async => const [];
 }
 
 class _StubFavouriteMealRepository extends FavouriteMealRepository {
@@ -279,6 +303,8 @@ void main() {
               _StubTemplateRepository(),
               ConfigRepository(configs),
               _StubFavouriteMealRepository(),
+              waterIntakeRepository: _StubWaterIntakeRepository(),
+              fastingRepository: _StubFastingRepository(),
             ).assembleArchive(
               format: format,
               userActivityJsonFileName: 'user_activity.json',
@@ -390,6 +416,8 @@ void main() {
             _StubTemplateRepository(),
             _StubConfigRepository(),
             _StubFavouriteMealRepository(),
+            waterIntakeRepository: _StubWaterIntakeRepository(),
+            fastingRepository: _StubFastingRepository(),
           ).assembleArchive(
             format: format,
             userActivityJsonFileName: 'user_activity.json',
@@ -463,6 +491,8 @@ void main() {
         _StubTemplateRepository(),
         _StubConfigRepository(),
         _StubFavouriteMealRepository(),
+        waterIntakeRepository: _StubWaterIntakeRepository(),
+        fastingRepository: _StubFastingRepository(),
       );
 
       final archive = await usecase.assembleArchive(
@@ -534,6 +564,8 @@ void main() {
       _StubTemplateRepository(),
       _StubConfigRepository(),
       _StubFavouriteMealRepository(),
+      waterIntakeRepository: _StubWaterIntakeRepository(),
+      fastingRepository: _StubFastingRepository(),
     );
 
     final archive = await usecase.assembleArchive(

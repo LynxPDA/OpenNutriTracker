@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:archive/archive_io.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:meta/meta.dart';
+import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/favourite_meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/intake_dbo.dart';
@@ -19,6 +20,8 @@ import 'package:opennutritracker/core/data/repository/tracked_day_repository.dar
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
 import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
+import 'package:opennutritracker/features/fasting/data/repository/fasting_repository.dart';
+import 'package:opennutritracker/core/data/repository/water_intake_repository.dart';
 import 'package:opennutritracker/core/utils/export_write_verifier.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
@@ -37,6 +40,15 @@ class ExportDataUsecase {
   final TrackedDayRepository _trackedDayRepository;
   final RecipeRepository _recipeRepository;
   final CustomMealDataSource _customMealDataSource;
+  /// Null when the caller has nothing to back them with — an export then
+  /// writes an empty file for that dataset rather than failing, which is
+  /// what a zip from an older build looks like and what it must still read.
+  final WaterIntakeRepository? _waterIntakeRepository;
+  final FastingRepository? _fastingRepository;
+
+  /// Optional: null in tests that do not exercise the correction table, and
+  /// in any build where the box has not been opened yet.
+  final BundledFoodOverrideDataSource? _bundledOverrideDataSource;
   final WeightLogRepository _weightLogRepository;
   final CustomActivityTemplateRepository _customActivityTemplateRepository;
   final ConfigRepository _configRepository;
@@ -51,8 +63,13 @@ class ExportDataUsecase {
     this._weightLogRepository,
     this._customActivityTemplateRepository,
     this._configRepository,
-    this._favouriteMealRepository,
-  );
+    this._favouriteMealRepository, {
+    WaterIntakeRepository? waterIntakeRepository,
+    FastingRepository? fastingRepository,
+    BundledFoodOverrideDataSource? bundledOverrideDataSource,
+  }) : _waterIntakeRepository = waterIntakeRepository,
+       _fastingRepository = fastingRepository,
+       _bundledOverrideDataSource = bundledOverrideDataSource;
 
   /// Exports user activity, intake, tracked day, recipe, weight-log, Custom
   /// activity template and favourites data, plus the profile's goal
@@ -75,6 +92,10 @@ class ExportDataUsecase {
     String customActivityTemplateJsonFileName, {
     ExportFormat format = ExportFormat.json,
     String favouriteJsonFileName = 'user_favourites.json',
+    String customMealJsonFileName = 'user_custom_meals.json',
+    String waterIntakeJsonFileName = 'water_intake.json',
+    String fastingSessionJsonFileName = 'fasting_sessions.json',
+    String bundledOverrideJsonFileName = 'bundled_food_overrides.json',
     String userActivityCsvFileName = 'user_activity.csv',
     String userIntakeCsvFileName = 'user_intake.csv',
     String trackedDayCsvFileName = 'user_tracked_day.csv',
@@ -89,6 +110,10 @@ class ExportDataUsecase {
       weightLogJsonFileName: weightLogJsonFileName,
       customActivityTemplateJsonFileName: customActivityTemplateJsonFileName,
       goalSettingsJsonFileName: goalSettingsJsonFileName,
+      customMealJsonFileName: customMealJsonFileName,
+      waterIntakeJsonFileName: waterIntakeJsonFileName,
+      fastingSessionJsonFileName: fastingSessionJsonFileName,
+      bundledOverrideJsonFileName: bundledOverrideJsonFileName,
       favouriteJsonFileName: favouriteJsonFileName,
       userActivityCsvFileName: userActivityCsvFileName,
       userIntakeCsvFileName: userIntakeCsvFileName,
@@ -153,6 +178,10 @@ class ExportDataUsecase {
     required String customActivityTemplateJsonFileName,
     String goalSettingsJsonFileName = 'goal_settings.json',
     String favouriteJsonFileName = 'user_favourites.json',
+    String customMealJsonFileName = 'user_custom_meals.json',
+    String waterIntakeJsonFileName = 'water_intake.json',
+    String fastingSessionJsonFileName = 'fasting_sessions.json',
+    String bundledOverrideJsonFileName = 'bundled_food_overrides.json',
     String userActivityCsvFileName = 'user_activity.csv',
     String userIntakeCsvFileName = 'user_intake.csv',
     String trackedDayCsvFileName = 'user_tracked_day.csv',
@@ -287,6 +316,62 @@ class ExportDataUsecase {
             weightLogJsonFileName,
             weightLogBytes.length,
             weightLogBytes,
+          ),
+        );
+
+        // The user's own products, their water log and their fasting
+        // sessions. These three lived only in Hive, so a backup restored on
+        // a new phone brought the diary back and then left the water chip
+        // empty and the fasting history gone.
+        final customMeals = _customMealDataSource.getAllCustomMeals();
+        final customMealBytes = utf8.encode(
+          jsonEncode(customMeals.map((meal) => meal.toJson()).toList()),
+        );
+        archive.addFile(
+          ArchiveFile(
+            customMealJsonFileName,
+            customMealBytes.length,
+            customMealBytes,
+          ),
+        );
+
+        final waterEntries = await _waterIntakeRepository?.getAllEntriesDBO();
+        final waterBytes = utf8.encode(
+          jsonEncode(
+            (waterEntries ?? const []).map((entry) => entry.toJson()).toList(),
+          ),
+        );
+        archive.addFile(
+          ArchiveFile(waterIntakeJsonFileName, waterBytes.length, waterBytes),
+        );
+
+        final fastingSessions = await _fastingRepository?.getAllSessionsDBO();
+        final fastingBytes = utf8.encode(
+          jsonEncode(
+            (fastingSessions ?? const []).map((s) => s.toJson()).toList(),
+          ),
+        );
+        archive.addFile(
+          ArchiveFile(
+            fastingSessionJsonFileName,
+            fastingBytes.length,
+            fastingBytes,
+          ),
+        );
+
+        // The user's corrections to the shipped table. Exporting them beside
+        // the asset they point at is what makes a restore on a new phone show
+        // the same numbers: the asset comes with the APK, the corrections do
+        // not.
+        final overrides = _bundledOverrideDataSource?.all ?? const [];
+        final overrideBytes = utf8.encode(
+          jsonEncode(overrides.map((o) => o.toJson()).toList()),
+        );
+        archive.addFile(
+          ArchiveFile(
+            bundledOverrideJsonFileName,
+            overrideBytes.length,
+            overrideBytes,
           ),
         );
 

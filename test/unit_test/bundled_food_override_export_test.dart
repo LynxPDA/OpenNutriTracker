@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
@@ -207,6 +209,7 @@ Future<Archive> _export(BundledFoodOverrideDataSource? store) async {
     recipeBox: await _box<RecipeDBO>('recipe'),
     weightLogBox: await _box<WeightLogDBO>('weight_log'),
     customActivityTemplateBox: await _box<CustomActivityTemplateDBO>('tpl'),
+    customMealBox: await _box<MealDBO>('custom_meal'),
     favouriteMealBox: await _box<FavouriteMealDBO>('fav'),
     waterIntakeBox: await _box<WaterIntakeDBO>('water'),
     fastingBox: await _box<FastingSessionDBO>('fasting'),
@@ -227,9 +230,11 @@ Future<Archive> _export(BundledFoodOverrideDataSource? store) async {
       CustomMealDataSource(provider),
       RecipeDataSource(provider),
     ),
-    WaterIntakeRepository(WaterIntakeDataSource(provider)),
-    FastingRepository(FastingDataSource(provider)),
-    store,
+    waterIntakeRepository: WaterIntakeRepository(
+      WaterIntakeDataSource(provider),
+    ),
+    fastingRepository: FastingRepository(FastingDataSource(provider)),
+    bundledOverrideDataSource: store,
   );
   return exporter.assembleArchive(
     format: ExportFormat.json,
@@ -267,6 +272,7 @@ Future<void> _import(
     recipeBox: await _box<RecipeDBO>('recipe'),
     weightLogBox: await _box<WeightLogDBO>('weight_log'),
     customActivityTemplateBox: await _box<CustomActivityTemplateDBO>('tpl'),
+    customMealBox: await _box<MealDBO>('custom_meal'),
     favouriteMealBox: await _box<FavouriteMealDBO>('fav'),
     waterIntakeBox: await _box<WaterIntakeDBO>('water'),
     fastingBox: await _box<FastingSessionDBO>('fasting'),
@@ -287,9 +293,11 @@ Future<void> _import(
       CustomMealDataSource(provider),
       RecipeDataSource(provider),
     ),
-    CustomMealDataSource(provider),
-    WaterIntakeRepository(WaterIntakeDataSource(provider)),
-    FastingRepository(FastingDataSource(provider)),
+    customMealDataSource: CustomMealDataSource(provider),
+    waterIntakeRepository: WaterIntakeRepository(
+      WaterIntakeDataSource(provider),
+    ),
+    fastingRepository: FastingRepository(FastingDataSource(provider)),
     bundledOverrideDataSource: store,
     pickFile: () async => _PickedFile('bundle.zip', Uri.file(zipPath)),
   );
@@ -304,20 +312,33 @@ Future<void> _import(
   );
 }
 
-class _PickedFile implements PlatformFile {
+/// `PlatformFile` is a `base` class, so it can only be extended, not
+/// implemented — and the picker returns it, so the fake has to be one.
+final class _PickedFile extends PlatformFile {
   _PickedFile(this.name, this.uri);
 
   @override
   final String name;
+
+  @override
   final Uri uri;
+
   @override
-  String? get path => uri.toFilePath();
+  Never get xFile => throw UnimplementedError();
+
   @override
-  int get size => 0;
+  int? lengthSync() => null;
+
   @override
-  List<int>? get bytes => null;
+  Future<int> length() => File(uri.toFilePath()).length();
+
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  Future<Uint8List> readAsBytes() =>
+      File(uri.toFilePath()).readAsBytes();
+
+  @override
+  Stream<Uint8List> readAsByteStream() =>
+      File(uri.toFilePath()).openRead().cast();
 }
 
 class _FakePathProvider extends PathProviderPlatform

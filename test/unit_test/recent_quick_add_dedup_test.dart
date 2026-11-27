@@ -248,7 +248,10 @@ void main() {
 
       final recent = await dataSource.getRecentlyAddedIntake();
 
-      expect(recent.map((i) => i.name ?? i.meal.name), containsAll(['Борщ', 'Оливье']));
+      expect(
+        recent.map((i) => i.meal.name),
+        containsAll(['Борщ', 'Оливье']),
+      );
     });
   });
 }
