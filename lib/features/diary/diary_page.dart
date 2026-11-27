@@ -6,7 +6,7 @@ import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/edit_activity_dialog.dart';
-import 'package:opennutritracker/core/presentation/widgets/edit_dialog.dart';
+import 'package:opennutritracker/features/add_meal/presentation/widgets/edit_intake_sheet.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/met_calc.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
@@ -316,12 +316,13 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     // The day the entry is listed under now: "today" can move on while
     // the dialog is open (#1360), and the row to adjust is this one.
     final day = _selectedDate;
-    final changeIntakeAmount = await showDialog<double>(
-      context: context,
-      builder: (context) => EditDialog(
-        intakeEntity: intakeEntity,
-        usesImperialUnits: usesImperialUnits,
-      ),
+    // A bottom sheet, not a bare AlertDialog: the sheet shows the food's
+    // name, a unit/serving switch, portion presets and a live kcal preview,
+    // and its number is formatted rather than `toStringAsFixed(2)` (#1661).
+    final changeIntakeAmount = await showEditIntakeSheet(
+      context,
+      intake: intakeEntity,
+      usesImperialUnits: usesImperialUnits,
     );
     if (changeIntakeAmount != null) {
       await _calendarDayBloc.updateIntakeItem(
