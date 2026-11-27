@@ -75,8 +75,12 @@ void main() {
         ..add(_item('Apple', 14.7));
       await _pumpTray(tester, tray);
 
-      expect(find.text('80.85 g · 81 kcal'), findsOneWidget);
-      expect(find.text('14.7 g · 15 kcal'), findsOneWidget);
+      // The amount and the energy are one line to a reader but two widgets:
+      // the amount is the editable half, the kcal a plain caption beside it.
+      expect(find.text('80.85 g'), findsOneWidget);
+      expect(find.text('81 kcal'), findsOneWidget);
+      expect(find.text('14.7 g'), findsOneWidget);
+      expect(find.text('15 kcal'), findsOneWidget);
       expect(find.text('96 kcal'), findsOneWidget);
     });
 
@@ -87,8 +91,10 @@ void main() {
         ..add(_item('B', 14.4));
       await _pumpTray(tester, tray);
 
-      expect(find.text('80.4 g · 80 kcal'), findsOneWidget);
-      expect(find.text('14.4 g · 14 kcal'), findsOneWidget);
+      expect(find.text('80.4 g'), findsOneWidget);
+      expect(find.text('80 kcal'), findsOneWidget);
+      expect(find.text('14.4 g'), findsOneWidget);
+      expect(find.text('14 kcal'), findsOneWidget);
       expect(find.text('94 kcal'), findsOneWidget);
     });
 
@@ -98,8 +104,10 @@ void main() {
         ..add(_item('B', 14.4));
       await _pumpTray(tester, tray, kilojoules: true);
 
-      expect(find.text('80.4 g · 336 kJ'), findsOneWidget);
-      expect(find.text('14.4 g · 60 kJ'), findsOneWidget);
+      expect(find.text('80.4 g'), findsOneWidget);
+      expect(find.text('336 kJ'), findsOneWidget);
+      expect(find.text('14.4 g'), findsOneWidget);
+      expect(find.text('60 kJ'), findsOneWidget);
       expect(find.text('396 kJ'), findsOneWidget);
     });
   });

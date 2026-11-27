@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/add_meal/presentation/log_tray.dart';
@@ -46,16 +48,21 @@ LogTrayItem _item({
   amountLabel: amountLabel,
 );
 
-Widget _app(Widget child) => MaterialApp(
-  locale: const Locale('en'),
-  localizationsDelegates: const [
-    S.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ],
-  supportedLocales: S.supportedLocales,
-  home: Scaffold(body: child),
+Widget _app(Widget child) => ChangeNotifierProvider<EnergyUnitProvider>(
+  // The sheet reads the user's energy unit to label its preview; a sheet
+  // opened without a provider cannot build at all.
+  create: (_) => EnergyUnitProvider(),
+  child: MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: const [
+      S.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: S.supportedLocales,
+    home: Scaffold(body: child),
+  ),
 );
 
 void main() {
@@ -128,7 +135,6 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField), '2');
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel(RegExp(r'.*')));
 
       // Pick the ounce unit: 2 oz is 56.7 g, which is what the row must
       // store — the label alone would be a lie the diary then repeats.
