@@ -358,7 +358,17 @@ void main() {
           DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 0, 30);
       locator<DiaryBloc>().add(const LoadDiaryYearEvent());
       await settle(tester);
-      expect(find.text('Toast'), findsNothing, reason: 'followed today');
+      // Scoped to the diary's own list: an open edit sheet carries the food's
+      // name as its title, so an unscoped finder still sees "Toast" after the
+      // day has moved on from under it.
+      expect(
+        find.descendant(
+          of: find.byType(DiaryPage),
+          matching: find.text('Toast'),
+        ),
+        findsNothing,
+        reason: 'followed today',
+      );
     }
 
     testWidgets('an edit adjusts the row of the day the entry is on', (
@@ -370,7 +380,9 @@ void main() {
       await settle(tester);
       await tester.enterText(find.byType(TextFormField), '50');
       await passMidnight(tester);
-      await tester.tap(find.text(l10nEn.dialogOKLabel));
+      // The portion sheet's own Save, not an "OK" dialog: the long-press and
+      // tap flows share one sheet now.
+      await tester.tap(find.bySemanticsIdentifier('edit-intake-save'));
       await settle(tester);
 
       expect(intakeBox.values.single.amount, 50);

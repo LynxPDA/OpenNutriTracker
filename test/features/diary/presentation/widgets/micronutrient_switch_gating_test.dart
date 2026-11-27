@@ -1,20 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
+import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/add_meal/presentation/bloc/favourite_toggle_bloc.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
+import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
+import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
+import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../helpers/fake_favourites.dart';
 
 /// The Settings switch "Show Micronutrients" has to decide whether the panel
 /// exists. It used to be wired only into the meal-detail table, so the Diary
 /// showed the panel whatever the switch said and Home never showed it at all.
-Widget _wrap(Widget child) => MaterialApp(
-      localizationsDelegates: const [S.delegate],
-      supportedLocales: S.supportedLocales,
-      home: Scaffold(body: SingleChildScrollView(child: child)),
+Widget _wrap(Widget child) => ChangeNotifierProvider<EnergyUnitProvider>(
+      // The intake rows label their energy in the user's unit.
+      create: (_) => EnergyUnitProvider(),
+      child: MaterialApp(
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.supportedLocales,
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
     );
 
 IntakeEntity _intake() => IntakeEntity(
@@ -65,7 +78,32 @@ Widget _diary({bool withIntake = true}) {
   );
 }
 
+/// The intake rows resolve this from the locator to open a meal, and the
+/// panel is drawn beside them; nothing here taps a row.
+class _NoopMealDetailBloc extends Fake implements MealDetailBloc {}
+
+/// The row list holds both of these to refresh them after a copy or a delete;
+/// nothing here does either.
+class _NoopHomeBloc extends Fake implements HomeBloc {}
+
+class _NoopDiaryBloc extends Fake implements DiaryBloc {}
+
 void main() {
+  setUp(() {
+    locator
+      ..registerFactory<MealDetailBloc>(_NoopMealDetailBloc.new)
+      ..registerLazySingleton<HomeBloc>(_NoopHomeBloc.new)
+      ..registerLazySingleton<DiaryBloc>(_NoopDiaryBloc.new)
+      ..registerFactory<FavouriteToggleBloc>(
+        () => FavouriteToggleBloc(
+          FakeFavourites().get,
+          FakeFavourites().toggle,
+        ),
+      );
+  });
+
+  tearDown(() async => locator.reset());
+
   testWidgets('no panel when nothing is logged', (tester) async {
     await tester.pumpWidget(_diary(withIntake: false));
     await tester.pumpAndSettle();

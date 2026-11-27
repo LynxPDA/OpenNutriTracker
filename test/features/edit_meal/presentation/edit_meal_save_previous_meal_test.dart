@@ -34,6 +34,9 @@ void main() {
   setUp(() {
     dataSource = _RecordingCustomMealDataSource();
     intakeRepository = _RecordingIntakeRepository();
+    // The screen reads the config itself for the nutrient-field visibility,
+    // so it resolves this from the locator as well as handing it to the bloc.
+    getIt.registerLazySingleton<GetConfigUsecase>(_FakeGetConfigUsecase.new);
     getIt.registerFactory<EditMealBloc>(
       () => EditMealBloc(
         _FakeGetConfigUsecase(),

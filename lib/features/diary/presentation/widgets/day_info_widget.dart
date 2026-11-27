@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
@@ -200,9 +199,14 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
           child: Text(
             // Without the locale the header read "Thursday, November 26,
             // 2026" inside a Russian, German, Spanish or Chinese UI.
-            DateFormat.yMMMMEEEEd(
-              Localizations.localeOf(context).toLanguageTag(),
-            ).format(widget.selectedDay),
+            //
+            // `MaterialLocalizations` rather than `intl`'s `DateFormat`: the
+            // latter needs `initializeDateFormatting` for every locale the
+            // app ships, and this app never calls it, so the locale-aware
+            // format threw `LocaleDataException` instead of rendering.
+            MaterialLocalizations.of(
+              context,
+            ).formatFullDate(widget.selectedDay),
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
@@ -449,15 +453,25 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
     IntakeEntity intakeEntity,
     DateTime day,
   ) async {
-    final copyOrDelete = await showDialog<bool>(
+    // The dialog answers with a three-way choice, not a bool: a third
+    // answer, "save to library", had no room in a two-way result.
+    final copyOrDelete = await showDialog<CopyOrDeleteChoice>(
       context: context,
       builder: (context) => const CopyOrDeleteDialog(),
     );
     if (context.mounted) {
-      if (copyOrDelete != null && !copyOrDelete) {
-        showDeleteIntakeDialog(context, intakeEntity, day);
-      } else if (copyOrDelete != null && copyOrDelete) {
-        showCopyDialog(context, intakeEntity);
+      switch (copyOrDelete) {
+        case CopyOrDeleteChoice.delete:
+          showDeleteIntakeDialog(context, intakeEntity, day);
+        case CopyOrDeleteChoice.copy:
+          showCopyDialog(context, intakeEntity);
+        case CopyOrDeleteChoice.saveToLibrary:
+          // The dialog only offers this when the caller asked for it, and
+          // this call site does not: the diary's own long-press has no
+          // library write behind it yet.
+          break;
+        case null:
+          break;
       }
     }
   }

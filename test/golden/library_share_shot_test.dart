@@ -33,15 +33,18 @@ import 'package:opennutritracker/generated/l10n.dart';
 class _SeededBloc extends ExportImportBloc {
   _SeededBloc(ExportImportState seeded)
     : super(
-        _Fake() as ExportDataUsecase,
-        _Fake() as ImportDataUsecase,
-        _Fake() as ImportMealsCsvUsecase,
-        _Fake() as ImportRecipesCsvUsecase,
-        _Fake() as DownloadSampleCsvUsecase,
-        _Fake() as DownloadSampleJsonUsecase,
-        _Fake() as ImportMealsJsonUsecase,
-        _Fake() as ImportRecipesJsonUsecase,
-        _Fake() as SettingsBloc,
+        _Unused(),
+        _Unused(),
+        _UnusedMealsCsv(),
+        _UnusedRecipesCsv(),
+        _Unused(),
+        _Unused(),
+        _UnusedMealsJson(),
+        _UnusedRecipesJson(),
+        // The dialog only reads the pre-seeded state below, so no use case
+        // runs. `implements` rather than a cast: a `Fake` cannot be cast to a
+        // concrete class, and every call here would throw if it could.
+        _Unused(),
       ) {
     emit(seeded);
   }
@@ -50,7 +53,27 @@ class _SeededBloc extends ExportImportBloc {
   void add(ExportImportEvent event) {}
 }
 
-class _Fake extends Fake {}
+/// Stands in for every collaborator of the bloc. Nothing here is reached:
+/// the state is seeded and `add` is a no-op.
+///
+/// One class per import use case rather than one implementing all four:
+/// `importFromPickedFile` returns a different result type in each, so a
+/// single class cannot satisfy them at once.
+class _Unused extends Fake
+    implements
+        ExportDataUsecase,
+        ImportDataUsecase,
+        DownloadSampleCsvUsecase,
+        DownloadSampleJsonUsecase,
+        SettingsBloc {}
+
+class _UnusedMealsCsv extends Fake implements ImportMealsCsvUsecase {}
+
+class _UnusedRecipesCsv extends Fake implements ImportRecipesCsvUsecase {}
+
+class _UnusedMealsJson extends Fake implements ImportMealsJsonUsecase {}
+
+class _UnusedRecipesJson extends Fake implements ImportRecipesJsonUsecase {}
 
 void main() {
   const update = bool.fromEnvironment('UPDATE_GOLDENS');
@@ -125,11 +148,13 @@ void main() {
           ),
         ),
       );
-      locator.registerSingleton<CustomMealsBloc>(_Fake() as CustomMealsBloc);
-      locator.registerSingleton<RecipesBloc>(_Fake() as RecipesBloc);
-      locator.registerSingleton<HomeBloc>(_Fake() as HomeBloc);
-      locator.registerSingleton<DiaryBloc>(_Fake() as DiaryBloc);
-      locator.registerSingleton<CalendarDayBloc>(_Fake() as CalendarDayBloc);
+      // Registered so the dialog can resolve them; never built, never
+      // dispatched to, so `Fake`'s `noSuchMethod` carries each one.
+      locator.registerSingleton<CustomMealsBloc>(_UnusedCustomMealsBloc());
+      locator.registerSingleton<RecipesBloc>(_UnusedRecipesBloc());
+      locator.registerSingleton<HomeBloc>(_UnusedHomeBloc());
+      locator.registerSingleton<DiaryBloc>(_UnusedDiaryBloc());
+      locator.registerSingleton<CalendarDayBloc>(_UnusedCalendarDayBloc());
 
       await tester.pumpWidget(
         MaterialApp(
@@ -155,4 +180,31 @@ void main() {
       }
     });
   }
+}
+
+// A finished import refreshes these five, so each needs an `add` that does
+// nothing rather than `Fake`'s throwing `noSuchMethod`.
+class _UnusedCustomMealsBloc extends Fake implements CustomMealsBloc {
+  @override
+  void add(CustomMealsEvent event) {}
+}
+
+class _UnusedRecipesBloc extends Fake implements RecipesBloc {
+  @override
+  void add(RecipesEvent event) {}
+}
+
+class _UnusedHomeBloc extends Fake implements HomeBloc {
+  @override
+  void add(HomeEvent event) {}
+}
+
+class _UnusedDiaryBloc extends Fake implements DiaryBloc {
+  @override
+  void add(DiaryEvent event) {}
+}
+
+class _UnusedCalendarDayBloc extends Fake implements CalendarDayBloc {
+  @override
+  void add(CalendarDayEvent event) {}
 }
