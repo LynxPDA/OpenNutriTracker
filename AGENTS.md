@@ -11,9 +11,9 @@ Flutter version: **3.44.6** (managed via FVM; see `.fvmrc`)
 ## This checkout is a personal fork
 
 This working copy is **not** upstream. It is a personal fork of
-`simonoppowa/OpenNutriTracker`, kept in sync with `develop` and diverged on
-purpose. Where a rule below describes what a *contribution to upstream* may
-contain, that is guidance for PRs sent back — not for the fork's own branches.
+`simonoppowa/OpenNutriTracker` that **does not track upstream**. Where a rule
+below describes what a *contribution to upstream* may contain, that is
+guidance for PRs sent back — not for the fork's own branches.
 
 - **Fork branches may hand-edit any `lib/l10n/intl_<code>.arb`.** Upstream
   translations still arrive from Weblate; editing a locale here means the next
@@ -22,10 +22,48 @@ contain, that is guidance for PRs sent back — not for the fork's own branches.
   such a branch upstream as-is.
 - **The review rules are upstream guidance.** On a fork branch, raise findings
   freely and fix inherited text when it blocks the task.
-- **`main` is the default branch here.** Fork work goes on `develop` or
-  `feat/*`; a PR back to upstream still targets `develop`.
+- **`main` is the fork's own branch, not upstream's.** It lives in a
+  separate repository and is where fork work lands; there is no `develop`
+  here and no merge from upstream. The two have already diverged far enough
+  that a sync would be a rewrite, so it is not planned — a rename may come
+  later. A PR back to upstream still targets `develop` there, from a branch
+  cut off upstream's code, never from this `main`.
 - **`todo.md` is the fork's working plan**, gitignored on purpose. It stages
   multi-step work (see "Working from `todo.md`" below).
+
+## The GitHub repository
+
+The fork is pushed to **`github.com/LynxPDA/OpenNutriTracker`**, branch
+`main`. That is the only destination; nothing is pushed to
+`simonoppowa/OpenNutriTracker`.
+
+Push with the `fork` remote, which is an SSH alias:
+
+```sh
+git push fork main
+```
+
+**The SSH alias matters.** `~/.ssh/config` maps `github-opennutritracker` to
+the deploy key for this repository, and `IdentitiesOnly yes` in that block is
+what makes it stick. Without the alias, `git@github.com` resolves to the
+user's default identity key, which belongs to a *different* repository —
+GitHub then answers `Permission to LynxPDA/OpenNutriTracker.git denied to
+deploy key` even though the correct key has write access. If that error
+appears, check which key was offered before touching anything on GitHub:
+
+```sh
+ssh -T git@github-opennutritracker   # -> Hi LynxPDA/OpenNutriTracker!
+ssh -T git@github.com                # -> whatever the default key is
+```
+
+The deploy key is write-enabled; a read-only one would say so on push.
+
+**Do not clean the repository root by pattern.** A previous bulk cleanup
+deleted the `.git` objects and cost the history. Untracked files are removed
+one name at a time, after `git ls-files --error-unmatch` and `git
+check-ignore` confirm the file is neither tracked nor about to become so.
+`*.hive` files are gitignored test leftovers — safe to delete individually,
+never by `rm -rf` or an unverified glob.
 
 ## Code Review Rules
 
