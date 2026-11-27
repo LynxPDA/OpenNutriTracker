@@ -252,4 +252,20 @@ void main() {
     expect(find.text(lookupS(const Locale('ru')).trendsWaterLabel), findsNothing);
   });
 
+  testWidgets('the cards read weight, calories, macros, water', (tester) async {
+    // The order is a decision, not an accident: weight is what the user is
+    // trying to move, and the two charts under it explain the days it moved.
+    await pumpTrends(tester, showWater: true);
+
+    final s = lookupS(const Locale('ru'));
+    final tops = <String, double>{
+      'weight': tester.getTopLeft(find.text(s.weightHistoryWeightLabel)).dy,
+      'calories': tester.getTopLeft(find.text(s.trendsCaloriesLabel)).dy,
+      'macros': tester.getTopLeft(find.text(s.trendsDailyAverageLabel)).dy,
+      'water': tester.getTopLeft(find.text(s.trendsWaterLabel)).dy,
+    };
+    expect(tops['weight'], lessThan(tops['calories']!));
+    expect(tops['calories'], lessThan(tops['macros']!));
+    expect(tops['macros'], lessThan(tops['water']!));
+  });
 }

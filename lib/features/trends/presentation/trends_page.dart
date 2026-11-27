@@ -73,22 +73,8 @@ class _TrendsView extends StatelessWidget {
             const SizedBox(height: Dimens.spacing16),
             _RangeSelector(rangeDays: state.rangeDays),
             const SizedBox(height: Dimens.spacing16),
-            _CaloriesTrendCard(
-                days: state.days, rangeDays: state.windowDays, palette: palette),
-            const SizedBox(height: Dimens.spacing16),
-            _MacrosTrendCard(
-                days: state.days, rangeDays: state.windowDays, palette: palette),
-            const SizedBox(height: Dimens.spacing16),
-            if (state.showWaterTracking) ...[
-              _WaterTrendCard(
-                waterByDay: state.waterByDay,
-                goalMl: state.waterGoalMl,
-                rangeDays: state.windowDays,
-                palette: palette,
-                usesImperialUnits: state.usesImperialFoodUnits,
-              ),
-              const SizedBox(height: Dimens.spacing16),
-            ],
+            // Weight first: it is the line the user reads as progress, and
+            // the calories and macros below it explain the day it moved (#8).
             _WeightCard(
               entries: state.weight,
               bodyWeightUnit: state.bodyWeightUnit,
@@ -96,6 +82,21 @@ class _TrendsView extends StatelessWidget {
               rangeDays: state.windowDays,
               palette: palette,
             ),
+            const SizedBox(height: Dimens.spacing16),
+            _CaloriesTrendCard(
+                days: state.days, rangeDays: state.windowDays, palette: palette),
+            const SizedBox(height: Dimens.spacing16),
+            _MacrosTrendCard(
+                days: state.days, rangeDays: state.windowDays, palette: palette),
+            const SizedBox(height: Dimens.spacing16),
+            if (state.showWaterTracking)
+              _WaterTrendCard(
+                waterByDay: state.waterByDay,
+                goalMl: state.waterGoalMl,
+                rangeDays: state.windowDays,
+                palette: palette,
+                usesImperialUnits: state.usesImperialFoodUnits,
+              ),
           ],
         );
       },
