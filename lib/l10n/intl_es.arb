@@ -525,6 +525,9 @@
   "mealKcalLabel": "kcal",
   "mealNameLabel": "Nombre de la comida",
   "mealNameValidationError": "El nombre de la comida debe contener al menos una letra",
+  "macroExceedsBaseQty": "{macro} no puede superar la cantidad base ({qty} g/ml)",
+  "totalMacrosExceedBaseQty": "Los macros totales ({total} g) superan la cantidad base ({qty} g)",
+  "kcalTooHighForBaseQty": "El valor calórico parece demasiado alto para {qty} g/ml",
   "mealNutrientsPerQtyLabel": "Por {qty} {unit}",
   "@mealNutrientsPerQtyLabel": {
     "placeholders": {

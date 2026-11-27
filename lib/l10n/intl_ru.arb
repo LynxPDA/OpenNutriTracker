@@ -523,6 +523,9 @@
   "mealKcalLabel": "ккал",
   "mealNameLabel": "Название продукта",
   "mealNameValidationError": "Название должно содержать хотя бы одну букву",
+  "macroExceedsBaseQty": "{macro} не может превышать базовое количество ({qty} г/мл)",
+  "totalMacrosExceedBaseQty": "Сумма БЖУ ({total} г) превышает базовое количество ({qty} г)",
+  "kcalTooHighForBaseQty": "Калорийность слишком высока для {qty} г/мл",
   "mealNutrientsPerQtyLabel": "На {qty} {unit}",
   "@mealNutrientsPerQtyLabel": {
     "placeholders": {

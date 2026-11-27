@@ -487,6 +487,9 @@
   "mealKcalLabel": "kcal",
   "mealNameLabel": "Mahlzeitenname",
   "mealNameValidationError": "Mahlzeitenname muss mindestens einen Buchstaben enthalten",
+  "macroExceedsBaseQty": "{macro} darf die Basismenge nicht überschreiten ({qty} g/ml)",
+  "totalMacrosExceedBaseQty": "Summe der Makros ({total} g) übersteigt die Basismenge ({qty} g)",
+  "kcalTooHighForBaseQty": "Kalorienwert erscheint zu hoch für {qty} g/ml",
   "mealNutrientsPerQtyLabel": "Pro {qty} {unit}",
   "@mealNutrientsPerQtyLabel": {
     "placeholders": {
