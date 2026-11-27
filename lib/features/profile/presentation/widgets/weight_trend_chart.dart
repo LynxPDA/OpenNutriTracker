@@ -38,6 +38,15 @@ class WeightTrendChart extends StatelessWidget {
   /// Height of the date labels under the plot; the y-axis gets the rest.
   static const double _bottomTitlesReservedSize = 28;
 
+  /// How many readings the stroke is allowed to carry.
+  ///
+  /// A plot a few hundred pixels wide holds about that many dots before
+  /// neighbouring ones touch (radius 3 means 6 px each), and the number stays
+  /// far above what any fixed window holds — 30 days, 90 days, a year of daily
+  /// weigh-ins all pass untouched. Only the "All" chip after years of use
+  /// reaches it.
+  static const int _maxDrawnPoints = 120;
+
   /// Least vertical room one weight label needs: a `labelSmall` line
   /// (11.5 px) plus a gap, so neighbouring labels never touch.
   static const double _minYLabelSpacing = 24;

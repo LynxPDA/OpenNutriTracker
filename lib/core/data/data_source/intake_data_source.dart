@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/data/dbo/intake_type_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:opennutritracker/core/utils/meal_identity.dart';
 
 class IntakeDataSource {
   final log = Logger('IntakeDataSource');
@@ -141,18 +142,36 @@ class IntakeDataSource {
         .toList();
   }
 
+  /// The foods the user logged before, newest first, one row per food.
+  ///
+  /// **A food is its barcode, else its name — never a generated id.** Quick
+  /// Add stamps a fresh UUID into `meal.code` for every entry
+  /// (`IdGenerator.getUniqueID`), and this used to key on `code ?? name`, so
+  /// five "Шаурма" quick adds produced five separate rows and none of them
+  /// merged with a saved "Шаурма". [mealDraftKey] folds that id away and
+  /// normalises the name (case, whitespace, `ё → е`), so one food is one row
+  /// and the newest copy stands for it.
+  ///
+  /// Two products that really are different still stay apart: a barcode is
+  /// never folded, so two brands both called "Молоко" keep their own rows.
   Future<List<IntakeDBO>> getRecentlyAddedIntake({int number = 100000}) async {
     final intakeList = _intakeBox.values.toList();
 
-    //  sort list by date (newest first) and filter unique intake
+    // newest first, so the first row seen for a food is the one to keep
     intakeList.sort((a, b) => (-1) * a.dateTime.compareTo(b.dateTime));
 
-    final filterCodes = <String>{};
+    final seen = <String>{};
     final uniqueIntake = intakeList
-        .where(
-          (intake) =>
-              filterCodes.add(intake.meal.code ?? intake.meal.name ?? ""),
-        )
+        .where((intake) {
+          final key = mealDraftKey(
+            code: intake.meal.code,
+            name: intake.meal.name,
+          );
+          // A meal identified by neither cannot be collapsed with anything;
+          // dropping it would be worse than repeating it.
+          if (key == null) return true;
+          return seen.add(key);
+        })
         .toList();
 
     return uniqueIntake.take(number).toList();

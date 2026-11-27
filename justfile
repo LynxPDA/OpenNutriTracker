@@ -6,6 +6,34 @@ install:
 build:
   dart run build_runner build
 
+# Regenerate the bundled offline food table from its committed inputs.
+#
+# The output (assets/data/bundled_foods.json) IS committed: a build must never
+# need the network, and a user's offline search must not depend on a download
+# that happened on the maintainer's machine.
+bundled_foods:
+  dart run tools/bundled_foods/build.dart
+  dart run tools/bundled_foods/validate.dart
+
+# Check the committed table without rebuilding it.
+check_bundled_foods:
+  dart run tools/bundled_foods/validate.dart
+
+# Check the bundled offline food table.
+#
+# The output (assets/data/bundled_foods.json) IS committed: a build must never
+# need the network, and a user's offline search must not depend on a download
+# that happened on the maintainer's machine.
+#
+# Rebuilding needs sources this repo does not carry: the crawler, the
+# translation pass and their cache were removed once the table shipped, since
+# they need the network, a paid endpoint and ~5 MB of scraped pages to run, and
+# none of that belongs in a clone. The table is therefore a generated artefact
+# committed as data, like a lockfile: change a row by regenerating it where the
+# sources exist, not by hand.
+check_bundled_foods:
+  dart run tools/bundled_foods/validate.dart
+
 # Format dart code (excludes lib/generated/ — gitignored gen-l10n output with its own style)
 format *OPTIONS:
   dart format {{OPTIONS}} ./lib/core ./lib/features ./lib/l10n ./test

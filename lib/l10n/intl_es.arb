@@ -15,6 +15,7 @@
     }
   },
   "foodSourcesAlwaysEnabledLabel": "Siempre activado",
+  "foodSourceOffDescription": "Open Food Facts: escaneo de código de barras y búsqueda por texto",
   "foodSourcesHelpText": "Los resultados de búsqueda provienen de estas bases de datos de alimentos. Open Food Facts se usa para la búsqueda de productos y códigos de barras y está siempre activado.",
   "machineTranslatedNameHint": "Nombre traducido automáticamente",
   "measureUnitBar": "{count, plural, one{barra} other{barras}}",
@@ -1358,7 +1359,7 @@
   "bulkAddTitle": "Agregar varios elementos",
   "bulkAddInputHint": "2 huevos, 100 g de tostada, café solo",
   "bulkAddParseLabel": "Buscar alimentos",
-  "bulkAddSubmitLabel": "Registrar {count} elementos",
+  "bulkAddSubmitLabel": "{count, plural, =1{Registrar 1 elemento} other{Registrar {count} elementos}}",
   "@bulkAddSubmitLabel": {
     "placeholders": {
       "count": {
@@ -1653,5 +1654,284 @@
   "healthSyncDisclosureContinueAction": "Continuar",
   "healthSyncUnavailableLabel": "Los datos de salud no están disponibles en este dispositivo. La importación de entrenamientos necesita Health Connect en Android o Apple Health en iOS.",
   "sourcesEnergyCompensationTitle": "Crédito calórico de entrenamiento",
-  "sourcesEnergyCompensationDescription": "Los entrenamientos importados se acreditan con menos energía de la que reporta tu dispositivo. Las personas compensan el ejercicio quemando menos calorías el resto del día — aproximadamente un 28 % de media, y más con un porcentaje de grasa corporal elevado. La sugerencia proviene de esa investigación y puedes modificarla en Ajustes → Sincronización de salud. La energía la reporta la aplicación o el dispositivo que registró el entrenamiento, no se calcula con la fórmula MET de la aplicación."
+  "sourcesEnergyCompensationDescription": "Los entrenamientos importados se acreditan con menos energía de la que reporta tu dispositivo. Las personas compensan el ejercicio quemando menos calorías el resto del día — aproximadamente un 28 % de media, y más con un porcentaje de grasa corporal elevado. La sugerencia proviene de esa investigación y puedes modificarla en Ajustes → Sincronización de salud. La energía la reporta la aplicación o el dispositivo que registró el entrenamiento, no se calcula con la fórmula MET de la aplicación.",
+  "addToSectionLabel": "Añadir a {section}",
+  "calorieWidgetAccessibilityLabel": "{consumed} de {goal} kilocalorías",
+  "calorieWidgetDescription": "Calorías consumidas hoy y tu objetivo.",
+  "calorieWidgetGoalLabel": "de {goal}",
+  "calorieWidgetOpenAppHint": "Abrir la app",
+  "errorLoadingFavourites": "No se pudieron cargar los favoritos",
+  "favouriteAddTooltip": "Añadir a favoritos",
+  "favouriteRemoveTooltip": "Quitar de favoritos",
+  "favouritesEmptySubtitle": "Toca la estrella en cualquier alimento o comida para guardarlo aquí, listo para registrar.",
+  "favouritesEmptyTitle": "Todavía no hay favoritos",
+  "favouritesLabel": "Favoritos",
+  "sharedMealParseLabel": "Analizar",
+  "sharedMealInvalidCodeLabel": "Introduce un código válido de comida compartida.",
+  "sharedMealUnnamedLabel": "Alimento sin nombre",
+  "sharedMealUnavailableLabel": "No disponible — este elemento se omitirá.",
+  "sharedMealTotalLabel": "Total",
+  "sharedMealPartialTotalLabel": "Total (incompleto)",
+  "hourShortLabel": "h",
+  "minuteShortLabel": "min",
+  "missingProductInfoFields": "Falta: {fields}",
+  "noResultsSearchAll": "Buscar en todo",
+  "partialResultsNotice": "Una fuente de alimentos no respondió. Puede que falten algunos resultados.",
+  "partialResultsAllSourcesDownNotice": "Ninguna fuente de alimentos en línea respondió. Solo se muestran tus alimentos guardados.",
+  "onboardingPageProgressSemantic": "Página {current} de {total}",
+  "onboardingMacrosChangeLaterHint": "Puedes cambiarlo más tarde en Ajustes → {category} → {item}.",
+  "paCalisthenicsVigorous": "calistenia (intensa)",
+  "paCalisthenicsVigorousDesc": "esfuerzo intenso (p. ej., flexiones, abdominales, dominadas, jumping jacks, burpees)",
+  "paCircuitTraining": "entrenamiento en circuito",
+  "paCircuitTrainingDesc": "incluye kettlebells, algo de movimiento aeróbico con descansos mínimos, intensidad vigorosa",
+  "paEllipticalTrainer": "elíptica",
+  "paRowingMachine": "máquina de remo",
+  "paStairTreadmillErgometer": "cinta escalonada ergométrica",
+  "paTrackField1": "atletismo (lanzamientos)",
+  "paTrackField2": "atletismo (saltos y jabalina)",
+  "paTrackField3": "atletismo (vallas)",
+  "paYoga": "yoga",
+  "paYogaDesc": "general, hatha",
+  "recipeTotalWeightCalculatedHelper": "Calculado a partir de los ingredientes. Los líquidos se aproximan como 1 ml ≈ 1 g.",
+  "recipeTotalWeightManualHelper": "Introducido manualmente, así que cambiar los ingredientes no lo modifica.",
+  "recipeTotalWeightUseIngredientTotalButton": "Usar el total de ingredientes",
+  "settingsKjAdjustmentLabel": "Ajuste diario de kJ",
+  "settingsShowWaterTrackingLabel": "Mostrar registro de agua",
+  "settingsShowAiFeaturesLabel": "Mostrar funciones de IA",
+  "settingsShowAiFeaturesSubtitle": "Foto de comida y asistencia de IA. Mientras esté desactivado, no se envía nada a un modelo de IA.",
+  "settingsDefaultToRawFoodUnitsLabel": "Usar peso o volumen por defecto, no raciones",
+  "settingsDefaultToRawFoodUnitsSubtitle": "Cuando un alimento tiene ración, registra por peso o volumen en su lugar. Aún puedes elegir raciones en el desplegable de unidad.",
+  "shareCodeErrorLabel": "No se pudo compartir el código. Inténtalo de nuevo o cópialo.",
+  "shareFoodLabel": "Compartir alimento",
+  "shareQrTooLargeLabel": "Este código es demasiado grande para una imagen QR. Cópialo o compártelo como texto.",
+  "shareQrUnavailableLabel": "No se pudo crear la imagen QR. Copia el código o compártelo como texto.",
+  "logWaterAmountLabelFlOz": "Añadir {amount} oz fl",
+  "waterChipLabelFlOz": "{current} / {goal} oz fl",
+  "voiceInputStartTooltip": "Dicta tu comida",
+  "voiceInputStopTooltip": "Detener la escucha",
+  "voiceInputLanguageTooltip": "Idioma del dictado: {language}. Toca para cambiarlo.",
+  "voiceInputPermissionDenied": "Permite el acceso al micrófono y al reconocimiento de voz para dictar una comida.",
+  "voiceInputUnavailable": "El reconocimiento de voz no está disponible en este dispositivo.",
+  "aiAssistDisclosureOwnServerGemini": "Con una dirección guardada, el texto que escribes en la pantalla de añadir varios elementos, y cualquier foto que elijas leer allí, se envía a la API Gemini de Google en {host}. Este no es un servidor que tú ejecutes: lo recibe Google, y el proyecto no tiene ninguna relación con Google. Con un uso no de pago de la API Gemini, Google puede usar lo que envías para mejorar sus productos y su aprendizaje automático, y revisores humanos pueden leerlo. Con un uso de pago, y en todo uso en el EEE, Suiza y el Reino Unido, Google no lo usa para mejorar sus productos, pero lo registra durante un tiempo limitado para detectar abusos.",
+  "aiAssistModelCheaperThanRecommendedLabel": "Más barato que el modelo recomendado",
+  "addMealSnapMealLabel": "Foto de comida",
+  "addMealDescribeLabel": "Describir",
+  "bulkAddReviewTitle": "Revisar elementos",
+  "bulkAddUpdateMatchesLabel": "Actualizar coincidencias",
+  "bulkAddYourPhotoLabel": "Tu foto",
+  "bulkAddRetakeLabel": "Repetir la foto",
+  "addToListLabel": "Añadir a la lista",
+  "bulkAddToListLabel": "Añadir {count} elementos",
+  "logTrayTitle": "Para registrar · {count}",
+  "logTrayRemoveLabel": "Quitar de la lista",
+  "logTrayAddedLabel": "Añadido a la lista",
+  "logTrayLogFailedLabel": "No se pudieron registrar estos elementos. Inténtalo de nuevo.",
+  "settingsSupportLabel": "Apoya OpenNutriTracker",
+  "settingsSupportSubtitle": "Propina, traduce, programa, puntúa",
+  "supportHeader": "OpenNutriTracker es gratuito, sin anuncios y de código abierto, hecho por voluntarios. Si te ayuda, aquí tienes algunas formas de devolverle el favor.",
+  "supportGroupSpreadWord": "Corre la voz",
+  "supportGroupSkills": "Aporta tus habilidades",
+  "supportGroupMoney": "Aporta dinero",
+  "supportRateTitle": "Puntúa la app",
+  "supportRateSubtitle": "Una valoración ayuda a otros a encontrar OpenNutriTracker.",
+  "supportShareTitle": "Comparte con un amigo",
+  "supportShareSubtitle": "Envía un enlace por cualquier app.",
+  "supportStarTitle": "Da una estrella en GitHub",
+  "supportStarSubtitle": "Demuestra aprecio al proyecto donde miran los desarrolladores.",
+  "supportTranslateTitle": "Ayuda a traducir",
+  "supportTranslateSubtitle": "Traduce en tu navegador en Weblate. No hace falta programar.",
+  "supportReportTitle": "Informa de un fallo o una idea",
+  "supportReportSubtitle": "Abre un issue en GitHub. Otros pueden verlo y votarlo.",
+  "supportCodeTitle": "Contribuye con código",
+  "supportCodeSubtitle": "Flutter y Dart. Empieza por la guía de contribución.",
+  "supportTipTitle": "Deja una propina",
+  "supportTipSubtitle": "Una propina única a través de la tienda. No desbloquea nada — solo ayuda.",
+  "supportTipSmall": "Pequeña",
+  "supportTipMedium": "Mediana",
+  "supportTipLarge": "Grande",
+  "supportTipThanksTitle": "¡Gracias!",
+  "supportTipThanksBody": "Tu propina «{tipName}» ({price}) ayuda a mantener OpenNutriTracker gratis.",
+  "supportTipLeft": "Has dejado una propina — ¡gracias!",
+  "supportTipLoadFailed": "No se pudieron cargar las propinas. Las propinas funcionan en las versiones de la app de App Store y Google Play.",
+  "supportTipPending": "Tu propina está esperando a que se complete el pago.",
+  "supportTipFailed": "La propina no se completó.",
+  "supportShareLinks": "App Store: {appStoreUrl}\nGoogle Play: {playStoreUrl}",
+  "calendarPreviousMonthLabel": "Mes anterior",
+  "calendarNextMonthLabel": "Mes siguiente",
+  "removeIngredientLabel": "Quitar ingrediente",
+  "@addToSectionLabel": {
+    "description": "Screen reader label of the plus at the foot of a meal or activity list, e.g. 'Add to Breakfast'.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "@calorieWidgetAccessibilityLabel": {
+    "description": "Spoken by VoiceOver for the iOS home-screen calorie widget.",
+    "placeholders": {
+      "consumed": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "@calorieWidgetDescription": {
+    "description": "Subtitle of the calorie widget in the iOS widget gallery."
+  },
+  "@calorieWidgetGoalLabel": {
+    "description": "Shown under the kcal eaten inside the calorie widget's progress ring, e.g. 'of 2000'.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "@calorieWidgetOpenAppHint": {
+    "description": "Calorie widget placeholder, shown until the app has written today's figures."
+  },
+  "@hourShortLabel": {
+    "description": "Short unit after a number of hours, e.g. '4 h', read by a screen reader on the day boundary slider."
+  },
+  "@minuteShortLabel": {
+    "description": "Short unit after a duration of activity in minutes, e.g. '30 min'."
+  },
+  "@missingProductInfoFields": {
+    "description": "Under the missing-information warning on the food detail screen; names the required values the food lacks. {fields} is a comma-separated list of the nutrient labels, e.g. 'Missing: fat, protein'.",
+    "placeholders": {
+      "fields": {
+        "type": "String",
+        "example": "fat, protein"
+      }
+    }
+  },
+  "@onboardingPageProgressSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@onboardingMacrosChangeLaterHint": {
+    "description": "Under the macro gram targets on the onboarding overview. Says the values are not edited here and where they can be changed. {category} is the Settings group name and {item} the row name, both filled in from their own strings.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Goals & nutrition"
+      },
+      "item": {
+        "type": "String",
+        "example": "Macro split"
+      }
+    }
+  },
+  "@settingsShowAiFeaturesLabel": {
+    "description": "Settings switch (#1518). Off hides Snap meal, the AI badges and AI meal assistance, and stops anything being sent to an AI model."
+  },
+  "@logWaterAmountLabelFlOz": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "@waterChipLabelFlOz": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "@voiceInputLanguageTooltip": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiAssistDisclosureOwnServerGemini": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiAssistModelCheaperThanRecommendedLabel": {
+    "description": "Note under a model in the AI settings: it costs less than the first (recommended) model. A price fact only, no claim about quality."
+  },
+  "@bulkAddToListLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@logTrayTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@supportTipThanksBody": {
+    "placeholders": {
+      "tipName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@supportShareLinks": {
+    "placeholders": {
+      "appStoreUrl": {
+        "type": "String"
+      },
+      "playStoreUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "@calendarPreviousMonthLabel": {
+    "description": "Screen reader label of the Diary calendar's left arrow."
+  },
+  "@calendarNextMonthLabel": {
+    "description": "Screen reader label of the Diary calendar's right arrow."
+  },
+  "@removeIngredientLabel": {
+    "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."
+  },
+  "libraryExportAction": "Compartir mis productos y recetas",
+  "libraryImportAction": "Añadir desde un archivo compartido",
+  "libraryExportSubtitle": "Un archivo pequeño solo con tus productos y recetas: sin entradas del diario.",
+  "libraryImportSummary": "Añadidos {meals} productos y {recipes} recetas. Omitidos por ya existir: {skipped}.",
+  "libraryImportSummaryNothingSkipped": "Añadidos {meals} productos y {recipes} recetas.",
+  "libraryExportAction": "Compartir mis productos y recetas",
+  "libraryImportAction": "Añadir desde un archivo compartido",
+  "libraryExportSubtitle": "Solo tus productos y recetas, sin el diario.",
+  "libraryImportSummary": "Añadidos {meals} productos y {recipes} recetas. Omitidos por ya existir: {skipped}.",
+  "libraryImportSummaryNothingSkipped": "Añadidos {meals} productos y {recipes} recetas.",
+  "foodSourcesHelpText": "Los resultados de búsqueda provienen de estas fuentes. Tus propios productos, recetas y tu diario están en este dispositivo; Open Food Facts está en línea y alimenta la búsqueda de productos y códigos de barras.",
+  "foodSourceOwnProductsDescription": "Alimentos que has creado o guardado",
+  "foodSourceOwnProductsLabel": "Mío",
+  "foodSourceRecipesDescription": "Platos hechos con tus ingredientes",
+  "foodSourceDiaryDescription": "Alimentos que ya has registrado",
+  "foodSourceBundledLabel": "Alimentos básicos",
+  "foodSourceBundledDescription": "Tabla sin conexión de alimentos comunes",
+  "libraryShareLabel": "Compartir productos y recetas",
+  "foodSourcesHelpText": "Los resultados de búsqueda provienen de estas fuentes. Tus propios productos, recetas y tu diario están en este dispositivo; Open Food Facts está en línea y alimenta la búsqueda de productos y códigos de barras.",
+  "foodSourceOwnProductsDescription": "Alimentos que has creado o guardado",
+  "foodSourceRecipesDescription": "Platos hechos con tus ingredientes",
+  "foodSourceDiaryDescription": "Alimentos que ya has registrado",
+  "foodSourceBundledLabel": "Alimentos básicos",
+  "foodSourceBundledDescription": "Tabla sin conexión de alimentos comunes"
 }

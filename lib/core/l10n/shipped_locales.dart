@@ -22,17 +22,23 @@
 ///
 /// Keep this file free of imports: `tool/check_locales.dart` runs outside
 /// Flutter and reads the map directly.
+///
+/// This fork keeps a shorter list than upstream on purpose. Upstream ships
+/// every language Weblate has started, which costs nothing there because the
+/// translations arrive on their own; here the ARBs are maintained by hand, so
+/// a language in this map is a promise that its file is complete and each new
+/// key gets translated. Fewer, whole languages beat more, half-English ones —
+/// a partly filled locale changes language mid-screen.
+///
+/// The ARBs for the dropped languages are still in `lib/l10n/` and still
+/// compile; they are simply never resolved or offered. Restoring one is a line
+/// here plus `dart run tool/check_locales.dart --fix`. Deleting them is a
+/// decision for whoever owns the fork's upstream merges, not a side effect of
+/// this map.
 const shippedLocales = <String, String>{
   'en': 'English',
   'de': 'Deutsch',
-  'tr': 'Türkçe',
-  'cs': 'Čeština',
-  'it': 'Italiano',
-  'uk': 'Українська',
-  'zh': '中文',
-  'pl': 'Polski',
-  'sk': 'Slovenčina',
-  'hu': 'Magyar',
   'es': 'Español',
+  'zh': '中文',
   'ru': 'Русский',
 };

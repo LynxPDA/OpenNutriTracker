@@ -135,10 +135,44 @@ class ResolveParsedMealsUseCase {
       ),
     ]);
 
-    // mergeAndRankMeals still does the work only it does: dedup across
-    // sources, near-duplicate collapsing, and keeping the user's own
-    // content in a tier above remote results.
-    final merged = mergeAndRankMeals(results[0], results[1], query);
+    // **The English name is a second query, not a translation of the
+    // results.** A model reads "гречка" correctly and the databases do not:
+    // Open Food Facts is asked in Russian and the Supabase table has no
+    // Russian rows, so a Russian name finds almost nothing while the same
+    // food under "buckwheat" is well covered. Asking for the name in both
+    // languages costs one more search and no nutrition number changes — the
+    // model still only names.
+    //
+    // Results are concatenated in that order: the user's own language first,
+    // because a local food named the way they named it is the best answer
+    // they can get. Nothing is dropped, so a wrong translation can add noise
+    // but cannot hide the right row — which is why this needs no confidence
+    // gate of its own. The ranker below is handed the original query, so
+    // ordering still reflects how well a candidate answers what was said.
+    final englishQuery = item.englishQuery;
+    final englishResults = englishQuery == null
+        ? const <List<MealEntity>>[]
+        : await Future.wait([
+            _search(
+              () => _searchProductsUseCase.searchOFFProductsByString(
+                englishQuery,
+              ),
+            ),
+            _search(
+              () => _searchProductsUseCase.searchFDCFoodByString(
+                englishQuery,
+                forResolution: true,
+              ),
+            ),
+          ]);
+
+    final merged = mergeAndRankMeals(
+      [results[0], if (englishResults.isNotEmpty) ...englishResults].expand(
+        (list) => list,
+      ).toList(),
+      results[1],
+      query,
+    );
 
     // Then re-order within those tiers with the inflection-tolerant score.
     // The shared ranker scores `eggs` against `Egg` at exactly 0.0, and

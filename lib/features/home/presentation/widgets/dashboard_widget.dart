@@ -1,4 +1,5 @@
 import 'package:animated_flip_counter/animated_flip_counter.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
@@ -284,7 +285,21 @@ class _MacroTile extends StatelessWidget {
             children: [
               Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
               const SizedBox(width: 6),
-              Flexible(child: Text(label, style: textTheme.labelMedium)),
+              // Three of these share one Row, so the label has roughly a third
+              // of the screen. A long translation (Russian "углеводы", German
+              // "Kohlenhydrate") is wider than that and a plain Text wraps
+              // mid-word, leaving "углевод" over "ы". AutoSizeText shrinks it
+              // to fit on the one line the tile was designed for (AGENTS.md,
+              // "Row titles must not overflow").
+              Expanded(
+                child: AutoSizeText(
+                  label,
+                  maxLines: 1,
+                  minFontSize: 9,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelMedium,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: Dimens.spacing12),

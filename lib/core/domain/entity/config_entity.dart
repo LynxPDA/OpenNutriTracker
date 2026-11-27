@@ -322,6 +322,23 @@ class ConfigEntity extends Equatable {
   /// from Settings → Nutrients.
   bool isNutrientVisible(String key) => nutrientPanelVisibility[key] ?? true;
 
+  /// Whether [key] should be shown anywhere micronutrients appear: the Diary
+  /// panel, the meal detail table, the meal editor's nutrient fields and the
+  /// Nutrient goals screen.
+  ///
+  /// **Both settings have to allow it**, which is why this exists next to
+  /// [isNutrientVisible]. Settings carries a master switch and, under it, a
+  /// per-nutrient list; the list used to be read by the Diary panel alone, so
+  /// unticking Calcium removed it from the day view and left it in the editor
+  /// and the goals screen, and turning the master switch off left the whole
+  /// per-nutrient section reachable.
+  ///
+  /// The two are kept apart rather than folded together because they answer
+  /// different questions: [isNutrientVisible] is "did the user untick this
+  /// one", which stays true while the master switch is off. Collapsing them
+  /// would make the panel lose its own filter.
+  bool isNutrientShown(String key) => showMicronutrients && isNutrientVisible(key);
+
   /// Whether a backend food source should contribute to search results.
   /// Sources default to enabled; the user can disable individual ones from
   /// Settings → Food databases. Open Food Facts is not covered by this map

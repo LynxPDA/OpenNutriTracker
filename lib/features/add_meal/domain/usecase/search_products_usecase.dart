@@ -3,9 +3,11 @@ import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
+import 'package:opennutritracker/core/domain/entity/food_source_entity.dart';
 import 'package:opennutritracker/core/domain/entity/recipe_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
+import 'package:opennutritracker/core/utils/local_meal_matcher.dart';
 import 'package:opennutritracker/features/add_meal/data/repository/products_repository.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/meal_detail/util/hydrate_off_meal.dart';
@@ -148,6 +150,18 @@ class SearchProductsUseCase {
     }
   }
 
+  /// Whether Settings → Food sources has Open Food Facts switched on.
+  ///
+  /// Read by the text search before it touches the network and by
+  /// `_buildResult` before it keeps cached OFF rows, so switching the source
+  /// off removes it from the All tab, the Products tab and the AI resolver at
+  /// once. Barcode lookup does not consult it: a scan asks for one named
+  /// product, not for a search across sources.
+  Future<bool> _offEnabled() async {
+    final config = await _getConfigUsecase.getConfig();
+    return config.isFoodSourceEnabled(FoodSourceEntity.off.code);
+  }
+
   Future<SearchProductsResult> _buildResult(
     String searchString,
     List<MealEntity> remoteResults, {
@@ -230,6 +244,7 @@ class SearchProductsUseCase {
     // from the page — so the fresh entity stands in for the cached copy
     // (see [_freshest]).
     final config = await _getConfigUsecase.getConfig();
+    final offEnabled = config.isFoodSourceEnabled(FoodSourceEntity.off.code);
     final freshByKey = {
       for (final meal in remoteResults) _dedupKey(meal): meal,
     };
@@ -237,13 +252,18 @@ class SearchProductsUseCase {
         .getAllByMostRecentlyTouched()
         .map(MealEntity.fromMealDBO)
         .where((meal) => meal.source == cacheSource)
-        .where((meal) =>
-            meal.backendSource == null ||
-            config.isFoodSourceEnabled(meal.backendSource!))
+        // A cached OFF row is Open Food Facts data, so it leaves with the
+        // source switch. Rows the removed backend wrote keep their own gate,
+        // read from the stored code itself.
+        .where((meal) => meal.source != MealSourceEntity.off || offEnabled)
+        .where(
+          (meal) =>
+              meal.backendSource == null ||
+              config.isFoodSourceEnabled(meal.backendSource!),
+        )
         .where((meal) => _mealMatchesSearch(meal, normalizedSearchString))
         .map((meal) => _freshest(meal, freshByKey))
         .toList();
-
     // The page in the order its source ranked it, each record as the
     // cached copy above has it — which is the fresh one but for the
     // hydrated product [_freshest] keeps.
@@ -285,11 +305,42 @@ class SearchProductsUseCase {
     );
   }
 
-  bool _mealMatchesSearch(MealEntity meal, String normalizedSearchString) {
-    return (meal.name?.toLowerCase().contains(normalizedSearchString) ??
-            false) ||
-        (meal.brands?.toLowerCase().contains(normalizedSearchString) ?? false);
-  }
+  /// Whether [meal] answers [normalizedSearchString].
+  ///
+  /// **A substring, then a score over the words.** The substring test alone
+  /// is why a user's own food was invisible: the box held "Колбаса копчёная"
+  /// and the query was "Колбаса копченая 60 г", so `contains` said no and the
+  /// item the user had added themselves could not be found by a phrase that
+  /// names it. That is the one tier of results the app controls completely,
+  /// and it was the weakest match in the stack.
+  ///
+  /// **Every word is not required.** The obvious rule — all query words must
+  /// answer — was tried first and is wrong at exactly the length a meal line
+  /// produces. `нарезка копченой колбасы с фокаччей` names a food in the box
+  /// twice over and still shares no whole word with `Колбаса копчёная`; a
+  /// conjunction or a container word is enough to fail it. Requiring every
+  /// word makes a longer query find *less*, which is the opposite of what a
+  /// user typing more of what they want expects.
+  ///
+  /// So the words are scored instead, and a name qualifies when most of its
+  /// own words answer. That direction is deliberate: it is the name's words
+  /// that have to be accounted for, because a name is a thing and the query
+  /// is a phrase that may name it in passing. `Колбаса копчёная` has two
+  /// words and both answer, whatever else the phrase said. A name with one
+  /// unmatched word out of four still qualifies; one with half its words
+  /// unmatched does not.
+  ///
+  /// This is a filter, not a ranker — `mergeAndRankMeals` orders whatever
+  /// survives. It exists to stop a food being invisible, and a two-word name
+  /// with no answer at all stays invisible.
+  /// Delegates to the shared matcher so Search, Recent and Favourites agree
+  /// on what counts as a match (`local_meal_matcher.dart`).
+  bool _mealMatchesSearch(MealEntity meal, String normalizedSearchString) =>
+      mealMatchesQuery(
+        name: meal.name,
+        brands: meal.brands,
+        query: normalizedSearchString,
+      );
 
   /// The fresh copy of [cached] when this search's remote page returned the
   /// same record, else [cached] itself.

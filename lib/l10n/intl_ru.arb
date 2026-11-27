@@ -15,6 +15,7 @@
     }
   },
   "foodSourcesAlwaysEnabledLabel": "Всегда включено",
+  "foodSourceOffDescription": "Open Food Facts: сканирование штрихкода и поиск по названию",
   "foodSourcesHelpText": "Результаты поиска приходят из этих баз продуктов. Open Food Facts обеспечивает поиск товаров и по штрихкоду и всегда включён.",
   "machineTranslatedNameHint": "Название переведено автоматически",
   "measureUnitBar": "{count, plural, one{батончик} few{батончика} many{батончиков} other{батончика}}",
@@ -192,6 +193,8 @@
   "copyCodeLabel": "Скопировать код",
   "copyDialogTitle": "В какой приём пищи скопировать?",
   "copyOrDeleteTimeDialogContent": "С помощью «Скопировать на сегодня» можно скопировать приём пищи на сегодня. С помощью «Удалить» можно удалить его.",
+  "saveIntakeToLibraryLabel": "Сохранить в мои продукты",
+  "saveIntakeToLibraryContent": "Оставить это блюдо в своей библиотеке, чтобы потом добавить его снова, не вводя заново.",
   "copyOrDeleteTimeDialogTitle": "Что вы хотите сделать?",
   "createCustomDialogContent": "Создать свой продукт?",
   "createCustomDialogTitle": "Создать свой продукт?",
@@ -328,6 +331,10 @@
   "duplicateRecipeLabel": "Дублировать",
   "duplicateRecipeNameSuffix": "(копия)",
   "editItemDialogTitle": "Изменить элемент",
+  "deleteLabel": "Удалить",
+  "editAmountLabel": "Изменить количество",
+  "viewFoodLabel": "Открыть продукт",
+  "copyToAnotherMealLabel": "Перенести в другой приём",
   "editMealLabel": "Изменить приём пищи",
   "editRecipeTitle": "Изменить рецепт",
   "energyLabel": "энергия",
@@ -1048,6 +1055,7 @@
   "settingsShowActivityTracking": "Показывать отслеживание активности",
   "settingsShowMealMacros": "Показывать макросы приёма пищи",
   "settingsShowMicronutrientsLabel": "Показывать микронутриенты",
+  "settingsShowWaterTrackingLabel": "Показывать отслеживание воды",
   "settingsSodiumGoalDescription": "Дневной лимит натрия в миллиграммах. По умолчанию — 2300 мг.",
   "settingsSodiumGoalLabel": "Норма натрия",
   "settingsSourceCodeLabel": "Исходный код",
@@ -1447,12 +1455,12 @@
       }
     }
   },
-  "settingsAiAssistLabel": "ИИ помощник",
+  "settingsAiAssistLabel": "ИИ-помощник",
   "settingsAiAssistNotConfiguredLabel": "Выключен — нет ключа",
   "settingsAiAssistOnLabel": "Включен",
   "settingsAiAssistPausedLabel": "Приостановлен — ключ сохранен",
-  "settingsAiAssistEnabledLabel": "Использовать ИИ помощника",
-  "bulkAddPhotoKeyRejectedLabel": "Ваш API ключ был отклонён. Проверьте его в Настройках.",
+  "settingsAiAssistEnabledLabel": "Использовать ИИ-помощника",
+  "bulkAddPhotoKeyRejectedLabel": "Ваш API-ключ был отклонён. Проверьте его в Настройках.",
   "bulkAddPhotoCameraFailedLabel": "Не удалось открыть камеру. Проверьте разрешение на камеру и попробуйте ещё раз.",
   "bulkAddPhotoUnreadableLabel": "Не удалось использовать это изображение. Попробуйте другое фото.",
   "bulkAddPhotoUnsupportedLabel": "Эта модель не может распознавать фотографии. Выберите другую в Настройках или введите позиции вручную.",
@@ -1635,7 +1643,7 @@
   },
   "aiAssistModelCheapestLabel": "Самая дешёвая в списке",
   "aiAssistNoKeyForProviderLabel": "Нет сохраненного ключа для этого провайдера.",
-  "aiAssistKeyFieldLabel": "API ключ {provider}",
+  "aiAssistKeyFieldLabel": "API-ключ {provider}",
   "@aiAssistKeyFieldLabel": {
     "placeholders": {
       "provider": {
@@ -1644,7 +1652,7 @@
     }
   },
   "aiAssistKeySavedLabel": "Ключ сохранен",
-  "bulkAddModelKeyRejectedLabel": "ИИ не сработал: ваш API ключ был отклонен.",
+  "bulkAddModelKeyRejectedLabel": "ИИ не сработал: ваш API-ключ был отклонен.",
   "bulkAddModelUnsupportedLabel": "ИИ не сработал: не удалось использовать выбранную модель.",
   "bulkAddModelNoCreditLabel": "ИИ не сработал: на вашем аккаунте у провайдера исчерпан баланс.",
   "bulkAddModelInsecureServerLabel": "ИИ не сработал: этот адрес является публичным и незашифрованным.",
@@ -1678,7 +1686,7 @@
     }
   },
   "bulkAddReviewTitle": "Просмотреть элементы",
-  "bulkAddToListLabel": "Добавить {count} элементов",
+  "bulkAddToListLabel": "{count, plural, one{Добавить {count} элемент} few{Добавить {count} элемента} many{Добавить {count} элементов} other{Добавить {count} элемента}}",
   "@bulkAddToListLabel": {
     "placeholders": {
       "count": {
@@ -1695,5 +1703,241 @@
   "addToListLabel": "Добавить в список",
   "logTrayRemoveLabel": "Удалить из списка",
   "logTrayAddedLabel": "Добавлено в список",
-  "bulkAddWaitCancelLabel": "Отмена"
+  "bulkAddWaitCancelLabel": "Отмена",
+  "settingsShowAiFeaturesLabel": "Показывать ИИ-функции",
+  "settingsShowAiFeaturesSubtitle": "Снимок блюда и ИИ-помощник. Пока выключено, ничего не отправляется в ИИ-модель.",
+  "bulkAddNoMatchLabel": "Не удалось сопоставить этот пункт",
+  "bulkAddUncertainLabel": "Проверьте это сопоставление",
+  "bulkAddChooseFoodLabel": "Выбрать другой продукт",
+  "bulkAddSearchFailedLabel": "Не удалось найти эти продукты",
+  "aiAssistDisclosureOwnServerGemini": "С сохранённым адресом текст, который вы вводите на экране добавления нескольких элементов, и любая фотография, которую вы там распознаёте, отправляется в Gemini API Google по адресу {host}. Это не сервер, который вы запускаете: его получает Google, и проект не имеет с Google никаких отношений. При бесплатном использовании Gemini API Google может использовать отправленное вами для улучшения своих продуктов и машинного обучения, и его могут прочитать люди-проверяющие. При платном использовании, а также при любом использовании в ЕЭЗ, Швейцарии и Великобритании, Google не использует это для улучшения своих продуктов, но записывает на ограниченное время для выявления злоупотреблений.",
+  "aiAssistProbeRunningLabel": "Проверяю этот сервер. Две проверки идут одна за другой, поэтому подождите до {minutes, plural, one{{minutes} минуту} few{{minutes} минут} many{{minutes} минут} other{{minutes} минуты}} — можно закрыть, ответ будет здесь, когда вернётесь.",
+  "aiAssistProbeTextLabel": "Текст блюда",
+  "aiAssistProbePassedLabel": "Проверено — сервер ответил пунктами.",
+  "aiAssistProbeUnknownLabel": "Ещё не проверено.",
+  "aiAssistProbeTextFailedLabel": "Проверено — эта модель ответила без пунктов. Введённые блюда по-прежнему разбирает офлайн-парсер, и вы можете попробовать снова.",
+  "aiAssistProbePhotoFailedLabel": "Проверено — эта модель ответила без пунктов на фотографию, поэтому распознавание фото для этого сервера недоступно.",
+  "aiAssistModelMoreItemsLabel": "Распознаёт больше пунктов на фото",
+  "aiAssistModelCheaperThanRecommendedLabel": "Дешевле рекомендуемой модели",
+  "bulkAddReadByModelLabel": "Распознано ИИ — проверьте каждую строку",
+  "bulkAddUpdateMatchesLabel": "Обновить совпадения",
+  "bulkAddPhotoLabel": "Распознать фото",
+  "bulkAddReadFromPhotoLabel": "Распознать с фото — проверьте каждый продукт и количество",
+  "addMealSnapMealLabel": "Снимок блюда",
+  "addMealDescribeLabel": "Описать",
+  "bulkAddRetakeLabel": "Переснять",
+  "@settingsShowAiFeaturesLabel": {
+    "description": "Settings switch (#1518). Off hides Snap meal, the AI badges and AI meal assistance, and stops anything being sent to an AI model."
+  },
+  "@aiAssistDisclosureOwnServerGemini": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiAssistProbeRunningLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@aiAssistModelCheaperThanRecommendedLabel": {
+    "description": "Note under a model in the AI settings: it costs less than the first (recommended) model. A price fact only, no claim about quality."
+  },
+  "addToSectionLabel": "Добавить в {section}",
+  "hourShortLabel": "ч",
+  "missingProductInfoFields": "Не хватает: {fields}",
+  "onboardingPageProgressSemantic": "Страница {current} из {total}",
+  "onboardingMacrosChangeLaterHint": "Это можно изменить позже в Настройках → {category} → {item}.",
+  "logTrayTitle": "Записать",
+  "removeIngredientLabel": "Удалить ингредиент",
+  "calendarPreviousMonthLabel": "Предыдущий месяц",
+  "calendarNextMonthLabel": "Следующий месяц",
+  "paTrackField1": "лёгкая атлетика (метания)",
+  "paTrackField2": "лёгкая атлетика (прыжки и копьё)",
+  "paTrackField3": "лёгкая атлетика (барьерный бег)",
+  "sharedMealParseLabel": "Разобрать",
+  "sharedMealInvalidCodeLabel": "Введите корректный код приёма пищи.",
+  "shareCodeErrorLabel": "Не удалось поделиться кодом. Попробуйте ещё раз или скопируйте его.",
+  "shareFoodLabel": "Поделиться продуктом",
+  "shareQrTooLargeLabel": "Код слишком велик для QR-изображения. Скопируйте его или поделитесь им как текстом.",
+  "shareQrUnavailableLabel": "Не удалось создать QR-изображение. Скопируйте код или поделитесь им как текстом.",
+  "logWaterAmountLabelFlOz": "Добавить {amount} жидк. унц.",
+  "waterChipLabelFlOz": "{current} / {goal} жидк. унц.",
+  "voiceInputStartTooltip": "Продиктовать блюдо",
+  "voiceInputStopTooltip": "Остановить запись",
+  "voiceInputLanguageTooltip": "Язык диктовки: {language}.",
+  "voiceInputPermissionDenied": "Разрешите доступ к микрофону и распознаванию речи, чтобы продиктовать блюдо.",
+  "voiceInputUnavailable": "Распознавание речи недоступно на этом устройстве.",
+  "healthSyncKcalMultiplierLabel": "Зачёт калорий тренировки",
+  "healthSyncKcalMultiplierSubtitle": "Обычно организм компенсирует нагрузку, сжигая меньше калорий в остаток дня. 100% засчитывает каждую калорию тренировки в дневную цель.",
+  "healthSyncImportedCountLabel": "{count, plural, =0{Новых тренировок нет} one{Импортирована {count} тренировка} few{Импортировано {count} тренировки} many{Импортировано {count} тренировок} other{Импортировано {count} тренировки}}",
+  "sourcesEnergyCompensationTitle": "Зачёт калорий тренировки",
+  "sourcesEnergyCompensationDescription": "Импортированные тренировки засчитываются меньшей энергией, чем сообщает устройство. Люди компенсируют нагрузку, сжигая меньше калорий в остаток дня — в среднем около 28%, и больше при высоком проценте жира. Предлагаемый зачёт взят из этого исследования, и его можно переопределить в Настройках → Синхронизация со здоровьем. Саму энергию сообщает приложение или устройство, записавшее тренировку, а не формула MET этого приложения.",
+  "settingsSupportLabel": "Поддержать OpenNutriTracker",
+  "settingsSupportSubtitle": "Донат, перевод, код, оценка",
+  "supportHeader": "OpenNutriTracker бесплатен, без рекламы и с открытым кодом, его делают волонтёры. Если он вам помогает, вот несколько способов помочь ему в ответ.",
+  "supportGroupSpreadWord": "Рассказать другим",
+  "supportGroupSkills": "Поделиться навыками",
+  "supportGroupMoney": "Пожертвовать",
+  "supportRateTitle": "Оценить приложение",
+  "supportRateSubtitle": "Оценка помогает другим найти OpenNutriTracker.",
+  "supportShareTitle": "Поделиться с другом",
+  "supportShareSubtitle": "Отправьте ссылку через любое приложение.",
+  "supportStarTitle": "Поставить звезду на GitHub",
+  "supportStarSubtitle": "Поддержите проект там, где смотрят разработчики.",
+  "supportTranslateTitle": "Помочь с переводом",
+  "supportTranslateSubtitle": "Переводите в браузере на Weblate. Программировать не нужно.",
+  "supportReportTitle": "Сообщить об ошибке или идее",
+  "supportReportSubtitle": "Откройте задачу на GitHub. Другие увидят её и смогут проголосовать.",
+  "supportCodeTitle": "Внести вклад в код",
+  "supportCodeSubtitle": "Flutter и Dart. Начните с руководства для участников.",
+  "supportTipTitle": "Оставить чаевые",
+  "supportTipSubtitle": "Разовый донат через магазин. Ничего не открывает — просто помогает.",
+  "supportTipSmall": "Небольшие",
+  "supportTipMedium": "Средние",
+  "supportTipLarge": "Большие",
+  "supportTipThanksTitle": "Спасибо!",
+  "supportTipThanksBody": "Чаевые «{tipName}» ({price}) помогают OpenNutriTracker оставаться бесплатным.",
+  "supportTipLeft": "Вы оставили чаевые — спасибо!",
+  "supportTipLoadFailed": "Не удалось загрузить чаевые. Чаевые работают в версиях приложения из App Store и Google Play.",
+  "supportTipPending": "Чаевые ждут подтверждения платежа.",
+  "supportTipFailed": "Чаевые не прошли.",
+  "supportShareLinks": "App Store: {appStoreUrl}\nGoogle Play: {playStoreUrl}",
+  "@addToSectionLabel": {
+    "description": "Screen reader label of the plus at the foot of a meal or activity list, e.g. 'Add to Breakfast'.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "@hourShortLabel": {
+    "description": "Short unit after a number of hours, e.g. '4 h', read by a screen reader on the day boundary slider."
+  },
+  "@missingProductInfoFields": {
+    "description": "Under the missing-information warning on the food detail screen; names the required values the food lacks. {fields} is a comma-separated list of the nutrient labels, e.g. 'Missing: fat, protein'.",
+    "placeholders": {
+      "fields": {
+        "type": "String",
+        "example": "fat, protein"
+      }
+    }
+  },
+  "@onboardingPageProgressSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@onboardingMacrosChangeLaterHint": {
+    "description": "Under the macro gram targets on the onboarding overview. Says the values are not edited here and where they can be changed. {category} is the Settings group name and {item} the row name, both filled in from their own strings.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Goals & nutrition"
+      },
+      "item": {
+        "type": "String",
+        "example": "Macro split"
+      }
+    }
+  },
+  "@logTrayTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@removeIngredientLabel": {
+    "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."
+  },
+  "@calendarPreviousMonthLabel": {
+    "description": "Screen reader label of the Diary calendar's left arrow."
+  },
+  "@calendarNextMonthLabel": {
+    "description": "Screen reader label of the Diary calendar's right arrow."
+  },
+  "@logWaterAmountLabelFlOz": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "@waterChipLabelFlOz": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "@voiceInputLanguageTooltip": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "@healthSyncImportedCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "@supportTipThanksBody": {
+    "placeholders": {
+      "tipName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@supportShareLinks": {
+    "placeholders": {
+      "appStoreUrl": {
+        "type": "String"
+      },
+      "playStoreUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryExportAction": "Сохранить в файл",
+  "libraryImportAction": "Открыть общий файл",
+  "libraryExportSubtitle": "Небольшой файл только с вашими продуктами и рецептами — без записей дневника.",
+  "libraryImportSummary": "Добавлено продуктов: {meals}, рецептов: {recipes}. Пропущено уже имеющихся: {skipped}.",
+  "libraryImportSummaryNothingSkipped": "Добавлено продуктов: {meals}, рецептов: {recipes}.",
+  "libraryExportAction": "Поделиться продуктами и рецептами",
+  "libraryImportAction": "Добавить из общего файла",
+  "libraryExportSubtitle": "Только ваши продукты и рецепты, без дневника.",
+  "libraryImportSummary": "Добавлено продуктов: {meals}, рецептов: {recipes}. Пропущено уже имеющихся: {skipped}.",
+  "libraryImportSummaryNothingSkipped": "Добавлено продуктов: {meals}, рецептов: {recipes}.",
+  "foodSourcesHelpText": "Результаты поиска берутся из этих источников. Свои продукты, рецепты и дневник хранятся на этом устройстве; Open Food Facts работает онлайн и отвечает за поиск продуктов и штрихкодов.",
+  "foodSourceOwnProductsDescription": "Продукты, которые вы создали или сохранили",
+  "foodSourceOwnProductsLabel": "Своё",
+  "foodSourceRecipesDescription": "Блюда, собранные из ингредиентов",
+  "foodSourceDiaryDescription": "Продукты, которые вы уже записали",
+  "foodSourceBundledLabel": "Базовые продукты",
+  "foodSourceBundledDescription": "Офлайн-таблица распространённых продуктов",
+  "libraryShareLabel": "Поделиться продуктами и рецептами",
+  "foodSourcesHelpText": "Результаты поиска берутся из этих источников. Свои продукты, рецепты и дневник хранятся на этом устройстве; Open Food Facts работает онлайн и отвечает за поиск продуктов и штрихкодов.",
+  "foodSourceOwnProductsDescription": "Продукты, которые вы создали или сохранили",
+  "foodSourceRecipesDescription": "Блюда, собранные из ингредиентов",
+  "foodSourceDiaryDescription": "Продукты, которые вы уже записали",
+  "foodSourceBundledLabel": "Базовые продукты",
+  "foodSourceBundledDescription": "Офлайн-таблица распространённых продуктов"
 }

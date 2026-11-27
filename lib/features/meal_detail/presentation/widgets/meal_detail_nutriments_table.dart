@@ -5,6 +5,10 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+// The nutrient keys the visibility map is stored under. Lives beside the
+// Diary panel that first used it, so the two surfaces cannot drift apart.
+import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart'
+    show NutrientPanelKeys;
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// Shown in place of a nutrient value the food doesn't carry, so a missing
@@ -18,6 +22,16 @@ class MealDetailNutrimentsTable extends StatelessWidget {
   final String? servingUnit;
   final bool showMicronutrients;
 
+  /// The per-nutrient overrides from Settings → Nutrients.
+  ///
+  /// This table lists more nutrients than the Diary panel does — the
+  /// saturated/trans fat breakdown, the vitamins — and only the ones with a
+  /// published key can be hidden. A nutrient absent from [NutrientPanelKeys]
+  /// is tied to [showMicronutrients] alone, which is the same rule the panel
+  /// applies to its own rows: the master switch says whether micronutrients
+  /// appear at all, and the map refines that.
+  final Map<String, bool> nutrientVisibility;
+
   const MealDetailNutrimentsTable({
     super.key,
     required this.product,
@@ -25,7 +39,16 @@ class MealDetailNutrimentsTable extends StatelessWidget {
     this.servingQuantity,
     this.servingUnit,
     this.showMicronutrients = false,
+    this.nutrientVisibility = const <String, bool>{},
   });
+
+  /// Whether the row for [nutrientKey] belongs in the table. `null` is a
+  /// nutrient the user cannot switch off individually.
+  bool _shows(String? nutrientKey) {
+    if (!showMicronutrients) return false;
+    if (nutrientKey == null) return true;
+    return nutrientVisibility[nutrientKey] ?? true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,26 +104,34 @@ class MealDetailNutrimentsTable extends StatelessWidget {
               _formatValue(n.fat100, 'g'),
               textStyleNormal,
             ),
-            _getNutrimentsTableRow(
-              '   ${S.of(context).saturatedFatLabel}',
-              _formatValue(n.saturatedFat100, 'g'),
-              textStyleNormal,
-            ),
+            // Saturated fat, sugar and fibre carry a published key of their
+            // own, so Settings can hide each one individually. They sit here
+            // among the macros rather than in the micronutrient section, but
+            // they are the same preference: a user who unticked Sugar does
+            // not want it back one level up.
+            if (_shows(NutrientPanelKeys.saturatedFat))
+              _getNutrimentsTableRow(
+                '   ${S.of(context).saturatedFatLabel}',
+                _formatValue(n.saturatedFat100, 'g'),
+                textStyleNormal,
+              ),
             _getNutrimentsTableRow(
               S.of(context).carbohydrateLabel,
               _formatValue(n.carbohydrates100, 'g'),
               textStyleNormal,
             ),
-            _getNutrimentsTableRow(
-              '    ${S.of(context).sugarLabel}',
-              _formatValue(n.sugars100, 'g'),
-              textStyleNormal,
-            ),
-            _getNutrimentsTableRow(
-              S.of(context).fiberLabel,
-              _formatValue(n.fiber100, 'g'),
-              textStyleNormal,
-            ),
+            if (_shows(NutrientPanelKeys.sugar))
+              _getNutrimentsTableRow(
+                '    ${S.of(context).sugarLabel}',
+                _formatValue(n.sugars100, 'g'),
+                textStyleNormal,
+              ),
+            if (_shows(NutrientPanelKeys.fiber))
+              _getNutrimentsTableRow(
+                S.of(context).fiberLabel,
+                _formatValue(n.fiber100, 'g'),
+                textStyleNormal,
+              ),
             _getNutrimentsTableRow(
               S.of(context).proteinLabel,
               _formatValue(n.proteins100, 'g'),

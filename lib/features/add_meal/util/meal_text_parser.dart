@@ -34,17 +34,33 @@ class ParsedMealItem {
   /// number. #864.
   final String? portion;
 
+  /// The same food under its English name, when a model supplied one.
+  ///
+  /// **A second search query, not a source of nutrition.** Open Food Facts
+  /// is asked in the user's language and the Supabase table has no rows for
+  /// every locale the app ships, so a correct Russian or Spanish name finds
+  /// almost nothing while the same food is well covered in English. The
+  /// resolver searches this name too and keeps both result sets, so a wrong
+  /// translation adds noise it cannot hide the right answer behind.
+  ///
+  /// Null on every deterministic path, and on any model reply that omitted
+  /// it. Nothing consumes it as a display name: the row still shows what the
+  /// user wrote, so a clumsy translation never becomes the label in the
+  /// diary.
+  final String? englishQuery;
+
   const ParsedMealItem({
     required this.query,
     this.quantity,
     this.unit,
     this.portion,
+    this.englishQuery,
   });
 
   @override
   String toString() =>
       'ParsedMealItem(query: $query, quantity: $quantity, unit: $unit, '
-      'portion: $portion)';
+      'portion: $portion, englishQuery: $englishQuery)';
 }
 
 /// One rejected segment, identified by its position in the input.
@@ -207,6 +223,7 @@ MealTextParseResult validateParsedMealItems(
           quantity: c.quantity,
           unit: null,
           portion: c.portion,
+          englishQuery: c.englishQuery,
         ),
     ];
   }
@@ -278,15 +295,16 @@ MealTextParseResult validateParsedMealItems(
         ? unit
         : null;
 
-    // `portion` is carried through untouched. Every model reply passes here,
-    // so dropping it would leave the key set and never used — the feature
-    // silently doing nothing, with no failure to notice.
+    // `portion` and `englishQuery` are carried through untouched. Every model
+    // reply passes here, so dropping one would leave the key set and never
+    // used — the feature silently doing nothing, with no failure to notice.
     items.add(
       ParsedMealItem(
         query: query,
         quantity: quantity,
         unit: keptUnit,
         portion: candidate.portion,
+        englishQuery: candidate.englishQuery,
       ),
     );
   }
@@ -333,11 +351,53 @@ List<String> _segment(String input) => input
 
 /// The unit symbols this parser recognizes as *input*, longest-first so a
 /// longer symbol is never shadowed by one that starts the same way: `毫升`
-/// before `升`, `千克` before `克`. Naming them explicitly (rather than
-/// matching any run of letters) is what lets
+/// before `升`, `千克` before `克`, `грамм` before `г`. Naming them
+/// explicitly (rather than matching any run of letters) is what lets
 /// the regex engine backtrack to the no-unit reading when the word after
 /// the number simply belongs to the food name — see [_leadingQuantity].
-const _unitSymbol = r'(?:kg|lb|ml|oz|g|l|毫升|千克|克|升)';
+///
+/// **The Cyrillic forms are here because their absence was worse than no
+/// parsing at all.** A Russian line — `60 гр колбасы` — came back as
+/// quantity 60 with no unit and the query `гр колбасы`, so the number
+/// survived as a bare count: sixty servings of a food called "гр колбасы".
+/// A dropped amount is a question the review row asks; a dropped *unit* is a
+/// number the row believes.
+///
+/// Declined forms are listed rather than stemmed. `грамма`/`граммов` and
+/// `литра`/`литров` are the genitive singular and plural, which is what an
+/// amount takes in Russian: `250 граммов сыра`, never `250 грамм сыра` in
+/// careful writing. Listing them keeps this parser's "no per-locale word
+/// lists that grow" property intact — the set is closed, and a new language
+/// adds symbols the way the Han forms did.
+///
+/// Abbreviations carry a dot in the alternative rather than trimming one:
+/// `гр.` is a unit and `гр.` at the end of a sentence is the same unit.
+const _unitSymbol = r'(?:'
+    r'грамм(?:а|ов)?|гр\.?|миллилитр(?:а|ов)?|мл\.?|килограмм(?:а|ов)?|кг\.?|'
+    r'литр(?:а|ов)?|кг|мл|гр|г|м|л|'
+    r'kg|lb|ml|oz|g|l|'
+    r'毫升|千克|克|升)';
+
+/// What tells a unit from the first syllable of a word that merely starts
+/// with one.
+///
+/// The unit alternation is tried first, and `гречка` starts with `г`, so
+/// without this a line like `60 грамм` parses only by luck of the following
+/// text being consumed. A unit is a symbol in its own right: it ends the
+/// token, or is followed by punctuation or a space. A letter after it means
+/// the match was the start of a food name — `гр` in `гречка` — and the
+/// engine must backtrack to the no-unit reading.
+///
+/// Applied only to the alphabetic forms. `100g toast` has no space after the
+/// unit and is the shape the parser was built for, so a bare `g`/`ml`/`kg`
+/// is exempt; every multi-letter form here can be the prefix of a food word.
+///
+/// The scripts that do not space their words are allowed after a unit rather
+/// than forbidden: `100克吐司` is gram-of-toast, and 吐 is a letter, so a bare
+/// letter ban would reject the one form the Han symbols exist for.
+const _unitBoundary =
+    r'(?![^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}'
+    r'\p{Script=Hangul}\s\p{P}\d])';
 
 /// Scripts that do not put spaces between words. A number and the food it
 /// counts sit flush against each other in all of them, so the whitespace
@@ -375,12 +435,12 @@ const _number = r'-?\d+(?:[.,]\d+)?';
 /// trailing word forced the engine to backtrack. Restricting the group
 /// makes the engine find the no-unit reading itself.
 final _leadingQuantity = RegExp(
-  '^($_number)\\s*($_unitSymbol)?(?:\\s+|(?=$_unspacedScript))(.+)\$',
+  '^($_number)\\s*($_unitSymbol)?$_unitBoundary(?:\\s+|(?=$_unspacedScript))(.+)\$',
   caseSensitive: false,
   unicode: true,
 );
 final _trailingQuantity = RegExp(
-  '^(.+?)(?:\\s+|(?<=$_unspacedScript))($_number)\\s*($_unitSymbol)?\\s*\$',
+  '^(.+?)(?:\\s+|(?<=$_unspacedScript))($_number)\\s*($_unitSymbol)?$_unitBoundary\\s*\$',
   caseSensitive: false,
   unicode: true,
 );
@@ -409,23 +469,51 @@ _Extracted _extractQuantityAndUnit(String segment) {
   final leading = _leadingQuantity.firstMatch(segment);
   if (leading != null) {
     return _Extracted(
-      query: leading.group(3)!,
+      query: _withoutDanglingDash(leading.group(3)!).trim(),
       quantity: _parseQuantity(leading.group(1)!),
-      unit: leading.group(2)?.toLowerCase(),
+      unit: _canonicalUnit(leading.group(2)),
     );
   }
 
   final trailing = _trailingQuantity.firstMatch(segment);
   if (trailing != null) {
     return _Extracted(
-      query: trailing.group(1)!,
+      query: _withoutDanglingDash(trailing.group(1)!).trim(),
       quantity: _parseQuantity(trailing.group(2)!),
-      unit: trailing.group(3)?.toLowerCase(),
+      unit: _canonicalUnit(trailing.group(3)),
     );
   }
 
   return _Extracted(query: segment);
 }
+
+/// The canonical spelling of a matched unit, or null when none matched.
+///
+/// The Cyrillic forms are folded onto the symbols the rest of the app speaks
+/// (`г`/`гр.`/`грамма` → `g`), which is what lets [_normalizeUnitAndQuantity]
+/// and the unit dropdown stay unchanged. A dot is stripped with the fold, so
+/// `гр.` at the end of a sentence is `g` rather than an unrecognised word.
+String? _canonicalUnit(String? raw) {
+  if (raw == null) return null;
+  final unit = raw.toLowerCase().replaceAll('.', '');
+  return switch (unit) {
+    'г' || 'гр' || 'грамм' || 'грамма' || 'граммов' => 'g',
+    'мл' || 'миллилитр' || 'миллилитра' || 'миллилитров' => 'ml',
+    'кг' || 'килограмм' || 'килограмма' || 'килограммов' => 'kg',
+    'л' || 'литр' || 'литра' || 'литров' => 'l',
+    _ => unit,
+  };
+}
+
+/// [text] with a dash left dangling at either end removed.
+///
+/// An amount is often written `фокаччей - 60 гр`, and once the amount is
+/// taken the dash is left on the name. A query ending in it matches no food:
+/// the search is a substring test, so `фокаччей -` is strictly narrower than
+/// `фокаччей` and finds nothing. Only a dash at the *edge* goes — a hyphen
+/// inside a name (`гранола-батончик`) is part of the name.
+String _withoutDanglingDash(String text) =>
+    text.replaceAll(RegExp(r'^[\s\-–—:]+|[\s\-–—:]+$'), '');
 
 /// The app's [UnitDropdownItem] (`meal_detail_bloc.dart`) has no `kg` or
 /// `l` — its `fromString` falls through to `g/ml` for anything it doesn't

@@ -380,7 +380,10 @@ class _WaterTrendCard extends StatelessWidget {
         loggedDays++;
       }
     }
-    final avgMl = loggedDays == 0 ? 0 : (sum / rangeDays).round();
+    // Averaged over the days that have water logged, for the same reason
+    // the macros are: an unlogged day is not a 0 ml day, and dividing by the
+    // whole window made one day of water read as almost nothing.
+    final avgMl = loggedDays == 0 ? 0 : (sum / loggedDays).round();
     final goal = _toUnit(goalMl);
     final maxWater = spots.fold<double>(0, (m, s) => s.y > m ? s.y : m);
     final maxY = [maxWater, goal].reduce((a, b) => a > b ? a : b) * 1.15 + 1;
@@ -476,10 +479,22 @@ class _MacrosTrendCard extends StatelessWidget {
     required this.rangeDays,
   });
 
+  /// Mean across the days that actually logged this nutrient, not across
+  /// the whole window.
+  ///
+  /// A day with nothing logged is not a day of zero intake — it is a day
+  /// with no answer — and counting it as one dragged the average down by
+  /// however much of the window went unlogged: one day of 115 g protein in
+  /// a 30-day window read "4 g/day", which looks like a crash diet rather
+  /// than a single logged day.
+  ///
+  /// A row that exists but tracks zero is left out too. It is what a day
+  /// keeps when its last entry is deleted, so counting it would put the
+  /// same zero back in through a different door.
   double _avg(Iterable<double?> values) {
-    final present = values.whereType<double>().toList();
+    final present = values.whereType<double>().where((v) => v > 0).toList();
     if (present.isEmpty) return 0;
-    return present.reduce((a, b) => a + b) / rangeDays;
+    return present.reduce((a, b) => a + b) / present.length;
   }
 
   @override

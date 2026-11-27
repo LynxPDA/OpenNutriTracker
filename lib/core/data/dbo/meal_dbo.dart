@@ -168,7 +168,11 @@ enum MealSourceDBO {
   @HiveField(3)
   fdc,
   @HiveField(4)
-  recipe;
+  recipe,
+  // #Stage4: a row from the bundled offline table. Appended, never inserted:
+  // the ordinal is what Hive stores, so 5 stays 5 forever.
+  @HiveField(5)
+  builtin;
 
   factory MealSourceDBO.fromMealSourceEntity(MealSourceEntity entity) {
     MealSourceDBO mealSourceDBO;
@@ -187,6 +191,9 @@ enum MealSourceDBO {
         break;
       case MealSourceEntity.recipe:
         mealSourceDBO = MealSourceDBO.recipe;
+        break;
+      case MealSourceEntity.builtin:
+        mealSourceDBO = MealSourceDBO.builtin;
         break;
     }
     return mealSourceDBO;

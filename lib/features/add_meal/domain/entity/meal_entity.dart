@@ -620,7 +620,10 @@ enum MealSourceEntity {
   custom,
   off,
   fdc,
-  recipe;
+  recipe,
+  /// A food from the bundled offline table. Its numbers are the shipped
+  /// table's, not a network answer, and it has no website behind it.
+  builtin;
 
   factory MealSourceEntity.fromMealSourceDBO(MealSourceDBO mealSourceDBO) {
     MealSourceEntity mealSourceEntity;
@@ -639,6 +642,9 @@ enum MealSourceEntity {
         break;
       case MealSourceDBO.recipe:
         mealSourceEntity = MealSourceEntity.recipe;
+        break;
+      case MealSourceDBO.builtin:
+        mealSourceEntity = MealSourceEntity.builtin;
         break;
     }
     return mealSourceEntity;

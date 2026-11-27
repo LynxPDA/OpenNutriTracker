@@ -9,7 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
+import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/user_image_picker_tile.dart';
@@ -27,6 +29,11 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/navigation_predicates.dart';
 import 'package:opennutritracker/features/add_meal/presentation/log_tray.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+// The nutrient keys the visibility map is stored under. Lives beside the
+// Diary panel that first used it; the editor reads the same identifiers so
+// hiding a nutrient in Settings hides it in both places.
+import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart'
+    show NutrientPanelKeys;
 import 'package:opennutritracker/features/edit_meal/presentation/bloc/edit_meal_bloc.dart';
 import 'package:opennutritracker/features/edit_meal/presentation/widgets/default_meal_image.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
@@ -112,6 +119,15 @@ class _EditMealScreenState extends State<EditMealScreen> {
   String? _localImagePath;
   bool _localImageCleared = false;
 
+  /// Whether the nutrient fields are shown at all. Settings carries a master
+  /// switch for micronutrients and, under it, a per-nutrient list; the editor
+  /// honoured neither, so with both off it still asked for fibre and vitamin
+  /// D. It is the only place those numbers are *typed in*, which made the
+  /// missing gate the most visible one. Resolved asynchronously in
+  /// [didChangeDependencies]; false until it arrives, so a slow read shows no
+  /// fields rather than a section that flickers away.
+  ConfigEntity? _config;
+
   @override
   void initState() {
     super.initState();
@@ -187,6 +203,14 @@ class _EditMealScreenState extends State<EditMealScreen> {
         _mealEntity.nutriments.vitaminB12100.toStringOrEmpty();
     _localImagePath = _mealEntity.localImagePath;
     selectedUnit = _switchButtonUnit(_mealEntity.mealUnit);
+
+    // Read the nutrient visibility preferences for the fields below. Not
+    // awaited: the macros render from what is already on the entity, and the
+    // setState below only reveals the nutrient section once it is known.
+    locator<GetConfigUsecase>().getConfig().then((config) {
+      if (!mounted) return;
+      setState(() => _config = config);
+    });
 
     // Convert meal size to imperial units if necessary
     if (_usesImperialUnits) {
@@ -566,32 +590,83 @@ class _EditMealScreenState extends State<EditMealScreen> {
               border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM)),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        if (!isSimple) ...[
+        if (!isSimple && _anyNutrientShown) ...[
           const SizedBox(height: 32),
           Text(
             S.of(context).micronutrientsLabel,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          _buildMicroField(_fiberTextController, S.of(context).fiberLabel, 'g', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_saturatedFatTextController, S.of(context).saturatedFatLabel, 'g', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_sugarsTextController, S.of(context).sugarLabel, 'g', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_sodiumTextController, S.of(context).sodiumLabel, 'mg', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_calciumTextController, S.of(context).calciumLabel, 'mg', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_ironTextController, S.of(context).ironLabel, 'mg', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_potassiumTextController, S.of(context).potassiumLabel, 'mg', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_magnesiumTextController, S.of(context).magnesiumLabel, 'mg', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_vitaminDTextController, S.of(context).vitaminDLabel, 'µg', perQtyHelper),
-          const SizedBox(height: 16),
-          _buildMicroField(_vitaminB12TextController, S.of(context).vitaminB12Label, 'µg', perQtyHelper),
+          ..._microField(
+            NutrientPanelKeys.fiber,
+            _fiberTextController,
+            S.of(context).fiberLabel,
+            'g',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.saturatedFat,
+            _saturatedFatTextController,
+            S.of(context).saturatedFatLabel,
+            'g',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.sugar,
+            _sugarsTextController,
+            S.of(context).sugarLabel,
+            'g',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.sodium,
+            _sodiumTextController,
+            S.of(context).sodiumLabel,
+            'mg',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.calcium,
+            _calciumTextController,
+            S.of(context).calciumLabel,
+            'mg',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.iron,
+            _ironTextController,
+            S.of(context).ironLabel,
+            'mg',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.potassium,
+            _potassiumTextController,
+            S.of(context).potassiumLabel,
+            'mg',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.magnesium,
+            _magnesiumTextController,
+            S.of(context).magnesiumLabel,
+            'mg',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.vitaminD,
+            _vitaminDTextController,
+            S.of(context).vitaminDLabel,
+            'µg',
+            perQtyHelper,
+          ),
+          ..._microField(
+            NutrientPanelKeys.vitaminB12,
+            _vitaminB12TextController,
+            S.of(context).vitaminB12Label,
+            'µg',
+            perQtyHelper,
+          ),
         ],
         if (!_editOnly) ...[
           const SizedBox(height: 24),
@@ -606,6 +681,34 @@ class _EditMealScreenState extends State<EditMealScreen> {
         ],
       ],
     );
+  }
+
+  /// Whether any nutrient field should be shown at all. The section header
+  /// and its fields are gated on this rather than on a single nutrient, so a
+  /// user who hid every row does not get an empty "Micronutrients" heading.
+  bool get _anyNutrientShown {
+    final config = _config;
+    if (config == null) return false;
+    return NutrientPanelKeys.all.any(config.isNutrientShown);
+  }
+
+  /// One nutrient field, or nothing when Settings hides that nutrient.
+  ///
+  /// Returns a list so the caller can spread it and still control the
+  /// spacing: a hidden field must not leave the 16 px divider behind, which
+  /// is why the gap is emitted here rather than between call sites.
+  List<Widget> _microField(
+    String nutrientKey,
+    TextEditingController controller,
+    String label,
+    String unit,
+    String? helperText,
+  ) {
+    if (!(_config?.isNutrientShown(nutrientKey) ?? false)) return const [];
+    return [
+      const SizedBox(height: 16),
+      _buildMicroField(controller, label, unit, helperText),
+    ];
   }
 
   Widget _buildMicroField(

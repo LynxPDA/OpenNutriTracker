@@ -142,6 +142,7 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
         ? S.of(context).diaryMealKcalConsumedOfTarget(
               consumed,
               EnergyDisplay.formatValue(context, widget.mealKcalTarget!),
+              EnergyDisplay.unitLabel(context),
             )
         : EnergyDisplay.formatWithUnit(context, totalKcal);
     if (widget.showMealMacros && totalKcal > 0) {

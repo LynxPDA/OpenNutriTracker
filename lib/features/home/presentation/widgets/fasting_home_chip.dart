@@ -1,3 +1,5 @@
+import 'package:auto_size_text/auto_size_text.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -74,11 +76,23 @@ class _FastingHomeChipView extends StatelessWidget {
                     children: [
                       Icon(Icons.timer_rounded, size: 18, color: accent),
                       const SizedBox(width: Dimens.spacing8),
-                      Text(
-                        S.of(context).fastingHomeChipBody(remaining),
-                        style: textTheme.labelLarge?.copyWith(
-                          color: palette.textStrong,
-                          fontWeight: FontWeight.w700,
+                      // The chip is alone on a full-width row, so it gets no
+                      // relief from a neighbour: "Голодание · осталось 10:59"
+                      // ran 107 px past the right edge in Russian and clipped
+                      // mid-word. Flexible lets it take the row's remaining
+                      // width, and the two bounds keep it one line — a chip
+                      // that grew to three lines would push the dashboard
+                      // down instead.
+                      Flexible(
+                        child: AutoSizeText(
+                          S.of(context).fastingHomeChipBody(remaining),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: palette.textStrong,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          minFontSize: 11,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

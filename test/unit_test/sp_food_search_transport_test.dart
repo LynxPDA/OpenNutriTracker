@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/data/dbo/config_dbo.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
+import 'package:opennutritracker/features/add_meal/data/dto/sp/sp_const.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/hive_test_setup.dart';
@@ -140,5 +141,44 @@ void main() {
       isTrue,
       reason: 'no request body carried the term: $bodies',
     );
+  });
+
+  test('every source Settings lists switched off asks the backend nothing',
+      () async {
+    // The sources Settings does not list cannot be switched off, and the
+    // ones missing from it carry no rows yet. Counting them as enabled kept
+    // a switched-off search going out, and on a build without working
+    // backend credentials it failed — reported as a source outage over
+    // results Open Food Facts had already delivered.
+    await ConfigDataSource(
+      _TestHiveDBProvider(appConfigBox, profileConfigBox),
+    ).setConfigFoodSourceToggles({
+      for (final code in SPConst.settingsSelectableFoodSources) code: false,
+    });
+
+    final results = await SpFoodDataSource().fetchSearchWordResults(term);
+
+    expect(results, isEmpty);
+    expect(
+      http_.sent,
+      isEmpty,
+      reason: 'a switched-off source must not reach the network',
+    );
+  });
+
+  test('one source left enabled still searches', () async {
+    // The guard above must not swallow a search the user did ask for.
+    await ConfigDataSource(
+      _TestHiveDBProvider(appConfigBox, profileConfigBox),
+    ).setConfigFoodSourceToggles({
+      for (final code in SPConst.settingsSelectableFoodSources)
+        code: code == 'bls',
+    });
+
+    await SpFoodDataSource().fetchSearchWordResults(term);
+
+    expect(http_.sent, isNotEmpty);
+    final bodies = http_.sent.map((r) => jsonDecode(r.body) as Map).toList();
+    expect(bodies.any((b) => (b['sources'] as List).contains('bls')), isTrue);
   });
 }

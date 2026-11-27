@@ -47,6 +47,10 @@ class MealInfoButton extends StatelessWidget {
       case MealSourceEntity.unknown:
         siteUrl = "";
         break;
+      case MealSourceEntity.builtin:
+        // The row shipped with the app; there is no page to open.
+        siteUrl = "";
+        break;
       case MealSourceEntity.custom:
         siteUrl = "";
         break;
@@ -73,6 +77,9 @@ class MealInfoButton extends StatelessWidget {
     switch (source) {
       case MealSourceEntity.unknown:
         infoLabel = S.of(context).additionalInfoLabelUnknown;
+        break;
+      case MealSourceEntity.builtin:
+        infoLabel = S.of(context).additionalInfoLabelCustom;
         break;
       case MealSourceEntity.custom:
         infoLabel = S.of(context).additionalInfoLabelCustom;

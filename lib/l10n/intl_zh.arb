@@ -9,6 +9,7 @@
   "additionalInfoLabelFDC": "更多信息请查看\nFoodData Central",
   "additionalInfoLabelSource": "更多信息请查看\n{sourceName}",
   "foodSourcesAlwaysEnabledLabel": "始终启用",
+  "foodSourceOffDescription": "Open Food Facts：条形码扫描与文字搜索",
   "foodSourcesHelpText": "搜索结果来自这些食品数据库。Open Food Facts 提供产品和条形码搜索，始终处于启用状态。",
   "machineTranslatedNameHint": "名称为自动翻译",
   "measureUnitBar": "{count, plural, other{条}}",
@@ -1427,5 +1428,182 @@
   },
   "logTrayRemoveLabel": "从列表中移除",
   "logTrayAddedLabel": "已加入列表",
-  "logTrayLogFailedLabel": "无法记录这些条目，请重试。"
+  "logTrayLogFailedLabel": "无法记录这些条目，请重试。",
+  "addToSectionLabel": "添加到{section}",
+  "hourShortLabel": "小时",
+  "onboardingPageProgressSemantic": "第 {current} 页，共 {total} 页",
+  "onboardingMacrosChangeLaterHint": "之后可在设置 → {category} → {item} 中更改。",
+  "settingsShowWaterTrackingLabel": "显示饮水记录",
+  "settingsShowAiFeaturesLabel": "显示 AI 功能",
+  "settingsShowAiFeaturesSubtitle": "拍照记录餐食与 AI 辅助。关闭后不会向 AI 模型发送任何内容。",
+  "shareCodeErrorLabel": "无法分享代码。请重试，或改为复制代码。",
+  "shareFoodLabel": "分享食物",
+  "shareQrTooLargeLabel": "此代码过大，无法生成二维码。请改为复制或分享文本。",
+  "shareQrUnavailableLabel": "无法生成二维码。请改为复制或分享文本。",
+  "logWaterAmountLabelFlOz": "添加 {amount} fl.oz",
+  "waterChipLabelFlOz": "{current} / {goal} fl.oz",
+  "voiceInputStartTooltip": "说出你的餐食",
+  "voiceInputStopTooltip": "停止收听",
+  "voiceInputLanguageTooltip": "听写语言：{language}。点按可切换。",
+  "voiceInputPermissionDenied": "请允许麦克风和语音识别权限，以便说出餐食。",
+  "voiceInputUnavailable": "此设备不支持语音识别。",
+  "aiAssistDisclosureOwnServerGemini": "保存地址后，你在多条目添加界面输入的文本，以及你选择在那里解析的任何照片，都会发送到 {host} 上的 Google Gemini API。这不是你运行的服务器：接收方是 Google，本项目与 Google 没有任何关系。在免费使用 Gemini API 时，Google 可能使用你发送的内容来改进其产品和机器学习，人工审核员也可能读取。在付费使用以及欧洲经济区、瑞士和英国的所有使用中，Google 不会将其用于改进产品，但会在有限时间内记录以检测滥用行为。",
+  "aiAssistModelCheaperThanRecommendedLabel": "比推荐模型更便宜",
+  "settingsSupportLabel": "支持 OpenNutriTracker",
+  "settingsSupportSubtitle": "打赏、翻译、写代码、评分",
+  "supportHeader": "OpenNutriTracker 免费、无广告、开源，由志愿者构建。如果它对你有所帮助，以下几种方式可以回馈它。",
+  "supportGroupSpreadWord": "传播出去",
+  "supportGroupSkills": "贡献所长",
+  "supportGroupMoney": "提供资金",
+  "supportRateTitle": "给应用评分",
+  "supportRateSubtitle": "评分能帮助更多人发现 OpenNutriTracker。",
+  "supportShareTitle": "分享给朋友",
+  "supportShareSubtitle": "通过任意应用发送链接。",
+  "supportStarTitle": "在 GitHub 上加星",
+  "supportStarSubtitle": "在开发者能看到的地方支持这个项目。",
+  "supportTranslateTitle": "帮助翻译",
+  "supportTranslateSubtitle": "在浏览器里通过 Weblate 翻译。无需编程。",
+  "supportReportTitle": "报告问题或想法",
+  "supportReportSubtitle": "在 GitHub 上提一个问题，其他人可以查看并投票。",
+  "supportCodeTitle": "贡献代码",
+  "supportCodeSubtitle": "Flutter 和 Dart。请先阅读贡献指南。",
+  "supportTipTitle": "打赏",
+  "supportTipSubtitle": "通过商店一次性打赏。不解锁任何功能，只是帮忙。",
+  "supportTipSmall": "小额",
+  "supportTipMedium": "中额",
+  "supportTipLarge": "大额",
+  "supportTipThanksTitle": "谢谢！",
+  "supportTipThanksBody": "你的{tipName}（{price}）帮助 OpenNutriTracker 保持免费。",
+  "supportTipLeft": "你打赏了 — 谢谢！",
+  "supportTipLoadFailed": "无法加载打赏。打赏功能在 App Store 和 Google Play 版本中可用。",
+  "supportTipPending": "打赏正在等待支付完成。",
+  "supportTipFailed": "打赏未成功。",
+  "supportShareLinks": "App Store：{appStoreUrl}\nGoogle Play：{playStoreUrl}",
+  "calendarPreviousMonthLabel": "上个月",
+  "calendarNextMonthLabel": "下个月",
+  "removeIngredientLabel": "移除食材",
+  "@addToSectionLabel": {
+    "description": "Screen reader label of the plus at the foot of a meal or activity list, e.g. 'Add to Breakfast'.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "@hourShortLabel": {
+    "description": "Short unit after a number of hours, e.g. '4 h', read by a screen reader on the day boundary slider."
+  },
+  "@onboardingPageProgressSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@onboardingMacrosChangeLaterHint": {
+    "description": "Under the macro gram targets on the onboarding overview. Says the values are not edited here and where they can be changed. {category} is the Settings group name and {item} the row name, both filled in from their own strings.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Goals & nutrition"
+      },
+      "item": {
+        "type": "String",
+        "example": "Macro split"
+      }
+    }
+  },
+  "@settingsShowAiFeaturesLabel": {
+    "description": "Settings switch (#1518). Off hides Snap meal, the AI badges and AI meal assistance, and stops anything being sent to an AI model."
+  },
+  "@logWaterAmountLabelFlOz": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "@waterChipLabelFlOz": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "@voiceInputLanguageTooltip": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiAssistDisclosureOwnServerGemini": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiAssistModelCheaperThanRecommendedLabel": {
+    "description": "Note under a model in the AI settings: it costs less than the first (recommended) model. A price fact only, no claim about quality."
+  },
+  "@supportTipThanksBody": {
+    "placeholders": {
+      "tipName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@supportShareLinks": {
+    "placeholders": {
+      "appStoreUrl": {
+        "type": "String"
+      },
+      "playStoreUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "@calendarPreviousMonthLabel": {
+    "description": "Screen reader label of the Diary calendar's left arrow."
+  },
+  "@calendarNextMonthLabel": {
+    "description": "Screen reader label of the Diary calendar's right arrow."
+  },
+  "@removeIngredientLabel": {
+    "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."
+  },
+  "libraryExportAction": "分享我的食品和食谱",
+  "libraryImportAction": "从共享文件添加",
+  "libraryExportSubtitle": "只包含你自己食品和食谱的小文件——不含日记记录。",
+  "libraryImportSummary": "已添加 {meals} 个食品和 {recipes} 个食谱，跳过 {skipped} 个已有的。",
+  "libraryImportSummaryNothingSkipped": "已添加 {meals} 个食品和 {recipes} 个食谱。",
+  "libraryExportAction": "分享我的食品和食谱",
+  "libraryImportAction": "从共享文件添加",
+  "libraryExportSubtitle": "只包含你自己的食品和食谱，不含日记。",
+  "libraryImportSummary": "已添加 {meals} 个食品和 {recipes} 个食谱，跳过 {skipped} 个已有的。",
+  "libraryImportSummaryNothingSkipped": "已添加 {meals} 个食品和 {recipes} 个食谱。",
+  "foodSourcesHelpText": "搜索结果来自以下来源。你自己的产品、食谱和日记保存在本机；Open Food Facts 需要联网，负责产品和条码搜索。",
+  "foodSourceOwnProductsDescription": "你创建或保存的食物",
+  "foodSourceOwnProductsLabel": "我的",
+  "foodSourceRecipesDescription": "用食材搭配出的餐食",
+  "foodSourceDiaryDescription": "你已记录过的食物",
+  "foodSourceBundledLabel": "基础食物",
+  "foodSourceBundledDescription": "常见食物的离线数据表",
+  "libraryShareLabel": "分享食品和食谱",
+  "foodSourcesHelpText": "搜索结果来自以下来源。你自己的产品、食谱和日记保存在本机；Open Food Facts 需要联网，负责产品和条码搜索。",
+  "foodSourceOwnProductsDescription": "你创建或保存的食物",
+  "foodSourceRecipesDescription": "用食材搭配出的餐食",
+  "foodSourceDiaryDescription": "你已记录过的食物",
+  "foodSourceBundledLabel": "基础食物",
+  "foodSourceBundledDescription": "常见食物的离线数据表"
 }

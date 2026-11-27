@@ -518,14 +518,14 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
         widget.onDeleteActivity(activityEntity, day);
       }
     } else {
-      final copyOrDelete = await showDialog<bool>(
+      final copyOrDelete = await showDialog<CopyOrDeleteChoice>(
         context: context,
         builder: (context) => const CopyOrDeleteDialog(),
       );
       if (context.mounted) {
-        if (copyOrDelete == false) {
+        if (copyOrDelete == CopyOrDeleteChoice.delete) {
           widget.onDeleteActivity(activityEntity, day);
-        } else if (copyOrDelete == true) {
+        } else if (copyOrDelete == CopyOrDeleteChoice.copy) {
           widget.onCopyActivity(activityEntity, widget.trackedDayEntity);
         }
       }

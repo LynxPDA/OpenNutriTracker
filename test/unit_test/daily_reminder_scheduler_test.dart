@@ -147,9 +147,9 @@ void main() {
         {
           'hour': 19,
           'minute': 45,
-          'title': it.notificationsDailyReminderTitle,
-          'body': it.notificationsDailyReminderBody,
-          'channelName': it.notificationsDailyReminderChannelName,
+          'title': es.notificationsDailyReminderTitle,
+          'body': es.notificationsDailyReminderBody,
+          'channelName': es.notificationsDailyReminderChannelName,
         },
       ]);
     });
@@ -355,12 +355,12 @@ void main() {
         NotificationService(),
       );
       await scheduler.refresh(locale: const Locale('en'));
-      await scheduler.refresh(locale: const Locale('it'));
+      await scheduler.refresh(locale: const Locale('es'));
 
       expect(platform.pending.keys, [0]);
       expect(
         platform.pending[0]?['body'],
-        lookupS(const Locale('it')).notificationsDailyReminderBody,
+        lookupS(const Locale('es')).notificationsDailyReminderBody,
       );
     });
 

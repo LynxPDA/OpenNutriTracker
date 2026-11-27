@@ -1102,6 +1102,31 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  // What was asked for, when it is not what the title says.
+                  //
+                  // The title is the matched food's name, so a row reads
+                  // "Колбаса копчёная" while the user wrote "Бутерброд
+                  // нарезка копченой колбасы с фокаччей". On the photo and
+                  // describe paths that is the normal case rather than an
+                  // error: a model names a dish the database has never heard
+                  // of, and the resolver finds the nearest food it does
+                  // know. Without this line the row silently substitutes one
+                  // food for another and the only place the user's words
+                  // survive is a bottom sheet they have to open.
+                  //
+                  // Omitted when the two agree, which is every row typed by
+                  // hand — otherwise the line would repeat the title on the
+                  // majority of rows and train the eye to skip it.
+                  if (_quotedQuery(row) case final quoted?)
+                    Text(
+                      quoted,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                   if (!row.isResolved)
                     Text(
                       S.of(context).bulkAddNoMatchLabel,
@@ -1174,6 +1199,24 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
   /// matched food, or the words the user typed when nothing matched.
   String _rowTitle(BulkAddRow row) =>
       row.meal?.name ?? row.resolved.parsed.query;
+
+  /// The user's own words, in quotes, when they differ from [rowTitle].
+  ///
+  /// Null when the row was typed by hand and matched a food of the same name:
+  /// there the title already is the query, and a second copy of it would be
+  /// noise on every row. What this exists for is the other case — a model
+  /// naming a dish the database does not carry, resolved to the nearest food
+  /// it does, so the substitution is visible instead of silent.
+  ///
+  /// Compared case-insensitively after trimming, because "Рис" and "рис"
+  /// are the same food and that difference is not worth a second line.
+  String? _quotedQuery(BulkAddRow row) {
+    final query = row.resolved.parsed.query.trim();
+    final title = _rowTitle(row).trim();
+    if (query.isEmpty) return null;
+    if (query.toLowerCase() == title.toLowerCase()) return null;
+    return '“$query”';
+  }
 
   /// The controls on a row, as label and action rather than as widgets, so
   /// that what is measured cannot drift from what is drawn.

@@ -137,3 +137,28 @@ class RecipeJsonImportErrorState extends ExportImportState {
   @override
   List<Object?> get props => [errorMessages];
 }
+
+/// Result of importing a library bundle. Counts rather than a formatted
+/// string: the dialog composes the sentence and a test can assert each half,
+/// because "added nothing, skipped two" and "added two" read alike otherwise.
+class LibraryImportResultState extends ExportImportState {
+  final int mealsAdded;
+  final int mealsSkipped;
+  final int recipesAdded;
+  final int recipesSkipped;
+
+  const LibraryImportResultState({
+    required this.mealsAdded,
+    required this.mealsSkipped,
+    required this.recipesAdded,
+    required this.recipesSkipped,
+  });
+
+  @override
+  List<Object?> get props => [
+        mealsAdded,
+        mealsSkipped,
+        recipesAdded,
+        recipesSkipped,
+      ];
+}

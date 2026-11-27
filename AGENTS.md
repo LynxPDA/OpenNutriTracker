@@ -8,6 +8,25 @@ OpenNutriTracker is a Flutter mobile app (iOS/Android) for nutritional tracking.
 
 Flutter version: **3.44.6** (managed via FVM; see `.fvmrc`)
 
+## This checkout is a personal fork
+
+This working copy is **not** upstream. It is a personal fork of
+`simonoppowa/OpenNutriTracker`, kept in sync with `develop` and diverged on
+purpose. Where a rule below describes what a *contribution to upstream* may
+contain, that is guidance for PRs sent back — not for the fork's own branches.
+
+- **Fork branches may hand-edit any `lib/l10n/intl_<code>.arb`.** Upstream
+  translations still arrive from Weblate; editing a locale here means the next
+  upstream merge conflicts on that hunk. That is an accepted cost when the fork
+  must read correctly in that language before Weblate catches up. Do not send
+  such a branch upstream as-is.
+- **The review rules are upstream guidance.** On a fork branch, raise findings
+  freely and fix inherited text when it blocks the task.
+- **`main` is the default branch here.** Fork work goes on `develop` or
+  `feat/*`; a PR back to upstream still targets `develop`.
+- **`todo.md` is the fork's working plan**, gitignored on purpose. It stages
+  multi-step work (see "Working from `todo.md`" below).
+
 ## Code Review Rules
 
 Reviews are advisory and cannot block a merge. Most PRs come from outside contributors, often their first — write for that person. Cite `file:line`, phrase findings as observations, and raise at most five. Silence is a valid review.
@@ -16,11 +35,27 @@ Never assert a count, or an "every locale" claim, you have not computed from thi
 
 When a diff edits prose that already existed, separate what it introduced from what it inherited, and say which. Never ask for a fix to text the PR did not touch — on a documentation-correction PR that is the whole difference between useful feedback and asking someone to repair another person's mistake.
 
-### 1. Localization in a code PR: `intl_en.arb` only
+### 1. Localization: `intl_en.arb` first, locales only on a fork branch
 
-Translations come from Weblate as their own pull requests (`CONTRIBUTING.md`, "Translating"); the `Merge Weblate pull requests` workflow merges them with a merge commit once CI is green, and a Weblate PR must never be squashed — that locks the component (recovery: Weblate's *Reset and reapply*). A code PR that adds or changes a string edits `lib/l10n/intl_en.arb` alone; the other languages show English until Weblate fills them, and `just check_l10n` does not fail on that. Report a code PR that hand-edits another `intl_*.arb` — it collides with Weblate's next rebase — unless the PR is Weblate's own, or ships a language (a line in `lib/core/l10n/shipped_locales.dart` plus `dart run tool/check_locales.dart --fix`; `just test` checks that the platform lists agree). Never ask a contributor to translate, and never audit keys the PR did not touch.
+Translations come from Weblate as their own pull requests, and the `Merge
+Weblate pull requests` workflow merges them with a merge commit once CI is
+green — a Weblate PR must never be squashed, because that locks the component
+(recovery: Weblate's *Reset and reapply*). So **upstream**-bound work edits
+`lib/l10n/intl_en.arb` alone: the other languages show English until Weblate
+fills them, and `just check_l10n` does not fail on that.
 
-Before approving a new key, search the ARBs for one that already says the same thing — this app has shipped a while and often does. A second phrasing for one action is worse than a late translation: name the existing key.
+In this fork the constraint is softer. Editing `intl_ru.arb` (or any locale)
+by hand is allowed when the string has to read correctly before Weblate
+catches up — expect a conflict on that hunk at the next upstream merge, and
+do not include it in an upstream PR. Never hand-edit `lib/generated/`: it is
+gitignored and regenerated.
+
+Adding or shipping a language still means a line in
+`lib/core/l10n/shipped_locales.dart` plus `dart run tool/check_locales.dart
+--fix`; `just test` checks the platform lists agree. Never audit keys the
+change did not touch, and search the ARBs before adding a key — this app has
+shipped a while and often already says the same thing. A second phrasing for
+one action is worse than a late translation: name the existing key.
 
 ### 2. Never report an ARB key-count difference
 
@@ -41,14 +76,72 @@ New interactive widgets take `Semantics(identifier: 'kebab-case')`, locale-indep
 - Reformatted lines the change did not need: mention once, ask for those hunks back. The cause is pinned-SDK format drift plus the `just format` that `CONTRIBUTING.md` tells contributors to run — never blame the contributor, never suggest a repo-wide reformat.
 - If you can read the linked issue, name any state it asked for that no test covers. If you cannot, do not characterise what it asked for.
 
+## Working from `todo.md`
+
+`todo.md` in the repository root is this fork's working plan: the stages of
+multi-step work, what each depends on, and the constraints it runs under. It is
+gitignored — a scratch file, rewritten as stages land, not a document the
+project ships.
+
+- **Read it at the start of a session**, and again after the context has been
+  compacted. A compacted summary loses which stages are open; the file does not.
+- **Tick a stage's checkboxes in the same turn as the commit that finishes
+  it.** A tick that comes a few commits later is a tick that gets forgotten.
+- **Never name a stage in code or in a commit message.** Stages are a plan
+  document's vocabulary, not the project's. `// Stage 2: drop the backend`
+  and `feat: stage 2 — remove supabase` both age into nonsense the moment the
+  plan is renumbered, and neither says what changed. Write what the code does
+  and what it replaces.
+- **When the plan and the code disagree, the code wins.** Correct the file in
+  the same commit; a plan that has drifted is worse than no plan.
+
 ## Commits
 
-- Use [conventional commits](https://www.conventionalcommits.org/) (e.g. `feat:`, `fix:`, `chore:`, `docs:`).
-- **Never** add Copilot or any AI assistant as a commit co-author.
-- Do **not** include trailers such as:
-  - `Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>`
-  - any other `Co-authored-by:` line naming Copilot / Copilot CLI / similar agents
-- Do not put the assistant's name in the commit subject or body.
+- Use [conventional commits](https://www.conventionalcommits.org/):
+  `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `perf:`, `style:`, `i18n:`.
+  A scope in parentheses is welcome: `fix(home):`, `feat(settings):`.
+- **Subject line:** imperative mood, lowercase after the prefix, no trailing
+  period, aim for ≤72 characters. `fix(home): keep the water chip on one line`
+  — not `fix(home): Fixed the water chip.`
+- **Language: English.** The repository, the ARB keys, the code comments and
+  the upstream history are all English; a Russian subject would be the only
+  one in `git log`. Write the message in English even when working in Russian.
+- **Body:** optional, wrapped at 72 columns, separated from the subject by a
+  blank line. Say *why* the change was needed and what it costs — the diff
+  already shows *what* changed. Reference issues as `#123` when one exists.
+  Skip the body entirely for a trivial change rather than padding it.
+- **Never** attribute the commit to an AI assistant: no `Co-authored-by:`
+  naming Copilot / Copilot CLI / Claude / any agent, no assistant name in the
+  subject or body, no "Generated with" footer.
+- One logical change per commit. A codegen refresh (`just build` output that
+  changes because a `@HiveField` moved) belongs in the same commit as the
+  field; an unrelated reformat does not.
+
+## Comments in code
+
+No rule in this file mandates comments; these describe what the existing code
+does, which is a strong convention here — comments carry the *reasoning* that
+the code cannot.
+
+- **Document the why, not the what.** `_LogTrayRow`'s `Semantics(identifier:)`
+  comment explains that the id is deliberately shared across rows because an
+  index would shift when an earlier row is removed. That is the kind of thing
+  to write down. `// increment the counter` is not.
+- **`///` for public API**, `//` for inline reasoning. A `///` block on a
+  non-obvious class or function is normal in this codebase — see
+  `log_tray.dart` or `search_products_usecase.dart`.
+- **Cite the issue** when the code exists because of one: `// #1306: water
+  amounts follow the food unit preference (ml / fl oz).` Around 900 such
+  references exist in `lib/`. Include the number whenever it explains a
+  decision that would otherwise look arbitrary.
+- **Record the measurement, not the vibe.** Where a constant was tuned, say
+  what it was tuned against ("validated across brand, descriptive and specific
+  queries"). Where a number came from a decision, name it.
+- **Explain a trap before it bites.** Non-obvious ordering, a Hive field that
+  must stay append-only, why an `Expanded` is required — write the line that
+  stops the next person from "simplifying" it back.
+- Comments are prose: full sentences, English, punctuation. Keep them at or
+  under 80 columns where the surrounding code allows.
 
 ## Commands
 
@@ -340,19 +433,11 @@ Settings screen exports to a `.zip` in one format, never both. The JSON bundle (
 
 ## GitHub issue and PR templates
 
-Issue forms and the PR template live under `.github/`:
-
-| Path | Purpose |
-| ---- | ------- |
-| `.github/ISSUE_TEMPLATE/bug_report.yml` | Structured bug reports (repro steps, platform, app/OS version, feature area, logs) |
-| `.github/ISSUE_TEMPLATE/feature_request.yml` | Feature proposals (problem, solution, alternatives, area/platform) |
-| `.github/ISSUE_TEMPLATE/question.yml` | Usage / contributor questions |
-| `.github/ISSUE_TEMPLATE/config.yml` | Disables blank issues; contact links (privacy, Open Food Facts, Discussions) |
-| `.github/PULL_REQUEST_TEMPLATE.md` | PR checklist: summary, type, test plan, semantics IDs, l10n, codegen, no secrets |
-
-When filing issues or opening PRs, prefer these templates. Product/food-database data errors belong on Open Food Facts (or the backend repo), not app bug reports — the forms call this out in their checklists.
-
-Blank issues are disabled (`blank_issues_enabled: false`). Add or edit YAML forms in `.github/ISSUE_TEMPLATE/`; keep labels (`bug`, `enhancement`, `question`) aligned with any repo label setup.
+`.github/` holds issue forms (`bug_report.yml`, `feature_request.yml`,
+`question.yml`; blank issues disabled in `config.yml`) and
+`PULL_REQUEST_TEMPLATE.md` (summary, type, test plan, semantics IDs, l10n,
+codegen, no secrets). Prefer them when filing either. Food-database data errors
+belong on Open Food Facts or the backend repo, not here.
 
 ### `Fixes #N` does not close the issue here
 

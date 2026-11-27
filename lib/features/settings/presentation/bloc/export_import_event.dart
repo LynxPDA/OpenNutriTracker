@@ -77,6 +77,18 @@ class ImportRecipesJsonEvent extends ExportImportEvent {
   List<Object?> get props => [];
 }
 
+/// User asked for a shareable bundle of their own products and recipes.
+class ExportLibraryEvent extends ExportImportEvent {
+  @override
+  List<Object?> get props => [];
+}
+
+/// User picked a library bundle to add to their products and recipes.
+class ImportLibraryEvent extends ExportImportEvent {
+  @override
+  List<Object?> get props => [];
+}
+
 /// Reset the bloc state — used when the Import dialog flips between CSV
 /// and JSON segments so stale success/error chrome doesn't bleed across.
 class ResetExportImportStateEvent extends ExportImportEvent {

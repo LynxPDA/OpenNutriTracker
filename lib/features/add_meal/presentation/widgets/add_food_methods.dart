@@ -12,6 +12,16 @@ import 'package:opennutritracker/generated/l10n.dart';
 /// bar that opened a second screen, which is where the photo action lived —
 /// two taps deep and unlabelled. Laid out side by side under the search
 /// field, each one names itself, and the two that a model reads say so.
+///
+/// **Three equal ways in, drawn as three equal tiles.** Snap meal used to be
+/// filled with the accent colour while the other two were muted, and its
+/// Russian label is two words where "Штрихкод" and "Описать" are one — so at
+/// the width a third of the row allows it wrapped and the row became a tall
+/// blue button beside two short grey ones. That reads as a primary action and
+/// two fallbacks, and it is wrong about all three: a photo of a meal is as
+/// ordinary a way to log one as typing its name. The accent now belongs to
+/// nothing here, and every label is held to one line so none of them can make
+/// its tile taller than its neighbours.
 class AddFoodMethodTiles extends StatelessWidget {
   final VoidCallback onBarcodePressed;
   final VoidCallback onSnapMealPressed;
@@ -41,9 +51,15 @@ class AddFoodMethodTiles extends StatelessWidget {
         : AppPalette.light;
     final scheme = Theme.of(context).colorScheme;
     final s = S.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    // IntrinsicHeight around the row, not a fixed height on the tiles: the
+    // tallest label decides, so a translation that wraps in one language
+    // cannot make one tile shorter than its neighbours in another. The tiles
+    // themselves size to their text (see `_MethodTile`), which is what the
+    // intrinsic pass measures.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         Expanded(
           child: Semantics(
             identifier: 'add-meal-method-barcode',
@@ -67,8 +83,11 @@ class AddFoodMethodTiles extends StatelessWidget {
               child: _MethodTile(
                 icon: Icons.photo_camera_rounded,
                 label: s.addMealSnapMealLabel,
-                background: scheme.primary,
-                foreground: scheme.onPrimary,
+                // The same muted treatment as Describe, not the accent: the
+                // badge and the camera icon already say what this is.
+                background: palette.surfaceMuted,
+                foreground: palette.textStrong,
+                border: palette.border,
                 ai: true,
                 onPressed: onSnapMealPressed,
               ),
@@ -92,15 +111,17 @@ class AddFoodMethodTiles extends StatelessWidget {
                     )
                   : palette.surfaceMuted,
               foreground: palette.textStrong,
-              border: describeOpen
-                  ? scheme.primary
-                  : scheme.primary.withValues(alpha: 0.35),
+              // The accent border is the *open* state, the same way the tinted
+              // fill is. Closed, this tile looks like the other two: the
+              // sparkle and the badge are what say it reads text with a model.
+              border: describeOpen ? scheme.primary : palette.border,
               ai: showAi,
               onPressed: onDescribePressed,
             ),
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -154,11 +175,14 @@ class _MethodTile extends StatelessWidget {
                 children: [
                   Icon(icon, size: 26, color: foreground),
                   const SizedBox(height: Dimens.spacing8),
-                  // Wraps rather than ellipsizes: the labels are a word or
-                  // two, and a clipped "Snap m…" names nothing.
+                  // Wraps, and the row matches the tallest. See the comment on
+                  // the Material above for why one line was tried and undone:
+                  // an ellipsized "Сним…" costs the name, which is the only
+                  // thing this tile says.
                   Text(
                     label,
                     textAlign: TextAlign.center,
+                    softWrap: true,
                     style: textTheme.labelLarge?.copyWith(
                       color: foreground,
                       fontWeight: FontWeight.w800,

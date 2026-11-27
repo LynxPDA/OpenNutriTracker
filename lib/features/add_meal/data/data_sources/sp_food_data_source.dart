@@ -252,6 +252,16 @@ class SpFoodDataSource {
     final enabled = SPConst.foodSourceDisplayNames.keys
         .where((code) => toggles[code] ?? true)
         .toList();
+    // A source Settings does not list cannot be switched off, and the ones
+    // it does not list yet carry no rows (see SPConst's comment). So
+    // "every source the user can control is off" means there is nothing to
+    // ask the backend for. Without this, those always-on empty sources kept
+    // the list non-empty, a search the user had switched off still went
+    // out, and on a build without working backend credentials it failed —
+    // which the results screen could only report as a source outage.
+    if (!enabled.any(SPConst.settingsSelectableFoodSources.contains)) {
+      return const <String>[];
+    }
     if (enabled.length == SPConst.foodSourceDisplayNames.length) return null;
     return enabled;
   }
