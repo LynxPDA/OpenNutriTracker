@@ -164,6 +164,8 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
             : quickServingOptionsFor(
                 widget.product,
                 S.of(context).gramUnit,
+                usesImperialUnits: widget.usesImperialUnits,
+                ounceUnitLabel: S.of(context).ozUnit,
               );
         return Container(
           decoration: BoxDecoration(

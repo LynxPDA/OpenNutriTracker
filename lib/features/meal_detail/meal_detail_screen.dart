@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.dart';
 import 'package:opennutritracker/core/presentation/widgets/image_full_screen.dart';
+import 'package:opennutritracker/core/presentation/widgets/local_meal_image.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
@@ -392,35 +393,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
         ),
         SliverList(
           delegate: SliverChildListDelegate([
-            const SizedBox(height: 16),
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(80),
-                child: GestureDetector(
-                  child: Hero(
-                    tag: ImageFullScreen.fullScreenHeroTag,
-                    child: CachedNetworkImage(
-                      width: 250,
-                      height: 250,
-                      cacheManager: locator<CacheManager>(),
-                      imageUrl: meal.mainImageUrl ?? "",
-                      fit: BoxFit.cover,
-                      placeholder: (context, string) => const MealPlaceholder(),
-                      errorWidget: (context, url, error) =>
-                          const MealPlaceholder(),
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.of(context).pushNamed(
-                      NavigationOptions.imageFullScreenRoute,
-                      arguments: ImageFullScreenArguments(
-                        meal.mainImageUrl ?? "",
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
+            _buildHero(context, meal),
             UnsplashCreditLine(imageUrl: meal.mainImageUrl),
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -545,6 +518,57 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
         curve: Curves.easeInOut,
       );
     }
+  }
+
+  /// The photo header, or just its top margin when the food has none.
+  ///
+  /// Priorities match `IntakeCard`: a user photo first, then the remote
+  /// image. Nearly all bundled rows ship without a photo, and a 250 x 250
+  /// grey square pushed "132 ккал / 100 г" underneath the pinned sheet,
+  /// sliced in half. With no photo the calories start where the photo would
+  /// have and sit above the fold.
+  Widget _buildHero(BuildContext context, MealEntity meal) {
+    final localPath = meal.localImagePath;
+    final remoteUrl = meal.mainImageUrl;
+    final String? local = localPath != null && localPath.isNotEmpty
+        ? localPath
+        : null;
+    final String? remote = remoteUrl != null && remoteUrl.isNotEmpty
+        ? remoteUrl
+        : null;
+    if (local == null && remote == null) return const SizedBox(height: 16);
+    final Widget image = local != null
+        ? LocalMealImage(relativePath: local)
+        : CachedNetworkImage(
+            cacheManager: locator<CacheManager>(),
+            imageUrl: remote!,
+            fit: BoxFit.cover,
+            placeholder: (context, string) => const MealPlaceholder(),
+            errorWidget: (context, url, error) => const MealPlaceholder(),
+          );
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Center(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(80),
+          child: GestureDetector(
+            child: Hero(
+              tag: ImageFullScreen.fullScreenHeroTag,
+              child: SizedBox(width: 250, height: 250, child: image),
+            ),
+            onTap: () {
+              Navigator.of(context).pushNamed(
+                NavigationOptions.imageFullScreenRoute,
+                arguments: ImageFullScreenArguments(
+                  remote ?? "",
+                  localImagePath: local,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 }
 
