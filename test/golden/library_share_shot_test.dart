@@ -76,7 +76,6 @@ class _UnusedMealsJson extends Fake implements ImportMealsJsonUsecase {}
 class _UnusedRecipesJson extends Fake implements ImportRecipesJsonUsecase {}
 
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -121,12 +120,10 @@ void main() {
       );
       await tester.pump();
 
-      if (update) {
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('../goldens/overshoot/library-share-$name.png'),
-        );
-      }
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../goldens/overshoot/library-share-$name.png'),
+      );
     });
 
     testWidgets('the share dialog after receiving a library ($locale)', (
@@ -172,12 +169,10 @@ void main() {
       );
       await tester.pump();
 
-      if (update) {
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('../goldens/overshoot/library-received-$name.png'),
-        );
-      }
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../goldens/overshoot/library-received-$name.png'),
+      );
     });
   }
 }

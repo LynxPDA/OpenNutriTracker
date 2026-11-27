@@ -36,7 +36,6 @@ void registerFavouriteBloc() {
 }
 
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -140,12 +139,10 @@ void main() {
       // cannot see it; `find.textContaining` reads the rich text.
       expect(find.textContaining(row.name!), findsOneWidget);
 
-      if (update) {
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('../goldens/overshoot/bundled-corrected-$name.png'),
-        );
-      }
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../goldens/overshoot/bundled-corrected-$name.png'),
+      );
     });
   }
 
@@ -205,12 +202,10 @@ void main() {
     final s = S.of(tester.element(find.byType(MealItemCard)));
     expect(find.text(s.foodSourceBundledLabel), findsOneWidget);
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/bundled-corrected-de-2x.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/bundled-corrected-de-2x.png'),
+    );
   });
 
   test('the table reports the corrected count from the store', () async {

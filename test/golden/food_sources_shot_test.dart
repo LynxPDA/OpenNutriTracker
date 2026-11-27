@@ -22,7 +22,6 @@ import '../helpers/test_l10n.dart';
 /// fit on a phone, and Russian is the longest of the shipped locales — so the
 /// picture has to be checked at the normal size and at double text.
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -92,12 +91,10 @@ void main() {
     expect(find.textContaining('6169'), findsOneWidget);
     expect(find.textContaining('2026-11'), findsNothing);
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/food-sources-ru.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/food-sources-ru.png'),
+    );
   });
 
   testWidgets('the list survives 2x text (ru)', (tester) async {
@@ -109,12 +106,10 @@ void main() {
       reason: 'five subtitled rows at double size must not overflow',
     );
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/food-sources-ru-2x.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/food-sources-ru-2x.png'),
+    );
   });
 }
 

@@ -15,7 +15,6 @@ import 'package:opennutritracker/core/styles/app_palette.dart';
 /// without that flag a missing file fails, which is why the whole suite skips
 /// these unless `UPDATE_GOLDENS` is set.
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -72,12 +71,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/bars.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/bars.png'),
+    );
   });
 
   testWidgets('rings: 45 %, on target, 109 % and 170 %', (tester) async {
@@ -99,12 +96,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/rings.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/rings.png'),
+    );
   });
 }
 

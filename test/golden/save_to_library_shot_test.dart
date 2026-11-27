@@ -16,7 +16,6 @@ import 'package:opennutritracker/generated/l10n.dart';
 /// needs a picture — and the previous feature in this area shipped a title
 /// truncated to "…и рец…" that every passing test was happy with.
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,12 +60,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      if (update) {
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('../goldens/overshoot/save-to-library-$name.png'),
-        );
-      }
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../goldens/overshoot/save-to-library-$name.png'),
+      );
     });
   }
 
@@ -101,11 +98,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/save-to-library-de-2x.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/save-to-library-de-2x.png'),
+    );
   });
 }

@@ -19,7 +19,6 @@ import 'package:provider/provider.dart';
 /// has to come from the formatter's own locale tables — and the picture is how
 /// you see whether it did.
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     final loader = FontLoader('Nunito');
@@ -111,14 +110,12 @@ void main() {
 
         expect(tester.takeException(), isNull);
 
-        if (update) {
-          await expectLater(
-            find.byType(MaterialApp),
-            matchesGoldenFile(
-              '../goldens/overshoot/day-header-$locale-${scale}x.png',
-            ),
-          );
-        }
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            '../goldens/overshoot/day-header-$locale-${scale}x.png',
+          ),
+        );
       });
     }
   }

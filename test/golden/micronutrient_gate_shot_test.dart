@@ -28,7 +28,6 @@ import 'package:provider/provider.dart';
 /// sees after toggling the master switch off and on again, and it must look
 /// exactly like the second.
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -144,14 +143,12 @@ void main() {
         );
         await tester.pump();
 
-        if (update) {
-          await expectLater(
-            find.byType(MaterialApp),
-            matchesGoldenFile(
-              '../goldens/overshoot/nutrients-$name-$locale.png',
-            ),
-          );
-        }
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            '../goldens/overshoot/nutrients-$name-$locale.png',
+          ),
+        );
       });
     }
   }
