@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/presentation/widgets/main_nav_item.dart';
 import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
@@ -82,16 +83,22 @@ class _NavBarHarness extends StatelessWidget {
       notchMargin: 8,
       child: Row(
         children: [
-          _item(context, palette, 'nav-home', Icons.home_outlined, S.of(context).homeLabel, 0),
-          _item(context, palette, 'nav-diary', Icons.book_outlined, S.of(context).diaryLabel, 1),
+          _item(context, palette, 'nav-home', Icons.home_outlined,
+              S.of(context).homeLabel, 0),
+          _item(context, palette, 'nav-diary', Icons.book_outlined,
+              S.of(context).diaryLabel, 1),
           const SizedBox(width: 64),
-          _item(context, palette, 'nav-trends', Icons.insights_outlined, S.of(context).trendsLabel, 2),
-          _item(context, palette, 'nav-you', Icons.account_circle_outlined, S.of(context).youLabel, 3),
+          _item(context, palette, 'nav-trends', Icons.insights_outlined,
+              S.of(context).trendsLabel, 2),
+          _item(context, palette, 'nav-you', Icons.account_circle_outlined,
+              S.of(context).youLabel, 3),
         ],
       ),
     );
   }
 
+  /// The production tab widget, not a copy of it — a copy would pass while
+  /// the bar rendered stripes.
   Widget _item(
     BuildContext context,
     AppPalette palette,
@@ -99,28 +106,15 @@ class _NavBarHarness extends StatelessWidget {
     IconData icon,
     String label,
     int index,
-  ) => Expanded(
-    child: Semantics(
-      identifier: id,
-      child: InkWell(
-        onTap: () {},
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: palette.textMuted, size: 26),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: palette.textMuted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
+  ) =>
+      MainNavItem(
+        id: id,
+        icon: icon,
+        selectedIcon: icon,
+        label: label,
+        index: index,
+        selectedIndex: 0,
+        palette: palette,
+        onTap: (_) {},
+      );
 }

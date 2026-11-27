@@ -11,6 +11,7 @@ import 'package:opennutritracker/features/diary/diary_page.dart';
 import 'package:opennutritracker/core/presentation/widgets/home_appbar.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/core/presentation/widgets/main_appbar.dart';
+import 'package:opennutritracker/core/presentation/widgets/main_nav_item.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -152,7 +153,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         notchMargin: 8,
         child: Row(
           children: [
-            _NavItem(
+            MainNavItem(
               id: 'nav-home',
               icon: Icons.home_outlined,
               selectedIcon: Icons.home_rounded,
@@ -162,7 +163,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               palette: palette,
               onTap: _setPage,
             ),
-            _NavItem(
+            MainNavItem(
               id: 'nav-diary',
               icon: Icons.book_outlined,
               selectedIcon: Icons.book_rounded,
@@ -173,7 +174,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               onTap: _setPage,
             ),
             const SizedBox(width: 64), // notch gap for the centre Add FAB
-            _NavItem(
+            MainNavItem(
               id: 'nav-trends',
               icon: Icons.insights_outlined,
               selectedIcon: Icons.insights_rounded,
@@ -183,7 +184,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               palette: palette,
               onTap: _setPage,
             ),
-            _NavItem(
+            MainNavItem(
               id: 'nav-you',
               icon: Icons.account_circle_outlined,
               selectedIcon: Icons.account_circle_rounded,
@@ -224,61 +225,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           ),
         );
       },
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final String id;
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final int index;
-  final int selectedIndex;
-  final AppPalette palette;
-  final void Function(int) onTap;
-
-  const _NavItem({
-    required this.id,
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-    required this.index,
-    required this.selectedIndex,
-    required this.palette,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = index == selectedIndex;
-    final color = selected
-        ? Theme.of(context).colorScheme.primary
-        : palette.textMuted;
-    return Expanded(
-      child: Semantics(
-        identifier: id,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => onTap(index),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(selected ? selectedIcon : icon, color: color, size: 26),
-                const SizedBox(height: 3),
-                Text(
-                  label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: color),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
