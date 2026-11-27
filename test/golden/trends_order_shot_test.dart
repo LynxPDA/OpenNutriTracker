@@ -12,6 +12,7 @@ import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dar
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_water_intake_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_weight_log_usecase.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
@@ -58,7 +59,7 @@ class _FakeGetWaterIntakeUsecase extends Fake
 /// nothing, macros that move independently so the three lines can be told
 /// apart. Weight falls slowly with a water spike, which is the shape the
 /// moving average exists for.
-TrendsLoaded _loaded() {
+TrendsLoaded _loaded({bool showWater = true}) {
   final now = DateTime.now();
   DateTime day(int daysAgo) {
     final d = now.subtract(Duration(days: daysAgo));
@@ -95,6 +96,7 @@ TrendsLoaded _loaded() {
   }
 
   return TrendsLoaded(
+    showWaterTracking: showWater,
     rangeDays: 30,
     windowDays: 30,
     days: days,
@@ -110,7 +112,6 @@ TrendsLoaded _loaded() {
 }
 
 void main() {
-  const update = bool.fromEnvironment('UPDATE_GOLDENS');
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -156,12 +157,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    if (update) {
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/overshoot/trends-order.png'),
-      );
-    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/overshoot/trends-order.png'),
+    );
   });
 
   testWidgets('the macro card on its own', (tester) async {
@@ -194,15 +193,63 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    if (update) {
-      final card = find.ancestor(
-        of: find.text(S.of(tester.element(find.byType(TrendsPage))).trendsCaloriesLabel),
-        matching: find.byType(Card).hitTestable(),
-      );
-      await expectLater(
-        card.first,
-        matchesGoldenFile('../goldens/overshoot/trends-macros.png'),
-      );
-    }
+    // The Trends cards are `AppCard`, not Material's `Card`: the finder asked
+    // for a `Card` and found nothing, so this frame was never written.
+    final card = find.ancestor(
+      of: find.text(
+        S.of(tester.element(find.byType(TrendsPage))).trendsCaloriesLabel,
+      ),
+      matching: find.byType(AppCard),
+    );
+    await expectLater(
+      card.first,
+      matchesGoldenFile('../goldens/overshoot/trends-macros.png'),
+    );
   });
+
+  // Settings → Display hides water in Trends. Two tests rather than one
+  // widget pumped twice: the page reads its bloc once, so re-pumping the same
+  // tree would keep the first state and prove nothing about the second.
+  Future<void> pumpTrends(WidgetTester tester, {required bool showWater}) async {
+    tester.view.physicalSize = const Size(1200, 7600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    locator.registerSingleton<TrendsBloc>(
+      _SeededTrendsBloc(_loaded(showWater: showWater)),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => EnergyUnitProvider(usesKilojoules: false),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: const [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: S.supportedLocales,
+          locale: const Locale('ru'),
+          home: const Scaffold(body: TrendsPage()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the water card is there while the water switch is on', (
+    tester,
+  ) async {
+    await pumpTrends(tester, showWater: true);
+    expect(find.text(lookupS(const Locale('ru')).trendsWaterLabel),
+        findsOneWidget);
+  });
+
+  testWidgets('the water card is gone when the water switch is off', (
+    tester,
+  ) async {
+    await pumpTrends(tester, showWater: false);
+    expect(find.text(lookupS(const Locale('ru')).trendsWaterLabel), findsNothing);
+  });
+
 }

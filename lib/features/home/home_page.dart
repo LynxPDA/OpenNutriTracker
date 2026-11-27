@@ -110,6 +110,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             state.snackSharePct,
             state.waterMlToday,
             state.waterGoalMl,
+            state.showWaterTracking,
           );
         } else {
           return _getLoadingContent();
@@ -167,6 +168,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     int snackSharePct,
     int waterMlToday,
     int waterGoalMl,
+    bool showWaterTracking,
   ) {
     if (showDisclaimerDialog) {
       _showDisclaimerDialog(context);
@@ -192,11 +194,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     weightKg: userWeightKg,
                     bodyWeightUnit: bodyWeightUnit,
                   ),
-                  QuickWaterWidget(
-                    waterMlToday: waterMlToday,
-                    waterGoalMl: waterGoalMl,
-                    usesImperialUnits: usesImperialUnits,
-                  ),
+                  if (showWaterTracking)
+                    QuickWaterWidget(
+                      waterMlToday: waterMlToday,
+                      waterGoalMl: waterGoalMl,
+                      usesImperialUnits: usesImperialUnits,
+                    ),
                 ],
               ),
             ),

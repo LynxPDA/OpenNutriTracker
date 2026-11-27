@@ -24,6 +24,10 @@ class TrendsLoaded extends TrendsState {
   final BodyWeightUnit bodyWeightUnit;
   final double? targetWeightKg; // user's #119 target, for the chart reference
   final Map<DateTime, int> waterByDay; // ml logged per calendar day
+
+  /// Whether Settings → Display has water tracking switched on. Off drops the
+  /// water card; the log is untouched and comes back with the switch (#7).
+  final bool showWaterTracking;
   final int waterGoalMl;
   // #1306: water amounts follow the food unit preference (ml / fl oz).
   final bool usesImperialFoodUnits;
@@ -39,11 +43,13 @@ class TrendsLoaded extends TrendsState {
     required this.waterByDay,
     required this.waterGoalMl,
     this.usesImperialFoodUnits = false,
+    this.showWaterTracking = true,
   });
 
   @override
   List<Object?> get props => [
         rangeDays,
+        showWaterTracking,
         windowDays,
         days,
         priorWeek,

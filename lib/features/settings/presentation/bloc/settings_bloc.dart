@@ -73,6 +73,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           offCacheCount: offCacheCount,
           offCacheSizeBytes: offCacheSizeBytes,
           showMicronutrients: userConfig.showMicronutrients,
+          showWaterTracking: userConfig.showWaterTracking,
           usesKilojoules: userConfig.usesKilojoules,
           dayStartOffsetHours: userConfig.dayStartOffsetHours,
           dayStartOffsetMinutes: userConfig.dayStartOffsetMinutes,
@@ -142,6 +143,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   void setShowMicronutrients(bool show) {
     _addConfigUsecase.setConfigShowMicronutrients(show);
+  }
+
+  void setShowWaterTracking(bool show) {
+    _addConfigUsecase.setConfigShowWaterTracking(show);
   }
 
   void setUsesKilojoules(bool usesKilojoules) {

@@ -84,6 +84,10 @@ class AddConfigUsecase {
     await _configRepository.setConfigShowMicronutrients(show);
   }
 
+  Future<void> setConfigShowWaterTracking(bool show) async {
+    await _configRepository.setConfigShowWaterTracking(show);
+  }
+
   Future<void> setConfigUsesKilojoules(bool usesKilojoules) async {
     await _configRepository.setConfigUsesKilojoules(usesKilojoules);
   }

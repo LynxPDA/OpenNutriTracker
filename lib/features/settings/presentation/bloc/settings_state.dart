@@ -31,6 +31,11 @@ class SettingsLoadedState extends SettingsState {
   final int offCacheCount;
   final int offCacheSizeBytes;
   final bool showMicronutrients; // #237
+
+  /// Whether the water chip is drawn on Home and the water card in Trends.
+  /// Defaults to on: a returning install that never touched it keeps seeing
+  /// what it always saw.
+  final bool showWaterTracking;
   final bool usesKilojoules; // #177
   final int dayStartOffsetHours; // #139
   final int dayStartOffsetMinutes; // #139 follow-up
@@ -68,6 +73,7 @@ class SettingsLoadedState extends SettingsState {
     this.offCacheCount = 0,
     this.offCacheSizeBytes = 0,
     this.showMicronutrients = false,
+    this.showWaterTracking = true,
     this.usesKilojoules = false,
     this.dayStartOffsetHours = 0,
     this.dayStartOffsetMinutes = 0,
@@ -97,6 +103,7 @@ class SettingsLoadedState extends SettingsState {
         offCacheCount,
         offCacheSizeBytes,
         showMicronutrients,
+        showWaterTracking,
         usesKilojoules,
         dayStartOffsetHours,
         dayStartOffsetMinutes,

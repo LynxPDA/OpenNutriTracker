@@ -59,6 +59,11 @@ class HomeLoadedState extends HomeState {
   // is the user-configurable target (Settings → Calculations).
   final int waterMlToday;
   final int waterGoalMl;
+
+  /// Whether Settings → Display has water tracking switched on. Off hides the
+  /// Home chip; the log itself is untouched, so switching it back on shows
+  /// everything that was recorded in between (#7).
+  final bool showWaterTracking;
   final List<WaterIntakeEntity> waterIntakes;
 
   const HomeLoadedState({
@@ -96,6 +101,7 @@ class HomeLoadedState extends HomeState {
     required this.waterIntakes,
     this.showActivityTracking = true,
     this.showMealMacros = true,
+    this.showWaterTracking = true,
   });
 
   @override
@@ -112,5 +118,6 @@ class HomeLoadedState extends HomeState {
     waterGoalMl,
     waterIntakes,
     showActivityTracking,
+    showWaterTracking,
   ];
 }

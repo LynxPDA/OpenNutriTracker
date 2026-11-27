@@ -152,6 +152,10 @@ class ConfigRepository {
     await _configDataSource.setConfigShowMicronutrients(show);
   }
 
+  Future<void> setConfigShowWaterTracking(bool show) async {
+    await _configDataSource.setConfigShowWaterTracking(show);
+  }
+
   Future<void> setConfigUsesKilojoules(bool usesKilojoules) async {
     await _configDataSource.setConfigUsesKilojoules(usesKilojoules);
   }

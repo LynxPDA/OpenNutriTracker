@@ -121,6 +121,7 @@ class TrendsBloc extends Bloc<TrendsEvent, TrendsState> {
             caloriesProfile: user.caloriesProfile,
           ),
           usesImperialFoodUnits: config.usesImperialFoodUnits,
+          showWaterTracking: config.showWaterTracking,
         ));
       } catch (e) {
         emit(TrendsFailed(e.toString()));

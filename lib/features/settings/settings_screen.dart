@@ -418,6 +418,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   _SettingsSwitchTile(
                     palette: palette,
+                    identifier: 'settings-show-water-tracking',
+                    icon: Icons.water_drop_rounded,
+                    title: S.of(context).settingsShowWaterTrackingLabel,
+                    value: state.showWaterTracking,
+                    onChanged: (bool value) {
+                      _settingsBloc.setShowWaterTracking(value);
+                      _settingsBloc.add(LoadSettingsEvent());
+                      _homeBloc.add(LoadItemsEvent());
+                      // Trends reads the flag from its own bloc, which keeps
+                      // its state until reloaded.
+                      reloadDiaryAndTrends();
+                    },
+                  ),
+                  _SettingsSwitchTile(
+                    palette: palette,
                     icon: Icons.science_rounded,
                     title: S.of(context).settingsShowMicronutrientsLabel,
                     value: state.showMicronutrients,

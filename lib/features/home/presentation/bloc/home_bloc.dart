@@ -99,6 +99,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       final showDisclaimerDialog = !configData.hasAcceptedDisclaimer;
       final showMealMacros = configData.showMealMacros;
       final showActivityTracking = configData.showActivityTracking;
+      final showWaterTracking = configData.showWaterTracking;
 
       final breakfastIntakeList = await _getIntakeUsecase
           .getTodayBreakfastIntake(
@@ -232,6 +233,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           usesImperialUnits: usesImperialUnits,
           bodyWeightUnit: bodyWeightUnit,
           showActivityTracking: showActivityTracking,
+          showWaterTracking: showWaterTracking,
           showMealMacros: showMealMacros,
           userWeightKg: user.weightKG,
           breakfastKcalTarget: breakfastKcalTarget,
