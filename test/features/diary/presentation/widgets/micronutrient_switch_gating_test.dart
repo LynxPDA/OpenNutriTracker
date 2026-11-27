@@ -58,9 +58,10 @@ IntakeEntity _intake() => IntakeEntity(
       ),
     );
 
-Widget _diary({bool withIntake = true}) {
+Widget _diary({bool withIntake = true, bool showMicronutrients = true}) {
   return _wrap(
     DayInfoWidget(
+      showMicronutrients: showMicronutrients,
       selectedDay: DateTime(2026, 11, 24),
       currentDay: DateTime(2026, 11, 24),
       trackedDayEntity: null,
@@ -104,19 +105,17 @@ void main() {
 
   tearDown(() async => locator.reset());
 
-  testWidgets('no panel when nothing is logged', (tester) async {
-    await tester.pumpWidget(_diary(withIntake: false));
+  testWidgets('switch off: no panel, even with a day of food', (tester) async {
+    // The reason this file exists: the switch used to reach only the
+    // meal-detail table, so the Diary drew the panel whatever it said.
+    await tester.pumpWidget(_diary(showMicronutrients: false));
     await tester.pumpAndSettle();
 
-    expect(
-      find.byType(DailyNutrientPanel),
-      findsNothing,
-      reason: 'the switch said not to draw it',
-    );
+    expect(find.byType(DailyNutrientPanel), findsNothing);
   });
 
   testWidgets('switch on: the panel is there', (tester) async {
-    await tester.pumpWidget(_diary());
+    await tester.pumpWidget(_diary(showMicronutrients: true));
     await tester.pumpAndSettle();
 
     expect(find.byType(DailyNutrientPanel), findsOneWidget);
@@ -126,10 +125,21 @@ void main() {
     // An empty panel would be a card of zeros for a day the user has not
     // started; the switch does not ask for that.
     await tester.pumpWidget(
-      _diary(withIntake: false),
+      _diary(withIntake: false, showMicronutrients: true),
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(DailyNutrientPanel), findsNothing);
+  });
+
+  testWidgets('the two conditions are independent', (tester) async {
+    // Both off, then both on, then each alone: a day with food and the switch
+    // off must differ from a day without food and the switch on, or one of
+    // the two conditions is not being read.
+    await tester.pumpWidget(
+      _diary(withIntake: false, showMicronutrients: false),
+    );
+    await tester.pumpAndSettle();
     expect(find.byType(DailyNutrientPanel), findsNothing);
   });
 }
