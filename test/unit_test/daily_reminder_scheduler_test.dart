@@ -131,26 +131,30 @@ void main() {
     setUp(() => notifications = _RecordingNotificationService());
 
     test('schedules the new language\'s text at the saved time', () async {
-      final it = lookupS(const Locale('it'));
+      // A *shipped* non-English language: the scheduler resolves against
+      // `appLocales`, which keeps only what `shipped_locales.dart` lists, so
+      // a locale the app does not ship falls back to English by design. `it`
+      // is present in the ARBs but unshipped, and would pin the fallback
+      // rather than the translation.
+      final es = lookupS(const Locale('es'));
       // Without a translation the assertion below could pass on English.
       expect(
-        it.notificationsDailyReminderBody,
+        es.notificationsDailyReminderBody,
         isNot(lookupS(const Locale('en')).notificationsDailyReminderBody),
       );
 
       await DailyReminderScheduler(
         _Config(_config(enabled: true)),
         notifications,
-      ).reschedule(locale: const Locale('it'));
+      ).reschedule(locale: const Locale('es'));
 
       expect(notifications.scheduled, [
         {
           'hour': 19,
           'minute': 45,
-          'title': lookupS(const Locale('es')).notificationsDailyReminderTitle,
-          'body': lookupS(const Locale('es')).notificationsDailyReminderBody,
-          'channelName':
-              lookupS(const Locale('es')).notificationsDailyReminderChannelName,
+          'title': es.notificationsDailyReminderTitle,
+          'body': es.notificationsDailyReminderBody,
+          'channelName': es.notificationsDailyReminderChannelName,
         },
       ]);
     });

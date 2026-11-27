@@ -154,27 +154,76 @@ class IntakeDataSource {
   ///
   /// Two products that really are different still stay apart: a barcode is
   /// never folded, so two brands both called "Молоко" keep their own rows.
+  /// Whether [candidate] should replace [current] as the row kept for one
+  /// food.
+  ///
+  /// A copy the library holds wins, because that is the one the user
+  /// maintains: a draft typed weeks ago keeps the numbers it was typed with,
+  /// and the user may have corrected the saved one since. Everything else
+  /// keeps the newest, which is the copy the person last ate.
+  bool _ranksAbove(IntakeDBO candidate, IntakeDBO current) {
+    final library = _libraryCodes();
+    final candidateSaved = library.contains(candidate.meal.code);
+    final currentSaved = library.contains(current.meal.code);
+    return candidateSaved && !currentSaved;
+  }
+
+  /// The codes of the meals the library holds.
+  ///
+  /// A generated id cannot be told from a saved one by shape alone -- both are
+  /// UUIDs -- so the library itself is what says which is which.
+  Set<String> _libraryCodes() {
+    try {
+      return {
+        for (final meal in _db.customMealBox.values)
+          if (meal.code != null) meal.code!,
+      };
+    } catch (_) {
+      // No library box in this context. "Not saved" is the safe answer: every
+      // row then falls back to the newest-wins order.
+      return const {};
+    }
+  }
+
   Future<List<IntakeDBO>> getRecentlyAddedIntake({int number = 100000}) async {
     final intakeList = _intakeBox.values.toList();
 
     // newest first, so the first row seen for a food is the one to keep
     intakeList.sort((a, b) => (-1) * a.dateTime.compareTo(b.dateTime));
 
-    final seen = <String>{};
-    final uniqueIntake = intakeList
-        .where((intake) {
-          final key = mealDraftKey(
-            code: intake.meal.code,
-            name: intake.meal.name,
-          );
-          // A meal identified by neither cannot be collapsed with anything;
-          // dropping it would be worse than repeating it.
-          if (key == null) return true;
-          return seen.add(key);
-        })
-        .toList();
+    // The row kept for a food is the library's copy when there is one, not
+    // simply the newest: a draft typed weeks ago keeps the numbers it was
+    // typed with, and the user may have corrected the library since. Offering
+    // the draft would quietly re-log the old calories.
+    final kept = <String, IntakeDBO>{};
+    final ordered = <IntakeDBO>[];
+    for (final intake in intakeList) {
+      final key = mealDraftKey(
+        code: intake.meal.code,
+        name: intake.meal.name,
+      );
+      // A meal identified by neither cannot be collapsed with anything;
+      // dropping it would be worse than repeating it.
+      if (key == null) {
+        ordered.add(intake);
+        continue;
+      }
+      final existing = kept[key];
+      if (existing == null) {
+        kept[key] = intake;
+        ordered.add(intake);
+        continue;
+      }
+      // A real code -- a barcode or a library id -- outranks a draft's
+      // generated one. The newer of two equals is already the one kept.
+      if (_ranksAbove(intake, existing)) {
+        final at = ordered.indexOf(existing);
+        kept[key] = intake;
+        ordered[at] = intake;
+      }
+    }
 
-    return uniqueIntake.take(number).toList();
+    return ordered.take(number).toList();
   }
 
   Future<List<IntakeDBO>> getCustomMealIntakes() async {

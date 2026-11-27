@@ -61,6 +61,7 @@ IntakeDBO _intake(String id, MealDBO meal, DateTime at) => IntakeDBO(
 void main() {
   group('recent entries of a one-off food stay one row', () {
     late Box<IntakeDBO> box;
+    late Box<MealDBO> libraryBox;
     late IntakeDataSource dataSource;
 
     setUpAll(() {
@@ -70,14 +71,17 @@ void main() {
     });
 
     setUp(() async {
-      box = await Hive.openBox<IntakeDBO>(
-        'recent_quick_add_${DateTime.now().microsecondsSinceEpoch}',
+      final suffix = DateTime.now().microsecondsSinceEpoch;
+      box = await Hive.openBox<IntakeDBO>('recent_quick_add_$suffix');
+      libraryBox = await Hive.openBox<MealDBO>('recent_quick_add_lib_$suffix');
+      dataSource = IntakeDataSource(
+        FakeHiveDBProvider(intakeBox: box, customMealBox: libraryBox),
       );
-      dataSource = IntakeDataSource(FakeHiveDBProvider(intakeBox: box));
     });
 
     tearDown(() async {
       await box.deleteFromDisk();
+      await libraryBox.deleteFromDisk();
     });
 
     test('five quick adds of the same dish are one recent row', () async {
@@ -158,6 +162,16 @@ void main() {
           DateTime.utc(2025, 1, 1),
         ),
       ]);
+      // The library is what makes this one "saved": both ids are UUIDs, so
+      // nothing about the entries alone tells a draft from a stored meal.
+      await libraryBox.add(
+        _meal(
+          code: 'b7d5c9e1-0000-4000-8000-000000000001',
+          name: 'Овсянка',
+          source: MealSourceDBO.custom,
+          kcal: 88,
+        ),
+      );
 
       final recent = await dataSource.getRecentlyAddedIntake();
 

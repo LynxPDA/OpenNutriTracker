@@ -27,16 +27,9 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
-		<string>cs</string>
 		<string>de</string>
 		<string>es</string>
-		<string>hu</string>
-		<string>it</string>
-		<string>pl</string>
 		<string>ru</string>
-		<string>sk</string>
-		<string>tr</string>
-		<string>uk</string>
 		<string>zh</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
