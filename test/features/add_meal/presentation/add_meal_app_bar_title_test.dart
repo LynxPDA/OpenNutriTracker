@@ -38,8 +38,7 @@ import 'package:opennutritracker/features/add_meal/presentation/bloc/products_bl
 import 'package:opennutritracker/features/add_meal/presentation/bloc/recent_meal_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
-import '../../helpers/fake_bundled_food_data_source.dart';
-import '../../helpers/fake_favourites.dart';
+import '../../../helpers/fake_favourites.dart';
 
 class _NoProducts implements ProductsRepository {
   @override
@@ -113,7 +112,6 @@ Future<void> _register() async {
     _NoCache(),
     _NoRecipes(),
     config,
-    FakeBundledFoodDataSource(),
   );
   _getIt.registerFactory<AddMealBloc>(() => AddMealBloc(config));
   _getIt.registerFactory<ProductsBloc>(() => ProductsBloc(useCase, config));

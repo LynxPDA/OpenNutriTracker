@@ -96,10 +96,15 @@ class _SplashScreenState extends State<SplashScreen>
                   width: _logoSize, height: _logoSize),
               RotationTransition(
                 turns: _spin,
-                child: SvgPicture.asset('assets/icon/ont_splash_spoon.svg',
-                    width: _logoSize,
-                    height: _logoSize,
-                    theme: SvgTheme(currentColor: spoonColor)),
+                child: SvgPicture.asset(
+                  'assets/icon/ont_splash_spoon.svg',
+                  width: _logoSize,
+                  height: _logoSize,
+                  // `theme:` is deprecated and never took effect, so the
+                  // spoon was drawn in the SVG's own fill rather than the
+                  // colour the theme asks for.
+                  colorFilter: ColorFilter.mode(spoonColor, BlendMode.srcIn),
+                ),
               ),
             ],
           ),

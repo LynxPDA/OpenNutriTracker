@@ -100,20 +100,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('animateFromZero off shows the real value on the first frame',
+  testWidgets('animation off shows the real value on the first frame',
       (tester) async {
     await tester.pumpWidget(_wrap(
       const GoalRing(
         percent: 1.67,
         color: Colors.green,
-        animateFromZero: false,
+        animation: false,
         animationDuration: Duration(seconds: 1),
       ),
     ));
 
-    // Nothing pumped past the first frame: the tween starts at its end.
+    // Nothing pumped past the first frame: the arc is already at its end.
     final ring = tester.widget<GoalRing>(find.byType(GoalRing));
-    expect(ring.animateFromZero, isFalse);
+    expect(ring.animation, isFalse);
     expect(find.byType(CustomPaint), findsWidgets);
   });
 }

@@ -31,6 +31,9 @@ class ExportImportBloc extends Bloc<ExportImportEvent, ExportImportState> {
   static const goalSettingsJsonFileName = 'goal_settings.json';
   // #1307: the active profile's starred foods and meals.
   static const favouriteJsonFileName = 'user_favourites.json';
+  static const customMealJsonFileName = 'user_custom_meals.json';
+  static const waterIntakeJsonFileName = 'water_intake.json';
+  static const fastingSessionJsonFileName = 'fasting_sessions.json';
 
   static final _log = Logger('ExportImportBloc');
 

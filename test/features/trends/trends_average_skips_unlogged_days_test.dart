@@ -15,7 +15,6 @@ import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
 
-import '../../helpers/test_l10n.dart';
 
 // The Trends "daily average" is averaged over the days that carry food.
 // Dividing by the window length instead made three logged days out of seven

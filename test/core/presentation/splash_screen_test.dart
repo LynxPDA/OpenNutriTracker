@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/presentation/splash_screen.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/app_theme.dart';
-import 'package:opennutritracker/core/utils/navigation_options.dart';
 
 /// Launch, which should be a hand-off rather than a held breath.
 ///
@@ -63,9 +63,10 @@ void main() {
     // The rings shipped a hardcoded #23da62 that matched neither the app's
     // #0E7A4B nor any accent the user picked, so the first thing the app showed
     // disagreed with everything after it.
-    final svg = tester.widgetList(find.byType(SvgPicture)).first;
-    final theme = svg.theme;
-    expect(theme?.currentColor, isNot(isNull));
+    final spoon = tester
+        .widgetList<SvgPicture>(find.byType(SvgPicture))
+        .firstWhere((s) => s.colorFilter != null);
+    expect(spoon.colorFilter, isNotNull);
     final picture = tester
         .widgetList(find.text('main'))
         .isEmpty; // splash still up: no route yet

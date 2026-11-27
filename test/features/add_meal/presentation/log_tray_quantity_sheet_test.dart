@@ -15,18 +15,21 @@ MealEntity _meal({
   return MealEntity(
     code: 'oats',
     name: name,
+    url: null,
+    mealQuantity: '100',
+    mealUnit: liquid ? 'ml' : 'g',
     servingQuantity: servingQuantity,
     servingUnit: liquid ? 'ml' : 'g',
-    mealQuantity: 100,
-    mealUnit: liquid ? 'ml' : 'g',
+    servingSize: null,
+    source: MealSourceEntity.custom,
     nutriments: MealNutrimentsEntity(
       energyKcal100: 380,
       carbohydrates100: 60,
       fat100: 7,
       proteins100: 13,
-      // The tray multiplies by energyPerUnit, which is per gram.
-      energyUnit: 'kcal',
-      servingQuantity: servingQuantity,
+      sugars100: null,
+      saturatedFat100: null,
+      fiber100: null,
     ),
   );
 }

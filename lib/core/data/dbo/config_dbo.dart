@@ -221,6 +221,12 @@ class ConfigDBO extends HiveObject {
   @HiveField(42)
   bool? hasLeftTip;
 
+  // Whether the water surfaces — the Home chip, the Trends card and the
+  // Profile goal row — are shown at all. Null means shown, so anyone who
+  // never visits Settings → Display keeps the chip they already have.
+  @HiveField(43)
+  bool? showWaterTracking;
+
   ConfigDBO(
     this.hasAcceptedDisclaimer,
     this.hasAcceptedPolicy,
@@ -262,6 +268,7 @@ class ConfigDBO extends HiveObject {
     this.trackedDaysOffsetMinutes,
     this.localeSyncSeeded,
     this.hasLeftTip,
+    this.showWaterTracking,
   });
 
   factory ConfigDBO.empty() =>

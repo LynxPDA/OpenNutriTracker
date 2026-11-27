@@ -35,6 +35,16 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../helpers/fake_hive_db_provider.dart';
 import '../helpers/hive_test_setup.dart';
+import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/custom_activity_template_data_source.dart';
+import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/favourite_meal_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/intake_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/tracked_day_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/user_activity_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/weight_log_data_source.dart';
 
 /// A correction to a shipped row survives a backup and comes back unchanged.
 ///
@@ -244,7 +254,7 @@ Future<void> _import(
 ) async {
   final dir = await Directory.systemTemp.createTemp('override_zip_');
   final zipPath = '${dir.path}/bundle.zip';
-  await File(zipPath).writeAsBytes(ZipEncoder().encode(archive)!);
+  await File(zipPath).writeAsBytes(ZipEncoder().encode(archive));
   addTearDown(() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });

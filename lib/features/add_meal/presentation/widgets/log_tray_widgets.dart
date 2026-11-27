@@ -4,6 +4,8 @@ import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/features/add_meal/presentation/log_tray.dart';
+import 'package:opennutritracker/features/add_meal/presentation/widgets/log_tray_quantity_sheet.dart';
+export 'package:opennutritracker/features/add_meal/presentation/widgets/log_tray_quantity_sheet.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// The "To log" list on the add-food screen: what has been picked so far,
@@ -72,6 +74,20 @@ class LogTrayList extends StatelessWidget {
                   child: _LogTrayRow(
                     item: items[i],
                     onRemove: () => tray.removeAt(i),
+                    onEditQuantity: () async {
+                      final edit = await showLogTrayQuantitySheet(
+                        context,
+                        items[i],
+                      );
+                      if (edit == null) return;
+                      tray.replaceAt(
+                        i,
+                        items[i].copyWith(
+                          amount: edit.amount,
+                          amountLabel: edit.amountLabel,
+                        ),
+                      );
+                    },
                   ),
                 ),
             ],
@@ -85,8 +101,13 @@ class LogTrayList extends StatelessWidget {
 class _LogTrayRow extends StatelessWidget {
   final LogTrayItem item;
   final VoidCallback onRemove;
+  final VoidCallback onEditQuantity;
 
-  const _LogTrayRow({required this.item, required this.onRemove});
+  const _LogTrayRow({
+    required this.item,
+    required this.onRemove,
+    required this.onEditQuantity,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -130,14 +151,31 @@ class _LogTrayRow extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
-                  '${item.amountLabel} · '
-                  '${logTrayKcalLabel(context, item.kcal)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: palette.textMuted,
-                  ),
+                Row(
+                  children: [
+                    // The amount is the part of the row a user came to
+                    // change, so it looks like a control: its own surface, a
+                    // pencil, and a tap that opens the portion sheet. The
+                    // figure beside it is about the food and stays a plain
+                    // caption.
+                    Flexible(
+                      child: LogTrayPortionPill(
+                        label: item.amountLabel,
+                        onTap: onEditQuantity,
+                      ),
+                    ),
+                    const SizedBox(width: Dimens.spacing8),
+                    Flexible(
+                      child: Text(
+                        logTrayKcalLabel(context, item.kcal),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: palette.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -154,6 +192,61 @@ class _LogTrayRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The amount on a tray row, drawn as a control rather than a caption.
+///
+/// Tapping anywhere on the row already opened the portion sheet, but nothing
+/// on the row said so: "100 g · 330 kcal" read as one sentence of facts. The
+/// pill makes the editable half visible and keeps the kcal out of it.
+class LogTrayPortionPill extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const LogTrayPortionPill({
+    super.key,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      identifier: 'add-meal-tray-portion',
+      button: true,
+      child: Material(
+        color: accent.withValues(alpha: 0.10),
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 3, 8, 3),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.edit_rounded, size: 13, color: accent),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

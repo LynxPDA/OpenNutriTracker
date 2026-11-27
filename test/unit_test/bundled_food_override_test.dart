@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/data/dbo/bundled_food_override_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/intake_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/intake_type_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
-import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_food_data_source.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
-import 'package:opennutritracker/features/add_meal/domain/entity/meal_source_entity.dart';
 
 import '../helpers/fake_bundled_food_data_source.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 
 /// The rules a correction to a shipped row has to keep.
 ///
@@ -132,8 +132,8 @@ void main() {
         meal: loggedBefore,
         amount: 150,
         unit: 'g',
-        date: DateTime.utc(2026, 10, 1),
-        intakeType: null,
+        dateTime: DateTime.utc(2026, 10, 1),
+        type: IntakeTypeDBO.breakfast,
       );
 
       // The user corrects the row afterwards. The new search result says 310.

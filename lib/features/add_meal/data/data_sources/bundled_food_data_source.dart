@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
+import 'package:opennutritracker/core/data/dbo/bundled_food_override_dbo.dart';
+import 'package:opennutritracker/core/utils/app_locale.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 
@@ -27,7 +30,15 @@ class BundledFoodDataSource {
 
   final AssetBundle _bundle;
 
-  BundledFoodDataSource(this._bundle);
+  /// The user's corrections, or null when this instance is read-only.
+  ///
+  /// Optional so the asset can still answer when the box is not open yet —
+  /// a search during the first frame gets the shipped numbers rather than
+  /// throwing, and the next keystroke picks the corrections up.
+  final BundledFoodOverrideDataSource? _overrides;
+
+  BundledFoodDataSource(this._bundle, {BundledFoodOverrideDataSource? overrides})
+    : _overrides = overrides;
 
   /// Null until [load] finishes. A search before that returns no rows rather
   /// than blocking the first frame; the caller retries on the next keystroke.
@@ -116,7 +127,7 @@ class BundledFoodDataSource {
       return a.sortKey.compareTo(b.sortKey);
     });
 
-    return ranked.take(limit).map((f) => f.toMealEntity()).toList();
+    return ranked.take(limit).map(_toMealEntity).toList();
   }
 
   /// The rows in the table, for a caller that wants everything (the "Base
@@ -125,7 +136,7 @@ class BundledFoodDataSource {
   List<MealEntity> all({int limit = 100}) {
     final foods = _foods;
     if (foods == null) return const [];
-    return foods.take(limit).map((f) => f.toMealEntity()).toList();
+    return foods.take(limit).map(_toMealEntity).toList();
   }
 
   /// The row a `builtin:` code names, or null when it is not in this build.
@@ -137,10 +148,23 @@ class BundledFoodDataSource {
     final foods = _foods;
     if (foods == null) return null;
     for (final food in foods) {
-      if (food.id == code) return food.toMealEntity();
+      if (food.id == code) return _toMealEntity(food);
     }
     return null;
   }
+
+  /// A shipped row with the user's correction laid over it, or the row itself.
+  ///
+  /// The single join point: [search], [all] and [byCode] all go through here,
+  /// so a corrected row cannot look one way in the list and another when it is
+  /// opened.
+  MealEntity _toMealEntity(_BundledFood food) =>
+      food.toMealEntity(_overrides?.overrideFor(food.id));
+
+  /// Rows the user has corrected, for Settings to count. A row whose slug is
+  /// not in this build is still counted: it is still the user's correction,
+  /// even though nothing shows it until the row comes back.
+  int get correctedCount => _overrides?.count ?? 0;
 
   static List<String> _tokenize(String text) => _tokenPattern
       .allMatches(_fold(text))
@@ -236,20 +260,25 @@ class _BundledFood {
   ///
   /// Values are per 100 g, which is what `mealUnit` says, so a portion picker
   /// offers grams rather than a guess at a serving this table does not have.
-  MealEntity toMealEntity() => MealEntity(
+  MealEntity toMealEntity(BundledFoodOverrideDBO? override) {
+    final names = override == null
+        ? this.names
+        : {...this.names, ...override.names};
+    return MealEntity(
     code: id,
-    name: sortKey,
+    name: names[AppLocale.localeName] ?? names['ru'] ?? sortKey,
     url: null,
     mealQuantity: '100',
     mealUnit: 'g',
     servingQuantity: null,
     servingUnit: null,
     servingSize: null,
+    localImagePath: override?.localImagePath,
     nutriments: MealNutrimentsEntity(
-      energyKcal100: kcal,
-      proteins100: protein,
-      fat100: fat,
-      carbohydrates100: carbs,
+      energyKcal100: override?.kcal ?? kcal,
+      proteins100: override?.protein ?? protein,
+      fat100: override?.fat ?? fat,
+      carbohydrates100: override?.carbs ?? carbs,
       fiber100: null,
       sugars100: null,
       saturatedFat100: null,
@@ -267,5 +296,6 @@ class _BundledFood {
       niacin100: micros['vitaminB3'],
     ),
     source: MealSourceEntity.builtin,
-  );
+    );
+  }
 }

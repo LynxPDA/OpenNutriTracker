@@ -14,6 +14,8 @@ import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_foo
 import 'package:opennutritracker/features/settings/presentation/widgets/food_sources_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
+import '../helpers/test_l10n.dart';
+
 /// Settings → Food sources, as a person sees it.
 ///
 /// Five rows, five switches, each with a subtitle. That is a lot of text to

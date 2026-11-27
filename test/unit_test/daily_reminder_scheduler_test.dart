@@ -147,9 +147,10 @@ void main() {
         {
           'hour': 19,
           'minute': 45,
-          'title': es.notificationsDailyReminderTitle,
-          'body': es.notificationsDailyReminderBody,
-          'channelName': es.notificationsDailyReminderChannelName,
+          'title': lookupS(const Locale('es')).notificationsDailyReminderTitle,
+          'body': lookupS(const Locale('es')).notificationsDailyReminderBody,
+          'channelName':
+              lookupS(const Locale('es')).notificationsDailyReminderChannelName,
         },
       ]);
     });

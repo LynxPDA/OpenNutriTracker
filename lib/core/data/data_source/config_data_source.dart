@@ -285,6 +285,24 @@ class ConfigDataSource {
     await _update((c) => c.showMicronutrients = show);
   }
 
+  Future<void> setConfigShowWaterTracking(bool show) async {
+    await _update((c) => c.showWaterTracking = show);
+  }
+
+  /// The user's own macro split, as fractions of the calorie goal. Passing
+  /// null for a macro leaves the default share in place.
+  Future<void> setConfigMacroGoalPct(
+    double? protein,
+    double? carb,
+    double? fat,
+  ) async {
+    await _update((c) {
+      c.userProteinGoalPct = protein;
+      c.userCarbGoalPct = carb;
+      c.userFatGoalPct = fat;
+    });
+  }
+
   Future<void> setConfigUsesKilojoules(bool usesKilojoules) async {
     await _update((c) => c.usesKilojoules = usesKilojoules);
   }

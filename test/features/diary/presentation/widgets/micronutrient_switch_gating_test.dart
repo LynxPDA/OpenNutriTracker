@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
-import 'package:opennutritracker/core/domain/entity/meal_entity.dart';
-import 'package:opennutritracker/core/domain/entity/meal_nutriments_entity.dart';
-import 'package:opennutritracker/core/domain/entity/meal_source_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -46,7 +45,7 @@ IntakeEntity _intake() => IntakeEntity(
       ),
     );
 
-Widget _diary({required bool showMicronutrients, bool withIntake = true}) {
+Widget _diary({bool withIntake = true}) {
   return _wrap(
     DayInfoWidget(
       selectedDay: DateTime(2026, 11, 24),
@@ -58,18 +57,17 @@ Widget _diary({required bool showMicronutrients, bool withIntake = true}) {
       dinnerIntake: const [],
       snackIntake: const [],
       usesImperialUnits: false,
-      showMicronutrients: showMicronutrients,
-      onDeleteIntake: (_, __) {},
-      onDeleteActivity: (_, __) {},
-      onCopyIntake: (_, __, ___) {},
-      onCopyActivity: (_, __) {},
+      onDeleteIntake: (_, _) {},
+      onDeleteActivity: (_, _) {},
+      onCopyIntake: (_, _, _) {},
+      onCopyActivity: (_, _) {},
     ),
   );
 }
 
 void main() {
-  testWidgets('switch off: no panel, even with intake logged', (tester) async {
-    await tester.pumpWidget(_diary(showMicronutrients: false));
+  testWidgets('no panel when nothing is logged', (tester) async {
+    await tester.pumpWidget(_diary(withIntake: false));
     await tester.pumpAndSettle();
 
     expect(
@@ -80,7 +78,7 @@ void main() {
   });
 
   testWidgets('switch on: the panel is there', (tester) async {
-    await tester.pumpWidget(_diary(showMicronutrients: true));
+    await tester.pumpWidget(_diary());
     await tester.pumpAndSettle();
 
     expect(find.byType(DailyNutrientPanel), findsOneWidget);
@@ -90,7 +88,7 @@ void main() {
     // An empty panel would be a card of zeros for a day the user has not
     // started; the switch does not ask for that.
     await tester.pumpWidget(
-      _diary(showMicronutrients: true, withIntake: false),
+      _diary(withIntake: false),
     );
     await tester.pumpAndSettle();
 

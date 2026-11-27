@@ -84,7 +84,7 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(find.text(l10nEn.foodSourceBundledFacts(42)), findsOneWidget);
+    expect(find.text(l10nEn.foodSourceBundledDescription), findsOneWidget);
     expect(
       find.textContaining('2026-11'),
       findsNothing,

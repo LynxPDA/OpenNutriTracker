@@ -4,6 +4,8 @@ import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_nutriments_dbo.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 
+import '../helpers/hive_test_setup.dart';
+
 /// A diary written before the backend was removed must still open.
 ///
 /// `MealSourceDBO` is written to Hive as a byte, by position: `unknown` 0,
@@ -16,8 +18,23 @@ import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dar
 ///
 /// This test is the guard on that promise. It fails the moment someone
 /// "cleans up" the enum.
+
+/// Writes [obj] into an open box and reads it straight back, which is exactly
+/// what Hive does when a box is flushed and reopened: the bytes go through the
+/// registered adapter, so a renumbered field would decode as the wrong value.
+Future<MealDBO?> _roundTrip(MealDBO obj) async {
+  final box = await Hive.openBox<MealDBO>('legacy_fdc_probe');
+  await box.put('probe', obj);
+  final decoded = box.get('probe');
+  await box.close();
+  return decoded;
+}
+
 void main() {
   group('a pre-removal diary still reads', () {
+    setUp(initHiveInTempDir);
+    tearDown(closeHive);
+
     test('fdc keeps its Hive field number, so old bytes decode', () {
       expect(MealSourceDBO.fdc, isNotNull);
       expect(MealSourceDBO.values, contains(MealSourceDBO.fdc));
@@ -37,7 +54,7 @@ void main() {
       ]);
     });
 
-    test('a stored fdc meal survives a round trip through the adapter', () {
+    test('a stored fdc meal survives a round trip through the adapter', () async {
       final meal = MealDBO(
         code: '12345',
         name: 'Buckwheat, boiled',
@@ -62,10 +79,10 @@ void main() {
         source: MealSourceDBO.fdc,
       );
 
-      final writer = BinaryWriterImpl();
-      meal.write(writer);
-      final reader = BinaryReaderImpl(writer.toBytes(), HiveTypeImpl(0, 'x'));
-      final decoded = MealDBO.read(reader);
+      // Through the public adapter surface: `BinaryWriterImpl` and friends
+      // live under hive_ce's `src/`, which is not importable, and the adapter
+      // is what actually writes the bytes a stored diary holds.
+      final decoded = (await _roundTrip(meal))!;
 
       expect(decoded.source, MealSourceDBO.fdc);
       expect(decoded.name, 'Buckwheat, boiled');

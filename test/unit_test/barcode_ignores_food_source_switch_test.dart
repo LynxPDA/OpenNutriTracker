@@ -9,6 +9,7 @@ import 'package:opennutritracker/features/add_meal/data/repository/products_repo
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/scanner/domain/usecase/search_product_by_barcode_usecase.dart';
+import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 
 /// Settings → Food sources switches the *search* tiers. A scan asks for one
 /// named product, which is a different question — so switching Open Food
@@ -50,7 +51,10 @@ class _FakeProducts implements ProductsRepository {
   int barcodeCalls = 0;
 
   @override
-  Future<MealEntity> getOFFProductByBarcode(String barcode) async {
+  Future<MealEntity> getOFFProductByBarcode(
+    String barcode, {
+    String? knownName,
+  }) async {
     barcodeCalls++;
     return _meal('Scanned oats');
   }
@@ -62,7 +66,7 @@ class _FakeProducts implements ProductsRepository {
 
 class _FakeCustomMeals implements CustomMealDataSource {
   @override
-  List<dynamic> getAllCustomMeals() => const [];
+  List<MealDBO> getAllCustomMeals() => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -71,10 +75,10 @@ class _FakeCustomMeals implements CustomMealDataSource {
 
 class _FakeCache implements RemoteSearchCacheDataSource {
   @override
-  dynamic getDetailedByBarcode(String barcode) => null;
+  MealDBO? getDetailedByBarcode(String barcode) => null;
 
   @override
-  Future<void> cache(dynamic meal) async {}
+  Future<void> cache(MealDBO meal) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

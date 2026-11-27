@@ -10,6 +10,7 @@ import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dar
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_item_card.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 
 /// A corrected base row, as a person sees it.
 ///
@@ -95,9 +96,10 @@ void main() {
             body: Padding(
               padding: const EdgeInsets.all(16),
               child: MealItemCard(
+                day: DateTime(2026, 11, 1),
                 mealEntity: row,
-                selectedUnit: 'g',
-                onTap: () {},
+                addMealType: AddMealType.breakfastType,
+                usesImperialUnits: false,
               ),
             ),
           ),
@@ -159,9 +161,10 @@ void main() {
           body: Padding(
             padding: const EdgeInsets.all(16),
             child: MealItemCard(
+              day: DateTime(2026, 11, 1),
               mealEntity: row,
-              selectedUnit: 'g',
-              onTap: () {},
+              addMealType: AddMealType.breakfastType,
+              usesImperialUnits: false,
             ),
           ),
         ),

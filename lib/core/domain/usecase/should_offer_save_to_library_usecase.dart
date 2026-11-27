@@ -1,5 +1,4 @@
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
-import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/utils/meal_identity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 

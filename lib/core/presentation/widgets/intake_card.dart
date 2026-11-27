@@ -26,6 +26,15 @@ class IntakeCard extends StatelessWidget {
   final Function(BuildContext, IntakeEntity)? onItemLongPressed;
   final Function(BuildContext, IntakeEntity, bool)? onItemTapped;
   final VoidCallback? onShare;
+
+  /// The actions the row can perform on the intake it shows. Each is optional:
+  /// a card built without them (a drag feedback, a preview) gets no menu at
+  /// all rather than one full of items that do nothing.
+  final void Function(IntakeEntity)? onEditAmount;
+  final void Function(IntakeEntity)? onViewFood;
+  final void Function(IntakeEntity)? onMoveIntake;
+  final void Function(IntakeEntity)? onDelete;
+  final void Function(IntakeEntity)? onSaveToLibrary;
   final bool firstListElement;
   final bool usesImperialUnits;
   final DiarySortType? sortType;
@@ -36,6 +45,11 @@ class IntakeCard extends StatelessWidget {
     this.onItemLongPressed,
     this.onItemTapped,
     this.onShare,
+    this.onEditAmount,
+    this.onViewFood,
+    this.onMoveIntake,
+    this.onDelete,
+    this.onSaveToLibrary,
     required this.firstListElement,
     required this.usesImperialUnits,
     this.sortType,
@@ -139,24 +153,54 @@ class IntakeCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (onShare != null)
+                if (_hasMenu)
                   Semantics(
                     identifier: 'intake-item-menu',
                     container: true,
-                    child: PopupMenuButton<void>(
+                    child: PopupMenuButton<_IntakeAction>(
                       icon: Icon(
                         Icons.more_vert_rounded,
                         color: palette.textMuted,
                       ),
                       shape: Dimens.shapeM,
+                      onSelected: (action) => _run(action),
                       itemBuilder: (_) => [
-                        PopupMenuItem<void>(
-                          onTap: onShare,
-                          child: Semantics(
-                            identifier: 'intake-share-food',
-                            child: Text(s.shareFoodLabel),
+                        if (onEditAmount != null)
+                          _item(
+                            _IntakeAction.editAmount,
+                            s.editAmountLabel,
+                            'intake-edit-amount',
                           ),
-                        ),
+                        if (onMoveIntake != null)
+                          _item(
+                            _IntakeAction.moveIntake,
+                            s.copyToAnotherMealLabel,
+                            'intake-move',
+                          ),
+                        if (onViewFood != null)
+                          _item(
+                            _IntakeAction.viewFood,
+                            s.viewFoodLabel,
+                            'intake-view-food',
+                          ),
+                        if (onSaveToLibrary != null)
+                          _item(
+                            _IntakeAction.saveToLibrary,
+                            s.saveIntakeToLibraryLabel,
+                            'intake-save-to-library',
+                          ),
+                        if (onShare != null)
+                          _item(
+                            _IntakeAction.share,
+                            s.shareFoodLabel,
+                            'intake-share-food',
+                          ),
+                        if (onDelete != null)
+                          _item(
+                            _IntakeAction.delete,
+                            s.deleteLabel,
+                            'intake-delete',
+                          ),
                       ],
                     ),
                   ),
@@ -166,6 +210,43 @@ class IntakeCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Whether anything can be done from the menu at all. A card with no
+  /// callbacks is usually a picture of a card — the drag feedback — and an
+  /// ellipsis on it would open onto nothing.
+  bool get _hasMenu =>
+      onEditAmount != null ||
+      onMoveIntake != null ||
+      onViewFood != null ||
+      onSaveToLibrary != null ||
+      onShare != null ||
+      onDelete != null;
+
+  PopupMenuItem<_IntakeAction> _item(
+    _IntakeAction action,
+    String label,
+    String identifier,
+  ) => PopupMenuItem<_IntakeAction>(
+    value: action,
+    child: Semantics(identifier: identifier, child: Text(label)),
+  );
+
+  void _run(_IntakeAction action) {
+    switch (action) {
+      case _IntakeAction.editAmount:
+        onEditAmount?.call(intake);
+      case _IntakeAction.moveIntake:
+        onMoveIntake?.call(intake);
+      case _IntakeAction.viewFood:
+        onViewFood?.call(intake);
+      case _IntakeAction.saveToLibrary:
+        onSaveToLibrary?.call(intake);
+      case _IntakeAction.share:
+        onShare?.call();
+      case _IntakeAction.delete:
+        onDelete?.call(intake);
+    }
   }
 
   void onLongPressedItem(BuildContext context) {
@@ -234,4 +315,15 @@ class _LocalMealImage extends StatelessWidget {
       },
     );
   }
+}
+
+/// The menu on a logged entry, kept in one enum so the item builder and the
+/// handler cannot drift apart.
+enum _IntakeAction {
+  editAmount,
+  moveIntake,
+  viewFood,
+  saveToLibrary,
+  share,
+  delete,
 }

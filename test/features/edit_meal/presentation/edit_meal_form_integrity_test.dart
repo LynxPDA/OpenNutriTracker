@@ -221,9 +221,9 @@ Future<void> _pump(
         onGenerateRoute: (settings) => MaterialPageRoute<void>(
           settings: RouteSettings(
             arguments: EditMealScreenArguments(
+              DateTime(2026, 11, 1),
               meal,
               IntakeTypeEntity.breakfast,
-              DateTime(2026, 11, 1),
               false,
               editOnly: editOnly,
             ),
@@ -261,7 +261,7 @@ void main() {
       await _pump(tester, meal: _builtin);
 
       final perServing = l10nRu.customMealFormSimpleFieldHelper(
-        l10nRu.gGramLabelShort,
+        'g',
       );
       expect(
         find.text(perServing),
@@ -284,7 +284,7 @@ void main() {
         find.bySemanticsIdentifier('edit-meal-barcode-input'),
         findsNothing,
       );
-      expect(find.text(l10nRu.saveForLaterLabel), findsNothing);
+      expect(find.text(l10nRu.recipeSaveForLaterLabel), findsNothing);
     });
 
     testWidgets('offers Reset only once something is overridden', (

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
@@ -11,7 +10,16 @@ import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dar
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/recipes/presentation/bloc/recipes_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/download_sample_csv_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/download_sample_json_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/export_data_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/import_data_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/import_meals_csv_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/import_meals_json_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/import_recipes_csv_usecase.dart';
+import 'package:opennutritracker/features/settings/domain/usecase/import_recipes_json_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/export_import_bloc.dart';
+import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/library_share_dialog.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
@@ -25,8 +33,15 @@ import 'package:opennutritracker/generated/l10n.dart';
 class _SeededBloc extends ExportImportBloc {
   _SeededBloc(ExportImportState seeded)
     : super(
-        _Fake(), _Fake(), _Fake(), _Fake(), _Fake(), _Fake(),
-        _Fake(), _Fake(), _Fake(), _Fake(), _Fake(),
+        _Fake() as ExportDataUsecase,
+        _Fake() as ImportDataUsecase,
+        _Fake() as ImportMealsCsvUsecase,
+        _Fake() as ImportRecipesCsvUsecase,
+        _Fake() as DownloadSampleCsvUsecase,
+        _Fake() as DownloadSampleJsonUsecase,
+        _Fake() as ImportMealsJsonUsecase,
+        _Fake() as ImportRecipesJsonUsecase,
+        _Fake() as SettingsBloc,
       ) {
     emit(seeded);
   }

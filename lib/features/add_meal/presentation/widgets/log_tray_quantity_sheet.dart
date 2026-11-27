@@ -35,20 +35,20 @@ Future<LogTrayQuantityEdit?> showLogTrayQuantitySheet(
   return showModalBottomSheet<LogTrayQuantityEdit>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _LogTrayQuantitySheet(item: item),
+    builder: (_) => LogTrayQuantitySheet(item: item),
   );
 }
 
-class _LogTrayQuantitySheet extends StatefulWidget {
+class LogTrayQuantitySheet extends StatefulWidget {
   final LogTrayItem item;
 
-  const _LogTrayQuantitySheet({required this.item});
+  const LogTrayQuantitySheet({super.key, required this.item});
 
   @override
-  State<_LogTrayQuantitySheet> createState() => _LogTrayQuantitySheetState();
+  State<LogTrayQuantitySheet> createState() => LogTrayQuantitySheetState();
 }
 
-class _LogTrayQuantitySheetState extends State<_LogTrayQuantitySheet> {
+class LogTrayQuantitySheetState extends State<LogTrayQuantitySheet> {
   late final TextEditingController _amountController;
   late String _unit;
 

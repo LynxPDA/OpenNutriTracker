@@ -5,6 +5,7 @@ import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_nutriments_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/recipe_ingredient_dbo.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -136,7 +137,7 @@ void main() {
   });
 }
 
-MealDBO _meal(String name, String source) => MealDBO(
+MealDBO _meal(String name, MealSourceDBO source) => MealDBO(
   code: null,
   name: name,
   brands: null,
@@ -165,15 +166,18 @@ RecipeDBO _recipe(String name, {List<String> ingredients = const []}) =>
     RecipeDBO(
       id: name,
       name: name,
-      ingredients: const [],
-      photoPath: null,
-      brands: null,
-      mealQuantity: '100',
-      mealUnit: 'g',
-      servingQuantity: null,
-      servingUnit: 'g',
-      servingSize: null,
-      nutriments: MealNutrimentsDBO(
+      description: null,
+      ingredients: [
+        for (final i in ingredients)
+          RecipeIngredientDBO(
+            snapshotMeal: _meal(i, MealSourceDBO.custom),
+            amount: 100,
+            unit: 'g',
+            convertedAmountG: 100,
+          ),
+      ],
+      totalWeightG: 100,
+      aggregatedNutrimentsPer100: MealNutrimentsDBO(
         energyKcal100: 100,
         carbohydrates100: 0,
         fat100: 0,
@@ -183,14 +187,19 @@ RecipeDBO _recipe(String name, {List<String> ingredients = const []}) =>
         fiber100: null,
         sodium100: null,
       ),
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+      servingsCount: 1,
+      tags: const [],
+      imagePath: null,
     );
 
 IntakeEntity _intake(MealDBO meal) => IntakeEntity(
-  id: 1,
+  id: '1',
   meal: MealEntity.fromMealDBO(meal),
   amount: 100,
   unit: 'g',
-  intakeType: IntakeTypeEntity.breakfast,
+  type: IntakeTypeEntity.breakfast,
   dateTime: DateTime(2026, 8, 10),
 );
 

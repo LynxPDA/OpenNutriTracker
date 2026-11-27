@@ -133,7 +133,6 @@ flutter:
     # scaled to 144 px WebP (see docs/bundled-foods.md). Built by
     # `just bundled_foods`; the JSON and the photos are both committed.
     - assets/data/bundled_foods.json
-    - assets/images/bundled/
     - assets/icon/ont_logo_square.svg
     - assets/icon/ont_splash_rings.svg
     - assets/icon/ont_splash_spoon.svg

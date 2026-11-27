@@ -33,6 +33,17 @@ class LogTrayItem {
 
   /// Energy for this amount, or 0 when the food carries none.
   double get kcal => amount * (meal.nutriments.energyPerUnit ?? 0);
+
+  /// The same food in a different amount. Only the quantity is replaceable:
+  /// the food itself was chosen by name and stays what it is.
+  LogTrayItem copyWith({double? amount, String? amountLabel}) {
+    return LogTrayItem(
+      meal: meal,
+      unit: unit,
+      amount: amount ?? this.amount,
+      amountLabel: amountLabel ?? this.amountLabel,
+    );
+  }
 }
 
 /// The "To log" list of the add-food screen.
@@ -87,6 +98,14 @@ class LogTray extends ChangeNotifier {
 
   void removeAt(int index) {
     _items.removeAt(index);
+    notifyListeners();
+  }
+
+  /// Puts an edited version of one row in place, keeping its position: the
+  /// user changed the amount of a food already on the list, not its place
+  /// in the order they picked them.
+  void replaceAt(int index, LogTrayItem item) {
+    _items[index] = item;
     notifyListeners();
   }
 

@@ -203,7 +203,7 @@ void main() {
 
     if (update) {
       final card = find.ancestor(
-        of: find.text(S.of(tester.element(find.byType(TrendsPage))).trendsMacrosGramsLabel),
+        of: find.text(S.of(tester.element(find.byType(TrendsPage))).trendsCaloriesLabel),
         matching: find.byType(Card).hitTestable(),
       );
       await expectLater(

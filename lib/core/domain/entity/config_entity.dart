@@ -47,6 +47,9 @@ class ConfigEntity extends Equatable {
   final int notificationMinute;
   final String? selectedLocale;
   final bool showMicronutrients; // #237
+  /// Whether the water chip, Trends water card and Profile water goal row are
+  /// shown. Defaults to true; stored as null on devices that never toggled it.
+  final bool showWaterTracking;
   final bool usesKilojoules; // #177
   final Map<String, int> mealKcalSharesPct; // #150
   final Map<String, int>? diarySortPreferences;
@@ -250,6 +253,7 @@ class ConfigEntity extends Equatable {
     this.notificationMinute = 0,
     this.selectedLocale,
     this.showMicronutrients = false,
+    this.showWaterTracking = true,
     this.usesKilojoules = false,
     this.mealKcalSharesPct = defaultMealKcalSharesPct,
     this.diarySortPreferences,
@@ -353,6 +357,9 @@ class ConfigEntity extends Equatable {
   int get dayStartOffsetTotalMinutes =>
       dayStartOffsetHours * 60 + dayStartOffsetMinutes;
 
+  /// The defaults a device has before anyone opens Settings.
+  factory ConfigEntity.empty() => ConfigEntity.fromConfigDBO(ConfigDBO.empty());
+
   factory ConfigEntity.fromConfigDBO(ConfigDBO dbo) => ConfigEntity(
     dbo.hasAcceptedDisclaimer,
     dbo.hasAcceptedPolicy,
@@ -379,6 +386,7 @@ class ConfigEntity extends Equatable {
     notificationMinute: dbo.notificationMinute ?? 0,
     selectedLocale: dbo.selectedLocale,
     showMicronutrients: dbo.showMicronutrients ?? false,
+    showWaterTracking: dbo.showWaterTracking ?? true,
     usesKilojoules: dbo.usesKilojoules ?? false,
     mealKcalSharesPct:
         _sanitiseShares(dbo.mealKcalSharesPct) ?? defaultMealKcalSharesPct,
@@ -494,6 +502,7 @@ class ConfigEntity extends Equatable {
     notificationMinute,
     selectedLocale,
     showMicronutrients,
+    showWaterTracking,
     usesKilojoules,
     mealKcalSharesPct,
     diarySortPreferences,
