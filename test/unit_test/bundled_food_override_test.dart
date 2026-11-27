@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/data/dbo/bundled_food_override_dbo.dart';
+import 'package:opennutritracker/hive_registrar.g.dart';
 import 'package:opennutritracker/core/data/dbo/intake_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/intake_type_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
@@ -246,6 +247,10 @@ void main() {
       // the generated adapter is the only check that catches it.
       final dir = '.dart_tool/test_override_box';
       Hive.init(dir);
+      // Without an adapter Hive reads the record's class name and refuses to
+      // write it. The field numbers are the contract, and this is the only
+      // test that reads them back the way Hive would.
+      Hive.registerAdapters();
       final box = await Hive.openBox<BundledFoodOverrideDBO>('override_test');
       addTearDown(() async {
         await box.close();

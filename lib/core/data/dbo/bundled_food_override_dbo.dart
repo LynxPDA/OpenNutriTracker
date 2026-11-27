@@ -1,5 +1,6 @@
 import 'package:hive_ce/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:opennutritracker/core/l10n/shipped_locales.dart';
 
 part 'bundled_food_override_dbo.g.dart';
 
@@ -89,16 +90,22 @@ class BundledFoodOverrideDBO extends HiveObject {
   String nameFor(String locale, String fallback) {
     final corrected = names[locale];
     if (corrected != null && corrected.trim().isNotEmpty) return corrected;
-    if (locale != 'ru') {
-      final russian = names['ru'];
-      if (russian != null && russian.trim().isNotEmpty && names.length == 1) {
-        // The user corrected only the row's canonical name, and this locale
-        // has none of its own — show the correction rather than a stale
-        // asset name in a language the user does not read.
-        return russian;
-      }
-    }
-    return fallback;
+
+    // A correction to the row's canonical name (Russian, the table's own
+    // language) is a correction to the food, not to one translation of it:
+    // the user typed "Гречка зелёная" because "Гречка" was wrong, not because
+    // the Russian string alone was. So a language the app ships inherits it
+    // rather than showing a stale name the user just contradicted.
+    //
+    // A language the app does not ship is a different case. Its fallback is
+    // not something the user reads in this app — it is what a caller outside
+    // `shippedLocales` passed, and standing in the Russian correction would
+    // claim a translation that does not exist.
+    if (!shippedLocales.containsKey(locale)) return fallback;
+
+    final russian = names['ru'];
+    if (russian == null || russian.trim().isEmpty) return fallback;
+    return russian;
   }
 
   BundledFoodOverrideDBO copyWith({
