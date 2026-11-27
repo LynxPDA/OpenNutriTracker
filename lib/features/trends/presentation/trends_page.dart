@@ -11,6 +11,7 @@ import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/goal_progress_bar.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/calc/line_decimation.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
@@ -289,6 +290,34 @@ class _WeekDeltaChip extends StatelessWidget {
   }
 }
 
+/// Points a Trends line may carry into the plot.
+///
+/// "All" resolves to the whole span of the data — up to 3650 days — while the
+/// chart is ~350 px wide, so a long window spends whole days on a fraction of
+/// a pixel: the line thickens into a band and fl_chart builds thousands of
+/// Bézier segments per frame. 120 is the budget the weight chart already uses
+/// and is still four or five points per drawn centimetre.
+const int _maxTrendPoints = 120;
+
+/// [spots] thinned for the plot, keeping the first and last x.
+///
+/// Calorie, water and macro series repeat weekly, so they go through
+/// `decimateLineMean`: a min/max rule would keep each bucket's peak *and*
+/// trough and draw the seven-day rhythm as a comb. The y scale must still be
+/// built from the *unthinned* series — an averaged bucket sits below the
+/// window's real peak, and a scale derived from it would clip the peak off the
+/// top of the card.
+List<FlSpot> _thinForPlot(List<FlSpot> spots) {
+  if (spots.length <= _maxTrendPoints) return spots;
+  return [
+    for (final p in decimateLineMean(
+      [for (final s in spots) (x: s.x, y: s.y)],
+      maxPoints: _maxTrendPoints,
+    ))
+      FlSpot(p.x, p.y),
+  ];
+}
+
 class _CaloriesTrendCard extends StatelessWidget {
   final List<TrackedDayEntity> days;
   final int rangeDays;
@@ -325,6 +354,8 @@ class _CaloriesTrendCard extends StatelessWidget {
     final avgGoal = goals.isEmpty
         ? 0.0
         : goals.reduce((a, b) => a + b) / goals.length;
+    // The scale is built from the untinned series: a decimated bucket averages
+    // its days, so an outlying day would fall off the top of the card.
     final maxTracked = spots.fold<double>(0, (m, s) => s.y > m ? s.y : m);
     final maxY =
         [maxTracked, avgGoal].reduce((a, b) => a > b ? a : b) * 1.15 + 1;
@@ -376,7 +407,7 @@ class _CaloriesTrendCard extends StatelessWidget {
                         ),
                   lineBarsData: [
                     LineChartBarData(
-                      spots: spots,
+                      spots: _thinForPlot(spots),
                       isCurved: true,
                       preventCurveOverShooting: true,
                       color: accent,
@@ -440,6 +471,7 @@ class _WaterTrendCard extends StatelessWidget {
     // whole window made one day of water read as almost nothing.
     final avgMl = loggedDays == 0 ? 0 : (sum / loggedDays).round();
     final goal = _toUnit(goalMl);
+    // Untinned, for the reason the calorie card gives.
     final maxWater = spots.fold<double>(0, (m, s) => s.y > m ? s.y : m);
     final maxY = [maxWater, goal].reduce((a, b) => a > b ? a : b) * 1.15 + 1;
 
@@ -514,7 +546,7 @@ class _WaterTrendCard extends StatelessWidget {
                         ),
                   lineBarsData: [
                     LineChartBarData(
-                      spots: spots,
+                      spots: _thinForPlot(spots),
                       isCurved: true,
                       preventCurveOverShooting: true,
                       color: color,
@@ -577,6 +609,7 @@ class _MacrosTrendChartCard extends StatelessWidget {
       protein.add(FlSpot(x, d?.proteinTracked ?? 0));
     }
 
+    // Untinned, for the reason the calorie card gives.
     final maxTracked = [
       ...carbs,
       ...fat,
@@ -586,9 +619,9 @@ class _MacrosTrendChartCard extends StatelessWidget {
     // divides by; one gram keeps the axis valid and the lines flat on it.
     final maxY = maxTracked * 1.15 + 1;
 
-    LineChartBarData bar(List<FlSpot> spots, Color color) =>
+    LineChartBarData bar(List<FlSpot> series, Color color) =>
         LineChartBarData(
-          spots: spots,
+          spots: _thinForPlot(series),
           isCurved: true,
           preventCurveOverShooting: true,
           color: color,
