@@ -96,14 +96,15 @@ void main() {
   testWidgets('the energy updates as the amount is typed', (tester) async {
     await _open(tester);
 
-    // 370 kcal per 100 g: 100 g is 370, 200 g is 740.
-    expect(find.textContaining('469'), findsOneWidget);
+    // 370 kcal per 100 g: 127 g is 469.9, shown rounded to 470. The sheet
+    // reads as a label, so a logged amount of 127 g must not print 469.9.
+    expect(find.textContaining('470'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, '200');
     await tester.pumpAndSettle();
 
     expect(find.textContaining('740'), findsOneWidget);
-    expect(find.textContaining('469'), findsNothing);
+    expect(find.textContaining('470'), findsNothing);
   });
 
   testWidgets('the macros follow the amount too', (tester) async {

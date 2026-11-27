@@ -185,17 +185,10 @@ void main() {
           ],
           supportedLocales: S.supportedLocales,
           locale: const Locale('ru'),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: Builder(
-                builder: (context) {
-                  // Reuse the page and scroll to the macro card, so this frame
-                  // is the real card rather than a copy that can drift.
-                  return const TrendsPage();
-                },
-              ),
-            ),
-          ),
+          // The page scrolls itself. Wrapping it in another scroll view asks
+          // it to measure a lazy list at unbounded height, which it cannot do
+          // — the frame never got drawn, let alone compared.
+          home: const Scaffold(body: TrendsPage()),
         ),
       ),
     );

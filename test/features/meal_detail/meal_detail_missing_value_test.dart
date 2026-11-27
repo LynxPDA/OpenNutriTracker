@@ -148,7 +148,9 @@ void main() {
     );
     expect(inTable(find.text(missingNutrientPlaceholder)), findsOneWidget);
     expect(find.textContaining('0.0 g'), findsNothing);
-    expect(inTable(find.text('0.0g')), findsNothing);
+    // Both the summary and the table write the unit after a space
+    // ("0.0 g"); a real zero has to be absent in that form.
+    expect(inTable(find.text('0.0 g')), findsNothing);
 
     expect(find.textContaining(l10nEn.missingProductInfo), findsOneWidget);
     expect(
@@ -161,7 +163,7 @@ void main() {
     await pumpMealDetail(tester, _driedApple(fat100: 0));
 
     expect(inSummary(l10nEn.fatLabel, find.text('0.0 g')), findsOneWidget);
-    expect(inTable(find.text('0.0g')), findsOneWidget);
+    expect(inTable(find.text('0.0 g')), findsOneWidget);
     expect(find.text(missingNutrientPlaceholder), findsNothing);
 
     expect(find.textContaining(l10nEn.missingProductInfo), findsNothing);
