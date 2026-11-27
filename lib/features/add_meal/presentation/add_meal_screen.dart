@@ -242,14 +242,26 @@ class _AddMealScreenState extends State<AddMealScreen> {
                           onBarcodePressed: null,
                         ),
                         const SizedBox(height: Dimens.spacing12),
-                        AddFoodMethodTiles(
-                          onBarcodePressed: _onBarcodeIconPressed,
-                          onSnapMealPressed: () =>
-                              _openBulkAdd(startWithPhoto: true),
-                          onDescribePressed: () =>
-                              setState(() => _describeOpen = !_describeOpen),
-                          describeOpen: _describeOpen,
-                          showAi: !_aiHidden,
+                        // While a search is running the tiles are noise: the
+                        // user has already chosen "type a name", and the three
+                        // entry methods above the results only push the
+                        // results themselves off a 844 dp screen. They come
+                        // back when the field is cleared.
+                        ValueListenableBuilder<String>(
+                          valueListenable: _searchStringListener,
+                          builder: (context, query, _) =>
+                              query.trim().isEmpty
+                              ? AddFoodMethodTiles(
+                                  onBarcodePressed: _onBarcodeIconPressed,
+                                  onSnapMealPressed: () =>
+                                      _openBulkAdd(startWithPhoto: true),
+                                  onDescribePressed: () => setState(
+                                    () => _describeOpen = !_describeOpen,
+                                  ),
+                                  describeOpen: _describeOpen,
+                                  showAi: !_aiHidden,
+                                )
+                              : const SizedBox.shrink(),
                         ),
                         if (_describeOpen) ...[
                           const SizedBox(height: Dimens.spacing12),
@@ -467,24 +479,39 @@ class _AddMealScreenState extends State<AddMealScreen> {
         onSelected: (_) => _selectSource(source),
       ),
     );
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            chip(_SearchSource.recent, S.of(context).recentlyAddedLabel),
-            Semantics(
-              identifier: 'add-meal-source-favourites',
-              child: chip(
-                _SearchSource.favourites,
-                S.of(context).favouritesLabel,
+    // The strip scrolls horizontally and the last chip used to be cut
+    // mid-word with nothing to say it continued. The fade is the cue; it is
+    // drawn over the padding the strip already has, so no chip loses a letter
+    // to it.
+    return ShaderMask(
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0.0, 0.88, 1.0],
+      ).createShader(bounds),
+      blendMode: BlendMode.dstIn,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              chip(_SearchSource.recent, S.of(context).recentlyAddedLabel),
+              Semantics(
+                identifier: 'add-meal-source-favourites',
+                child: chip(
+                  _SearchSource.favourites,
+                  S.of(context).favouritesLabel,
+                ),
               ),
-            ),
-            chip(_SearchSource.all, S.of(context).allItemsLabel),
-            chip(_SearchSource.products, S.of(context).searchProductsPage),
-            chip(_SearchSource.food, S.of(context).searchFoodPage),
-          ],
+              chip(_SearchSource.all, S.of(context).allItemsLabel),
+              chip(_SearchSource.products, S.of(context).searchProductsPage),
+              chip(_SearchSource.food, S.of(context).searchFoodPage),
+              // Room for the fade to fall on nothing.
+              const SizedBox(width: Dimens.spacing24),
+            ],
+          ),
         ),
       ),
     );

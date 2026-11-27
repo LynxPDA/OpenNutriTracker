@@ -25,8 +25,12 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   static const _logoSize = 168.0;
-  static const _startDelay = Duration(milliseconds: 350);
-  static const _spinDuration = Duration(milliseconds: 1700);
+  // Hive and initLocator() have already finished by the time `runApp()`
+  // runs, so this screen holds the launch for no functional reason. It used
+  // to hold it for 350 ms + 1700 ms = 2.05 s on every cold start; the beat is
+  // now one frame's worth of nothing and the spin short enough that the whole
+  // screen is gone inside 250 ms.
+  static const _spinDuration = Duration(milliseconds: 180);
 
   late final AnimationController _controller;
   late final Animation<double> _spin;
@@ -48,16 +52,17 @@ class _SplashScreenState extends State<SplashScreen>
       if (status == AnimationStatus.completed) _goNext();
     });
 
-    // Honour the OS "reduce motion" setting: skip the spin and move on.
+    // Honour the OS "reduce motion" setting: no beat, no spin, no wait.
     final reduceMotion = WidgetsBinding.instance.platformDispatcher
         .accessibilityFeatures.disableAnimations;
     if (reduceMotion) {
-      _startTimer = Timer(const Duration(milliseconds: 600), _goNext);
+      // A zero-length timer rather than a post-frame callback: the latter
+      // needs a pumped frame, and this screen may never paint one.
+      _startTimer = Timer(Duration.zero, _goNext);
     } else {
-      // A short beat on the upright logo before the spin begins.
-      _startTimer = Timer(_startDelay, () {
-        if (mounted) _controller.forward();
-      });
+      // No beat before the spin: the logo is already upright and the app is
+      // already built, so the only thing a pause adds is a held breath.
+      _controller.forward();
     }
   }
 
@@ -92,8 +97,17 @@ class _SplashScreenState extends State<SplashScreen>
           child: Stack(
             alignment: Alignment.center,
             children: [
-              SvgPicture.asset('assets/icon/ont_splash_rings.svg',
-                  width: _logoSize, height: _logoSize),
+              // The SVG carried a hardcoded neon green that clashed with
+              // AppPalette's own green and ignored the user's accent colour.
+              SvgPicture.asset(
+                'assets/icon/ont_splash_rings.svg',
+                width: _logoSize,
+                height: _logoSize,
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.primary,
+                  BlendMode.srcIn,
+                ),
+              ),
               RotationTransition(
                 turns: _spin,
                 child: SvgPicture.asset(
