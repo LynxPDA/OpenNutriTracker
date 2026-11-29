@@ -37,6 +37,27 @@ class MealNutrimentsEntity extends Equatable {
   final double? vitaminB12100; // µg
   final double? niacin100; // mg (B3)
 
+  // The rest of the table. Kept in the order the panel lists them, not the
+  // order they were added to the schema.
+  final double? vitaminB1100;
+  final double? vitaminB2100;
+  final double? vitaminB5100;
+  final double? vitaminE100;
+  final double? vitaminK100;
+  final double? folate100;
+  final double? biotin100;
+  final double? choline100;
+  final double? copper100;
+  final double? manganese100;
+  final double? selenium100;
+  final double? iodine100;
+  final double? chromium100;
+  final double? molybdenum100;
+  final double? fluoride100;
+  final double? omega3100;
+  final double? omega6100;
+  final double? alcohol100;
+
   double? get energyPerUnit => _getValuePerUnit(energyKcal100);
 
   double? get carbohydratesPerUnit => _getValuePerUnit(carbohydrates100);
@@ -64,7 +85,25 @@ class MealNutrimentsEntity extends Equatable {
       vitaminD100 != null ||
       vitaminB6100 != null ||
       vitaminB12100 != null ||
-      niacin100 != null;
+      niacin100 != null ||
+      vitaminB1100 != null ||
+      vitaminB2100 != null ||
+      vitaminB5100 != null ||
+      vitaminE100 != null ||
+      vitaminK100 != null ||
+      folate100 != null ||
+      biotin100 != null ||
+      choline100 != null ||
+      copper100 != null ||
+      manganese100 != null ||
+      selenium100 != null ||
+      iodine100 != null ||
+      chromium100 != null ||
+      molybdenum100 != null ||
+      fluoride100 != null ||
+      omega3100 != null ||
+      omega6100 != null ||
+      alcohol100 != null;
 
   const MealNutrimentsEntity({
     required this.energyKcal100,
@@ -91,6 +130,24 @@ class MealNutrimentsEntity extends Equatable {
     this.vitaminB6100,
     this.vitaminB12100,
     this.niacin100,
+    this.vitaminB1100,
+    this.vitaminB2100,
+    this.vitaminB5100,
+    this.vitaminE100,
+    this.vitaminK100,
+    this.folate100,
+    this.biotin100,
+    this.choline100,
+    this.copper100,
+    this.manganese100,
+    this.selenium100,
+    this.iodine100,
+    this.chromium100,
+    this.molybdenum100,
+    this.fluoride100,
+    this.omega3100,
+    this.omega6100,
+    this.alcohol100,
   });
 
   factory MealNutrimentsEntity.empty() => const MealNutrimentsEntity(
@@ -137,6 +194,24 @@ class MealNutrimentsEntity extends Equatable {
       vitaminB6100: finite(nutriments.vitaminB6100),
       vitaminB12100: finite(nutriments.vitaminB12100),
       niacin100: finite(nutriments.niacin100),
+      vitaminB1100: finite(nutriments.vitaminB1100),
+      vitaminB2100: finite(nutriments.vitaminB2100),
+      vitaminB5100: finite(nutriments.vitaminB5100),
+      vitaminE100: finite(nutriments.vitaminE100),
+      vitaminK100: finite(nutriments.vitaminK100),
+      folate100: finite(nutriments.folate100),
+      biotin100: finite(nutriments.biotin100),
+      choline100: finite(nutriments.choline100),
+      copper100: finite(nutriments.copper100),
+      manganese100: finite(nutriments.manganese100),
+      selenium100: finite(nutriments.selenium100),
+      iodine100: finite(nutriments.iodine100),
+      chromium100: finite(nutriments.chromium100),
+      molybdenum100: finite(nutriments.molybdenum100),
+      fluoride100: finite(nutriments.fluoride100),
+      omega3100: finite(nutriments.omega3100),
+      omega6100: finite(nutriments.omega6100),
+      alcohol100: finite(nutriments.alcohol100),
     );
   }
 

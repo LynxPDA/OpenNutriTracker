@@ -243,22 +243,29 @@ void main() {
   });
 
   group('NutrientPanelKeys', () {
-    test('exposes all ten nutrient identifiers', () {
-      expect(NutrientPanelKeys.all, hasLength(10));
+    test('exposes the ten original identifiers, and more', () {
+      // The first ten are what shipped; the rest arrived when the bundled
+      // table started carrying the full nutrient set. Order matters: `all`
+      // builds the Settings visibility list, so moving an identifier
+      // reorders a user's screen.
+      final original = <String>{
+        NutrientPanelKeys.fiber,
+        NutrientPanelKeys.sodium,
+        NutrientPanelKeys.saturatedFat,
+        NutrientPanelKeys.sugar,
+        NutrientPanelKeys.calcium,
+        NutrientPanelKeys.iron,
+        NutrientPanelKeys.potassium,
+        NutrientPanelKeys.vitaminD,
+        NutrientPanelKeys.vitaminB12,
+        NutrientPanelKeys.magnesium,
+      };
+      expect(NutrientPanelKeys.all.take(10).toSet(), equals(original));
+      expect(NutrientPanelKeys.all.length, greaterThan(10));
+      // A duplicate id would draw one nutrient twice and hide another.
       expect(
         NutrientPanelKeys.all.toSet(),
-        equals(<String>{
-          NutrientPanelKeys.fiber,
-          NutrientPanelKeys.sodium,
-          NutrientPanelKeys.saturatedFat,
-          NutrientPanelKeys.sugar,
-          NutrientPanelKeys.calcium,
-          NutrientPanelKeys.iron,
-          NutrientPanelKeys.potassium,
-          NutrientPanelKeys.vitaminD,
-          NutrientPanelKeys.vitaminB12,
-          NutrientPanelKeys.magnesium,
-        }),
+        hasLength(NutrientPanelKeys.all.length),
       );
     });
   });

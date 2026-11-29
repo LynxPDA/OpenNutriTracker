@@ -14,10 +14,18 @@
       }
     }
   },
+  "biotinLabel": "biotina",
+  "cholineLabel": "colina",
+  "chromiumLabel": "cromo",
+  "copperLabel": "cobre",
+  "fluorideLabel": "fluoruro",
+  "folateLabel": "folato (b9)",
   "foodSourcesAlwaysEnabledLabel": "Siempre activado",
   "foodSourceOffDescription": "Open Food Facts: escaneo de código de barras y búsqueda por texto",
   "foodSourcesHelpText": "Los resultados de búsqueda provienen de estas bases de datos de alimentos. Open Food Facts se usa para la búsqueda de productos y códigos de barras y está siempre activado.",
+  "iodineLabel": "yodo",
   "machineTranslatedNameHint": "Nombre traducido automáticamente",
+  "manganeseLabel": "manganeso",
   "measureUnitBar": "{count, plural, one{barra} other{barras}}",
   "@measureUnitBar": {
     "placeholders": {
@@ -114,6 +122,8 @@
       }
     }
   },
+  "molybdenumLabel": "molibdeno",
+  "seleniumLabel": "selenio",
   "settingsFoodSourcesLabel": "Bases de datos de alimentos",
   "settingsFoodSourcesSubtitle": "Elige de dónde provienen los resultados de la búsqueda de alimentos",
   "onboardingOtherOptionsLabel": "Otras opciones",
@@ -365,6 +375,11 @@
   "homeDemoBannerConfirmAction": "Continuar",
   "trendsDailyAverageLabel": "Media diaria",
   "trendsLabel": "Tendencia",
+  "vitaminB1Label": "vitamina b1",
+  "vitaminB2Label": "vitamina b2",
+  "vitaminB5Label": "vitamina b5",
+  "vitaminELabel": "vitamina e",
+  "vitaminKLabel": "vitamina k",
   "youLabel": "Tú",
   "trendsCaloriesLabel": "Calorías",
   "trendsDaysOnTrack": "días logrados esta semana",

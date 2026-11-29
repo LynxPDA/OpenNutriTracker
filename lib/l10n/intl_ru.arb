@@ -14,10 +14,18 @@
       }
     }
   },
+  "biotinLabel": "биотин",
+  "cholineLabel": "холин",
+  "chromiumLabel": "хром",
+  "copperLabel": "медь",
+  "fluorideLabel": "фтор",
+  "folateLabel": "фолат (B9)",
   "foodSourcesAlwaysEnabledLabel": "Всегда включено",
   "foodSourceOffDescription": "Open Food Facts: сканирование штрихкода и поиск по названию",
   "foodSourcesHelpText": "Результаты поиска приходят из этих баз продуктов. Open Food Facts обеспечивает поиск товаров и по штрихкоду и всегда включён.",
+  "iodineLabel": "йод",
   "machineTranslatedNameHint": "Название переведено автоматически",
+  "manganeseLabel": "марганец",
   "measureUnitBar": "{count, plural, one{батончик} few{батончика} many{батончиков} other{батончика}}",
   "@measureUnitBar": {
     "placeholders": {
@@ -114,6 +122,8 @@
       }
     }
   },
+  "molybdenumLabel": "молибден",
+  "seleniumLabel": "селен",
   "settingsFoodSourcesLabel": "Базы продуктов",
   "settingsFoodSourcesSubtitle": "Выберите, откуда берутся результаты поиска продуктов",
   "onboardingOtherOptionsLabel": "Другие настройки",
@@ -383,6 +393,11 @@
   "trendsDailyAverageLabel": "Среднее в день",
   "trendsMacrosLabel": "БЖУ",
   "trendsLabel": "Тенденции",
+  "vitaminB1Label": "витамин B1",
+  "vitaminB2Label": "витамин B2",
+  "vitaminB5Label": "витамин B5",
+  "vitaminELabel": "витамин E",
+  "vitaminKLabel": "витамин K",
   "youLabel": "Вы",
   "trendsCaloriesLabel": "Калории",
   "trendsDaysOnTrack": "дней в норме на этой неделе",

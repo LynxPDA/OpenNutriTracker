@@ -241,6 +241,12 @@
       }
     }
   },
+  "biotinLabel": "biotin",
+  "cholineLabel": "choline",
+  "chromiumLabel": "chromium",
+  "copperLabel": "copper",
+  "fluorideLabel": "fluoride",
+  "folateLabel": "folate (B9)",
   "foodSourcesHelpText": "Search results come from these sources. Your own products, recipes and diary are on this device; Open Food Facts is online and powers the product and barcode search.",
   "@foodSourcesHelpText": {
     "description": "Intro line on Settings → Food sources. Names what the list below controls and where each kind of source lives (device vs online)."
@@ -280,7 +286,9 @@
   },
   "foodSourcesAlwaysEnabledLabel": "Always enabled",
   "foodSourceOffDescription": "Open Food Facts: barcode scan and text search",
+  "iodineLabel": "iodine",
   "machineTranslatedNameHint": "Name translated automatically",
+  "manganeseLabel": "manganese",
   "measureUnitBar": "{count, plural, one{bar} other{bars}}",
   "@measureUnitBar": {
     "placeholders": {
@@ -377,6 +385,8 @@
       }
     }
   },
+  "molybdenumLabel": "molybdenum",
+  "seleniumLabel": "selenium",
   "settingsFoodSourcesLabel": "Food databases",
   "settingsFoodSourcesSubtitle": "Choose where food search results come from",
   "onboardingOtherOptionsLabel": "Other options",
@@ -693,6 +703,11 @@
     "description": "Heading of the Trends chart plotting daily carbs, fat and protein."
   },
   "trendsLabel": "Trends",
+  "vitaminB1Label": "vitamin B1",
+  "vitaminB2Label": "vitamin B2",
+  "vitaminB5Label": "vitamin B5",
+  "vitaminELabel": "vitamin E",
+  "vitaminKLabel": "vitamin K",
   "youLabel": "You",
   "trendsCaloriesLabel": "Calories",
   "trendsDaysOnTrack": "days on track this week",

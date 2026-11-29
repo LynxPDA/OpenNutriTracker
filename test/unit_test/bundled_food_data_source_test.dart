@@ -155,5 +155,24 @@ void main() {
       expect(n.cholesterol100, isNull);
       expect(n.vitaminD100, isNull);
     });
+
+    // The table carries 35 nutrients per row and the entity used to expose
+    // 17: the rest reached the asset and stopped there, so a food with
+    // copper in the JSON showed nothing in the diary.
+    test('a mineral beyond the original seventeen reaches the entity', () {
+      // A sheep's liver carries both copper and thiamine in the asset; an
+      // empty query returns nothing on purpose (it is not a search).
+      final food = source.search('баранья').firstWhere(
+        (f) => (f.name?.contains('печень') ?? false),
+      );
+      expect(food.nutriments.copper100, greaterThan(0));
+    });
+
+    test('a B vitamin beyond niacin reaches the entity', () {
+      final food = source.search('баранья').firstWhere(
+        (f) => (f.name?.contains('печень') ?? false),
+      );
+      expect(food.nutriments.vitaminB1100, greaterThan(0));
+    });
   });
 }

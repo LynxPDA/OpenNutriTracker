@@ -59,6 +59,64 @@ class MealNutrimentsDBO extends HiveObject {
   @HiveField(23)
   final double? niacin100; // mg (B3)
 
+  // The rest of the table's nutrients. Appended after 23 rather than slotted
+  // next to their group: a Hive field number is permanent, and renumbering
+  // one makes every stored intake unreadable.
+  /// B1, in mg per 100 g.
+  @HiveField(24)
+  final double? vitaminB1100;
+  /// B2, in mg per 100 g.
+  @HiveField(25)
+  final double? vitaminB2100;
+  /// B5, in mg per 100 g.
+  @HiveField(26)
+  final double? vitaminB5100;
+  /// E, in mg per 100 g.
+  @HiveField(27)
+  final double? vitaminE100;
+  /// K, in µg per 100 g.
+  @HiveField(28)
+  final double? vitaminK100;
+  /// B9, in µg per 100 g.
+  @HiveField(29)
+  final double? folate100;
+  /// B7, in µg per 100 g.
+  @HiveField(30)
+  final double? biotin100;
+  /// choline, in mg per 100 g.
+  @HiveField(31)
+  final double? choline100;
+  /// copper, in µg per 100 g.
+  @HiveField(32)
+  final double? copper100;
+  /// manganese, in mg per 100 g.
+  @HiveField(33)
+  final double? manganese100;
+  /// selenium, in µg per 100 g.
+  @HiveField(34)
+  final double? selenium100;
+  /// iodine, in µg per 100 g.
+  @HiveField(35)
+  final double? iodine100;
+  /// chromium, in µg per 100 g.
+  @HiveField(36)
+  final double? chromium100;
+  /// molybdenum, in µg per 100 g.
+  @HiveField(37)
+  final double? molybdenum100;
+  /// fluoride, in µg per 100 g.
+  @HiveField(38)
+  final double? fluoride100;
+  /// omega-3, in g per 100 g.
+  @HiveField(39)
+  final double? omega3100;
+  /// omega-6, in g per 100 g.
+  @HiveField(40)
+  final double? omega6100;
+  /// ethanol, in g per 100 g.
+  @HiveField(41)
+  final double? alcohol100;
+
   MealNutrimentsDBO({
     required this.energyKcal100,
     required this.carbohydrates100,
@@ -84,6 +142,24 @@ class MealNutrimentsDBO extends HiveObject {
     this.vitaminB6100,
     this.vitaminB12100,
     this.niacin100,
+    this.vitaminB1100,
+    this.vitaminB2100,
+    this.vitaminB5100,
+    this.vitaminE100,
+    this.vitaminK100,
+    this.folate100,
+    this.biotin100,
+    this.choline100,
+    this.copper100,
+    this.manganese100,
+    this.selenium100,
+    this.iodine100,
+    this.chromium100,
+    this.molybdenum100,
+    this.fluoride100,
+    this.omega3100,
+    this.omega6100,
+    this.alcohol100,
   });
 
   factory MealNutrimentsDBO.fromProductNutrimentsEntity(

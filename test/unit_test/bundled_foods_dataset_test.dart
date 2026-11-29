@@ -131,6 +131,68 @@ void main() {
     }
   });
 
+  // A micronutrient that contradicts the macro it is part of cannot be right:
+  // 4.66 g of saturated fat cannot sit inside 4.5 g of total fat, and a juice
+  // cannot hold 13 g of sugar inside 8.1 g of carbohydrate. Both of those
+  // shipped at once, from copying a value out of a table that measured the
+  // same food differently. The threshold is a tolerance, not exactness — a
+  // source rounds, and a row that sums to 100.4 is not a defect.
+  test('no nutrient contradicts the macro it belongs to', () {
+    double? value(Map<String, dynamic> f, String k) {
+      final v = f[k];
+      return v is num ? v.toDouble() : null;
+    }
+
+    for (final food in foods) {
+      final id = food['id'];
+      final fat = value(food, 'fat');
+      final carbs = value(food, 'carbs');
+      final sugar = value(food, 'sugars');
+      final saturated = value(food, 'saturatedFat');
+      final mono = value(food, 'monounsaturatedFat') ?? 0;
+      final poly = value(food, 'polyunsaturatedFat') ?? 0;
+      final fibre = value(food, 'fiber');
+      final cholesterol = value(food, 'cholesterol');
+
+      if (fat != null && saturated != null) {
+        expect(
+          saturated,
+          lessThanOrEqualTo(fat * 1.15 + 0.5),
+          reason: '$id: $saturated g saturated fat inside $fat g of fat',
+        );
+      }
+      if (fat != null && (mono + poly) > 0) {
+        expect(
+          mono + poly,
+          lessThanOrEqualTo(fat * 1.2 + 0.5),
+          reason: '$id: ${mono + poly} g of mono and poly fat inside $fat g',
+        );
+      }
+      if (carbs != null && sugar != null) {
+        expect(
+          sugar,
+          lessThanOrEqualTo(carbs * 1.15 + 0.5),
+          reason: '$id: $sugar g of sugar inside $carbs g of carbohydrate',
+        );
+      }
+      if (carbs != null && fibre != null) {
+        expect(
+          fibre,
+          lessThanOrEqualTo(carbs * 1.15 + 0.5),
+          reason: '$id: $fibre g of fibre inside $carbs g of carbohydrate',
+        );
+      }
+      // Cholesterol is carried in fat. A row with none cannot hold 48 mg.
+      if (fat != null && cholesterol != null && fat == 0) {
+        expect(
+          cholesterol,
+          lessThanOrEqualTo(20),
+          reason: '$id: $cholesterol mg of cholesterol in a fat-free row',
+        );
+      }
+    }
+  });
+
   test('energy agrees with the macros', () {
     for (final food in foods) {
       final kcal = (food['kcal'] as num).toDouble();
