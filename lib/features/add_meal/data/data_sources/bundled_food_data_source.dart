@@ -37,8 +37,10 @@ class BundledFoodDataSource {
   /// throwing, and the next keystroke picks the corrections up.
   final BundledFoodOverrideDataSource? _overrides;
 
-  BundledFoodDataSource(this._bundle, {BundledFoodOverrideDataSource? overrides})
-    : _overrides = overrides;
+  BundledFoodDataSource(
+    this._bundle, {
+    BundledFoodOverrideDataSource? overrides,
+  }) : _overrides = overrides;
 
   /// Null until [load] finishes. A search before that returns no rows rather
   /// than blocking the first frame; the caller retries on the next keystroke.
@@ -179,10 +181,8 @@ class BundledFoodDataSource {
   /// even though nothing shows it until the row comes back.
   int get correctedCount => _overrides?.count ?? 0;
 
-  static List<String> _tokenize(String text) => _tokenPattern
-      .allMatches(_fold(text))
-      .map((m) => m.group(0)!)
-      .toList();
+  static List<String> _tokenize(String text) =>
+      _tokenPattern.allMatches(_fold(text)).map((m) => m.group(0)!).toList();
 
   static String _fold(String text) =>
       text.toLowerCase().replaceAll('ё', 'е').trim();
@@ -278,42 +278,42 @@ class _BundledFood {
         ? this.names
         : {...this.names, ...override.names};
     return MealEntity(
-    code: id,
-    name: names[AppLocale.localeName] ?? names['ru'] ?? sortKey,
-    url: null,
-    mealQuantity: '100',
-    mealUnit: 'g',
-    servingQuantity: null,
-    servingUnit: null,
-    servingSize: null,
-    localImagePath: override?.localImagePath,
-    namesInOtherLanguages: names,
-    nutriments: MealNutrimentsEntity(
-      energyKcal100: override?.kcal ?? kcal,
-      proteins100: override?.protein ?? protein,
-      fat100: override?.fat ?? fat,
-      carbohydrates100: override?.carbs ?? carbs,
-      fiber100: micros['fiber'],
-      sugars100: micros['sugars'],
-      saturatedFat100: micros['saturatedFat'],
-      monounsaturatedFat100: micros['monounsaturatedFat'],
-      polyunsaturatedFat100: micros['polyunsaturatedFat'],
-      cholesterol100: micros['cholesterol'],
-      sodium100: micros['sodium'],
-      potassium100: micros['potassium'],
-      magnesium100: micros['magnesium'],
-      calcium100: micros['calcium'],
-      iron100: micros['iron'],
-      zinc100: micros['zinc'],
-      phosphorus100: micros['phosphorus'],
-      vitaminA100: micros['vitaminA'],
-      vitaminC100: micros['vitaminC'],
-      vitaminD100: micros['vitaminD'],
-      vitaminB6100: micros['vitaminB6'],
-      vitaminB12100: micros['vitaminB12'],
-      niacin100: micros['vitaminB3'],
-    ),
-    source: MealSourceEntity.builtin,
+      code: id,
+      name: names[AppLocale.localeName] ?? names['ru'] ?? sortKey,
+      url: null,
+      mealQuantity: '100',
+      mealUnit: 'g',
+      servingQuantity: null,
+      servingUnit: null,
+      servingSize: null,
+      localImagePath: override?.localImagePath,
+      namesInOtherLanguages: names,
+      nutriments: MealNutrimentsEntity(
+        energyKcal100: override?.kcal ?? kcal,
+        proteins100: override?.protein ?? protein,
+        fat100: override?.fat ?? fat,
+        carbohydrates100: override?.carbs ?? carbs,
+        fiber100: micros['fiber'],
+        sugars100: micros['sugars'],
+        saturatedFat100: micros['saturatedFat'],
+        monounsaturatedFat100: micros['monounsaturatedFat'],
+        polyunsaturatedFat100: micros['polyunsaturatedFat'],
+        cholesterol100: micros['cholesterol'],
+        sodium100: micros['sodium'],
+        potassium100: micros['potassium'],
+        magnesium100: micros['magnesium'],
+        calcium100: micros['calcium'],
+        iron100: micros['iron'],
+        zinc100: micros['zinc'],
+        phosphorus100: micros['phosphorus'],
+        vitaminA100: micros['vitaminA'],
+        vitaminC100: micros['vitaminC'],
+        vitaminD100: micros['vitaminD'],
+        vitaminB6100: micros['vitaminB6'],
+        vitaminB12100: micros['vitaminB12'],
+        niacin100: micros['vitaminB3'],
+      ),
+      source: MealSourceEntity.builtin,
     );
   }
 }

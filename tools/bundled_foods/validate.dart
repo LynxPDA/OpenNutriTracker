@@ -14,8 +14,21 @@ import 'checks.dart';
 const locales = ['en', 'ru', 'de', 'es', 'zh'];
 
 const categories = {
-  'grains', 'vegetables', 'fruit', 'dairy', 'meat', 'fish', 'eggs',
-  'legumes', 'nuts', 'oils', 'bakery', 'dishes', 'drinks', 'sweets', 'other',
+  'grains',
+  'vegetables',
+  'fruit',
+  'dairy',
+  'meat',
+  'fish',
+  'eggs',
+  'legumes',
+  'nuts',
+  'oils',
+  'bakery',
+  'dishes',
+  'drinks',
+  'sweets',
+  'other',
 };
 
 /// A row this heavy is an oil or a pure fat, and a row this light is water.
@@ -60,8 +73,10 @@ void main(List<String> args) {
     if (isBrand) {
       branded++;
       if (row.length != 1) {
-        problems.add('$id: a brand name must stay Russian-only, found '
-            '${row.keys.join(', ')}');
+        problems.add(
+          '$id: a brand name must stay Russian-only, found '
+          '${row.keys.join(', ')}',
+        );
       }
     } else {
       for (final locale in locales) {
@@ -76,8 +91,10 @@ void main(List<String> args) {
       final key = '${entry.key}:${normaliseName(entry.value as String)}';
       final previous = names[key];
       if (previous != null && previous != id) {
-        problems.add('$id: name "${entry.value}" (${entry.key}) already '
-            'belongs to $previous');
+        problems.add(
+          '$id: name "${entry.value}" (${entry.key}) already '
+          'belongs to $previous',
+        );
       }
       names[key] = id;
     }
@@ -143,8 +160,10 @@ void main(List<String> args) {
         fibre: fibre,
         alcohol: alcohol,
       );
-      problems.add('$id: Atwater ${implied.toStringAsFixed(0)} kcal vs '
-          'stated ${kcal.toStringAsFixed(0)}');
+      problems.add(
+        '$id: Atwater ${implied.toStringAsFixed(0)} kcal vs '
+        'stated ${kcal.toStringAsFixed(0)}',
+      );
     }
 
     for (final entry in food.entries) {
@@ -154,9 +173,17 @@ void main(List<String> args) {
         photoFiles.add(path);
         continue;
       }
-      if (const {'id', 'category', 'unit', 'names', 'translated', 'kcal',
-              'protein', 'fat', 'carbs'}
-          .contains(entry.key)) {
+      if (const {
+        'id',
+        'category',
+        'unit',
+        'names',
+        'translated',
+        'kcal',
+        'protein',
+        'fat',
+        'carbs',
+      }.contains(entry.key)) {
         continue;
       }
       // Everything else is a micronutrient, and a micronutrient is a number.

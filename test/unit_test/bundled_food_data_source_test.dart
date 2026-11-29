@@ -141,8 +141,11 @@ void main() {
       final n = row!.nutriments;
       expect(n.fiber100, isNotNull, reason: 'fibre is in the table');
       expect(n.sugars100, isNotNull, reason: 'sugars are in the table');
-      expect(n.saturatedFat100, isNotNull,
-          reason: 'saturated fat is in the table');
+      expect(
+        n.saturatedFat100,
+        isNotNull,
+        reason: 'saturated fat is in the table',
+      );
       expect(n.vitaminA100, isNotNull);
       expect(n.vitaminC100, isNotNull);
       expect(n.niacin100, isNotNull);

@@ -319,6 +319,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: fiberG,
         reference: fiberRefG,
         unit: 'g',
+        group: _PanelGroup.fatsAndSugars,
         excessMatters: false,
       ),
       _PanelRow(
@@ -327,6 +328,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: sodiumMg,
         reference: sodiumRefMg,
         unit: 'mg',
+        group: _PanelGroup.minerals,
         excessMatters: true,
       ),
       _PanelRow(
@@ -335,6 +337,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: saturatedFatG,
         reference: saturatedFatRefG,
         unit: 'g',
+        group: _PanelGroup.fatsAndSugars,
         excessMatters: true,
       ),
       _PanelRow(
@@ -343,6 +346,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: sugarG,
         reference: sugarRefG,
         unit: 'g',
+        group: _PanelGroup.fatsAndSugars,
         excessMatters: true,
       ),
       _PanelRow(
@@ -351,6 +355,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: calciumMg,
         reference: calciumRefMg,
         unit: 'mg',
+        group: _PanelGroup.minerals,
         excessMatters: false,
       ),
       _PanelRow(
@@ -359,6 +364,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: ironMg,
         reference: ironRefMg,
         unit: 'mg',
+        group: _PanelGroup.minerals,
         excessMatters: false,
       ),
       _PanelRow(
@@ -367,6 +373,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: potassiumMg,
         reference: potassiumRefMg,
         unit: 'mg',
+        group: _PanelGroup.minerals,
         excessMatters: false,
       ),
       _PanelRow(
@@ -375,6 +382,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: vitaminDMcg,
         reference: vitaminDRefMcg,
         unit: 'µg',
+        group: _PanelGroup.vitamins,
         excessMatters: false,
       ),
       _PanelRow(
@@ -383,6 +391,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: vitaminB12Mcg,
         reference: vitaminB12RefMcg,
         unit: 'µg',
+        group: _PanelGroup.vitamins,
         excessMatters: false,
       ),
       _PanelRow(
@@ -391,6 +400,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
         value: magnesiumMg,
         reference: magnesiumRefMg,
         unit: 'mg',
+        group: _PanelGroup.minerals,
         excessMatters: false,
       ),
     ];
@@ -399,15 +409,6 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
     // mentioned in the map defaults to visible.
     final visibleRows = allRows
         .where((row) => visibility[row.key] ?? true)
-        .map(
-          (row) => _NutrientRow(
-            label: row.label,
-            value: row.value,
-            reference: row.reference,
-            unit: row.unit,
-            excessMatters: row.excessMatters,
-          ),
-        )
         .toList();
 
     // Collapsed by default: the diary day view already carries a lot of
@@ -418,6 +419,48 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     final textTheme = Theme.of(context).textTheme;
+    // A heading per group, and only for groups that still have a visible row:
+    // hiding every vitamin should not leave a "Vitamins" caption over nothing.
+    final groupedRows = <Widget>[];
+    for (final group in _PanelGroup.values) {
+      final inGroup = visibleRows.where((row) => row.group == group).toList();
+      if (inGroup.isEmpty) continue;
+      groupedRows.add(
+        Padding(
+          padding: const EdgeInsets.only(
+            top: Dimens.spacing12,
+            bottom: Dimens.spacing4,
+          ),
+          // Full width so the heading starts at the same left edge as the
+          // nutrient rows below it. Centred, it read as a stray caption
+          // floating between two nutrients instead of a section label.
+          child: SizedBox(
+            width: double.infinity,
+            child: Text(
+              group.label(s),
+              textAlign: TextAlign.start,
+              style: textTheme.labelSmall?.copyWith(
+                color: palette.textMuted,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+        ),
+      );
+      groupedRows.addAll(
+        inGroup.map(
+          (row) => _NutrientRow(
+            label: row.label,
+            value: row.value,
+            reference: row.reference,
+            unit: row.unit,
+            excessMatters: row.excessMatters,
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Dimens.spacing16,
@@ -511,7 +554,7 @@ class _DailyNutrientPanelState extends State<DailyNutrientPanel> {
                   ),
                 )
               else
-                ...visibleRows,
+                ...groupedRows,
             ],
           ),
         ),
@@ -740,6 +783,12 @@ class _PanelRow {
   final String unit;
   final bool excessMatters;
 
+  /// Which heading this row is listed under: "Minerals", "Vitamins", or
+  /// "Fats and sugars". The panel carries two dozen nutrients and a flat list
+  /// makes a reader scan every row to find the one they came for; three
+  /// headings cost two lines each and turn that scan into a pick.
+  final _PanelGroup group;
+
   _PanelRow({
     required this.key,
     required this.label,
@@ -747,7 +796,28 @@ class _PanelRow {
     required this.reference,
     required this.unit,
     required this.excessMatters,
+    required this.group,
   });
+}
+
+/// The headings the nutrient panel lists its rows under, in display order.
+enum _PanelGroup {
+  minerals('nutrientGroupMinerals'),
+  vitamins('nutrientGroupVitamins'),
+  fatsAndSugars('nutrientGroupFatsAndSugars');
+
+  const _PanelGroup(this.labelKey);
+
+  /// ARB key of the heading. Resolved through [S] at render time so the
+  /// grouping does not hard-code English in the widget tree.
+  final String labelKey;
+
+  /// The translated heading for this group.
+  String label(S s) => switch (this) {
+    _PanelGroup.minerals => s.nutrientGroupMinerals,
+    _PanelGroup.vitamins => s.nutrientGroupVitamins,
+    _PanelGroup.fatsAndSugars => s.nutrientGroupFatsAndSugars,
+  };
 }
 
 class _NutrientRow extends StatelessWidget {

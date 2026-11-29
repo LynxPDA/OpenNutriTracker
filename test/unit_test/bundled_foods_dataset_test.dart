@@ -19,7 +19,8 @@ void main() {
     expect(
       file.existsSync(),
       isTrue,
-      reason: 'assets/data/bundled_foods.json is committed — run '
+      reason:
+          'assets/data/bundled_foods.json is committed — run '
           '`just bundled_foods`',
     );
     root = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
@@ -38,8 +39,11 @@ void main() {
       expect(id, startsWith('builtin:'));
       // A logged intake keeps this string. A non-ASCII or wildly long code is
       // how it becomes unusable in a Hive field or an export.
-      expect(RegExp(r'^builtin:[a-z0-9_]+$').hasMatch(id), isTrue,
-          reason: '$id is not a stable code');
+      expect(
+        RegExp(r'^builtin:[a-z0-9_]+$').hasMatch(id),
+        isTrue,
+        reason: '$id is not a stable code',
+      );
       expect(id.length, lessThan(80));
       expect(ids.add(id), isTrue, reason: 'duplicate id $id');
     }
@@ -77,11 +81,9 @@ void main() {
     for (final food in foods) {
       if (food['translated'] == true) continue;
       final names = (food['names'] as Map).cast<String, dynamic>();
-      expect(
-        names.keys,
-        ['ru'],
-        reason: '${food['id']} is a brand but carries ${names.keys}',
-      );
+      expect(names.keys, [
+        'ru',
+      ], reason: '${food['id']} is a brand but carries ${names.keys}');
     }
   });
 
@@ -115,13 +117,17 @@ void main() {
 
   test('the macros of every row fit inside 100 g', () {
     for (final food in foods) {
-      final sum = (food['protein'] as num) +
+      final sum =
+          (food['protein'] as num) +
           (food['fat'] as num) +
           (food['carbs'] as num);
       // Fibre is inside carbohydrate in this catalogue, so adding it here
       // would double-count and fail correct rows.
-      expect(sum, lessThanOrEqualTo(101),
-          reason: '${food['id']} holds $sum g of macro in 100 g');
+      expect(
+        sum,
+        lessThanOrEqualTo(101),
+        reason: '${food['id']} holds $sum g of macro in 100 g',
+      );
     }
   });
 
@@ -139,24 +145,26 @@ void main() {
       // charged 2 kcal/g rather than 4) and a row whose carbohydrate is what
       // the body absorbs (so the plain Atwater sum is the right one). A row
       // that satisfies neither is the defect this test exists to catch.
-      final total = 4 * protein +
+      final total =
+          4 * protein +
           9 * fat +
           2 * (carbs > fibre ? fibre : carbs) +
           4 * (carbs > fibre ? carbs - fibre : 0) +
           7 * alcohol;
-      final absorbed = 4 * protein +
-          9 * fat +
-          2 * fibre +
-          4 * carbs +
-          7 * alcohol;
+      final absorbed =
+          4 * protein + 9 * fat + 2 * fibre + 4 * carbs + 7 * alcohol;
       final allowed = kcal * 0.30 > 20 ? kcal * 0.30 : 20.0;
       final totalDrift = (total - kcal).abs();
       final absorbedDrift = (absorbed - kcal).abs();
       final drift = totalDrift < absorbedDrift ? totalDrift : absorbedDrift;
-      expect(drift, lessThanOrEqualTo(allowed),
-          reason: '${food['id']} states $kcal kcal, macros imply '
-              '${total.toStringAsFixed(0)} (total carbs) or '
-              '${absorbed.toStringAsFixed(0)} (absorbed carbs)');
+      expect(
+        drift,
+        lessThanOrEqualTo(allowed),
+        reason:
+            '${food['id']} states $kcal kcal, macros imply '
+            '${total.toStringAsFixed(0)} (total carbs) or '
+            '${absorbed.toStringAsFixed(0)} (absorbed carbs)',
+      );
     }
   });
 
@@ -168,15 +176,30 @@ void main() {
     // `tools/bundled_foods/build.dart` does write it, so a rebuild must not
     // introduce a value the renderer would reject.
     const categories = {
-      'grains', 'vegetables', 'fruit', 'dairy', 'meat', 'fish', 'eggs',
-      'legumes', 'nuts', 'oils', 'bakery', 'dishes', 'drinks', 'sweets',
+      'grains',
+      'vegetables',
+      'fruit',
+      'dairy',
+      'meat',
+      'fish',
+      'eggs',
+      'legumes',
+      'nuts',
+      'oils',
+      'bakery',
+      'dishes',
+      'drinks',
+      'sweets',
       'other',
     };
     for (final food in foods) {
       final category = food['category'];
       if (category == null) continue;
-      expect(categories, contains(category),
-          reason: '${food['id']} has "$category"');
+      expect(
+        categories,
+        contains(category),
+        reason: '${food['id']} has "$category"',
+      );
     }
   });
 
@@ -194,9 +217,9 @@ void main() {
 
   test('a Russian search finds what a Russian user types', () {
     bool found(String query) => foods.any((food) {
-          final names = (food['names'] as Map).cast<String, dynamic>();
-          return (names['ru'] as String).toLowerCase().contains(query);
-        });
+      final names = (food['names'] as Map).cast<String, dynamic>();
+      return (names['ru'] as String).toLowerCase().contains(query);
+    });
     // The catalogue is a Russian one: these are the queries it exists to
     // answer, and the ones a translated table would have lost.
     for (final query in ['греч', 'творог', 'курин', 'борщ', 'яйц', 'хлеб']) {
@@ -211,7 +234,10 @@ void main() {
     // which a phone carries without noticing. Rows that carry a full
     // micronutrient panel are what the extra weight buys.
     final bytes = File('assets/data/bundled_foods.json').lengthSync();
-    expect(bytes, lessThan(4 * 1024 * 1024),
-        reason: 'the table grew to ${(bytes / 1024).round()} KB');
+    expect(
+      bytes,
+      lessThan(4 * 1024 * 1024),
+      reason: 'the table grew to ${(bytes / 1024).round()} KB',
+    );
   });
 }
