@@ -137,57 +137,32 @@ void main() {
   // shipped at once, from copying a value out of a table that measured the
   // same food differently. The threshold is a tolerance, not exactness — a
   // source rounds, and a row that sums to 100.4 is not a defect.
-  test('no nutrient contradicts the macro it belongs to', () {
-    double? value(Map<String, dynamic> f, String k) {
-      final v = f[k];
-      return v is num ? v.toDouble() : null;
-    }
-
+  test('no row carries a nutrient column', () {
+    // The table used to carry thirty-eight nutrient keys. Eight of them were
+    // wrong in ways three separate repairs did not settle — vitamin A of plant
+    // foods was inflated by the source's own carotene divisor, copper was
+    // stored a thousand times too large, iodine varied by two orders of
+    // magnitude between rows of the same fish, and 328 rows had fibre added to
+    // a figure that was already digestible carbohydrate. A number that has to
+    // be repaired repeatedly is not a number to show, so the columns are gone
+    // and this list is closed.
+    const allowed = {
+      'id',
+      'category',
+      'unit',
+      'names',
+      'translated',
+      'kcal',
+      'protein',
+      'fat',
+      'carbs',
+    };
     for (final food in foods) {
-      final id = food['id'];
-      final fat = value(food, 'fat');
-      final carbs = value(food, 'carbs');
-      final sugar = value(food, 'sugars');
-      final saturated = value(food, 'saturatedFat');
-      final mono = value(food, 'monounsaturatedFat') ?? 0;
-      final poly = value(food, 'polyunsaturatedFat') ?? 0;
-      final fibre = value(food, 'fiber');
-      final cholesterol = value(food, 'cholesterol');
-
-      if (fat != null && saturated != null) {
+      for (final key in food.keys) {
         expect(
-          saturated,
-          lessThanOrEqualTo(fat * 1.15 + 0.5),
-          reason: '$id: $saturated g saturated fat inside $fat g of fat',
-        );
-      }
-      if (fat != null && (mono + poly) > 0) {
-        expect(
-          mono + poly,
-          lessThanOrEqualTo(fat * 1.2 + 0.5),
-          reason: '$id: ${mono + poly} g of mono and poly fat inside $fat g',
-        );
-      }
-      if (carbs != null && sugar != null) {
-        expect(
-          sugar,
-          lessThanOrEqualTo(carbs * 1.15 + 0.5),
-          reason: '$id: $sugar g of sugar inside $carbs g of carbohydrate',
-        );
-      }
-      if (carbs != null && fibre != null) {
-        expect(
-          fibre,
-          lessThanOrEqualTo(carbs * 1.15 + 0.5),
-          reason: '$id: $fibre g of fibre inside $carbs g of carbohydrate',
-        );
-      }
-      // Cholesterol is carried in fat. A row with none cannot hold 48 mg.
-      if (fat != null && cholesterol != null && fat == 0) {
-        expect(
-          cholesterol,
-          lessThanOrEqualTo(20),
-          reason: '$id: $cholesterol mg of cholesterol in a fat-free row',
+          allowed,
+          contains(key),
+          reason: '${food['id']} carries "$key", which the app cannot render',
         );
       }
     }
@@ -200,32 +175,18 @@ void main() {
       final protein = (food['protein'] as num).toDouble();
       final fat = (food['fat'] as num).toDouble();
       final carbs = (food['carbs'] as num).toDouble();
-      final fibre = (food['fiber'] as num?)?.toDouble() ?? 0;
-      final alcohol = (food['alcohol'] as num?)?.toDouble() ?? 0;
-      // Two readings of the same row, because the catalogue holds both kinds:
-      // a row whose carbohydrate is a total (fibre inside it, so fibre is
-      // charged 2 kcal/g rather than 4) and a row whose carbohydrate is what
-      // the body absorbs (so the plain Atwater sum is the right one). A row
-      // that satisfies neither is the defect this test exists to catch.
-      final total =
-          4 * protein +
-          9 * fat +
-          2 * (carbs > fibre ? fibre : carbs) +
-          4 * (carbs > fibre ? carbs - fibre : 0) +
-          7 * alcohol;
-      final absorbed =
-          4 * protein + 9 * fat + 2 * fibre + 4 * carbs + 7 * alcohol;
+      // The plain sum. It is the only reading the table has now: carbohydrate
+      // is what the label prints, and nothing is charged beside it. A row that
+      // needs a fifth term is a row whose energy and macros describe different
+      // foods.
+      final implied = 4 * protein + 9 * fat + 4 * carbs;
       final allowed = kcal * 0.30 > 20 ? kcal * 0.30 : 20.0;
-      final totalDrift = (total - kcal).abs();
-      final absorbedDrift = (absorbed - kcal).abs();
-      final drift = totalDrift < absorbedDrift ? totalDrift : absorbedDrift;
       expect(
-        drift,
+        (implied - kcal).abs(),
         lessThanOrEqualTo(allowed),
         reason:
             '${food['id']} states $kcal kcal, macros imply '
-            '${total.toStringAsFixed(0)} (total carbs) or '
-            '${absorbed.toStringAsFixed(0)} (absorbed carbs)',
+            '${implied.toStringAsFixed(0)}',
       );
     }
   });

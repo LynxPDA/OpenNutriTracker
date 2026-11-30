@@ -48,8 +48,6 @@ void main(List<String> args) {
   final ids = <String>{};
   final names = <String, String>{};
   var branded = 0;
-  var withPhoto = 0;
-  var withMicros = 0;
   final photoFiles = <String>{};
 
   for (final food in foods) {
@@ -117,8 +115,6 @@ void main(List<String> args) {
     final protein = number('protein');
     final fat = number('fat');
     final carbs = number('carbs');
-    final alcohol = number('alcohol') ?? 0;
-    final fibre = number('fiber') ?? 0;
     if (kcal == null || protein == null || fat == null || carbs == null) {
       problems.add('$id: kcal/protein/fat/carbs are required');
       continue;
@@ -131,65 +127,32 @@ void main(List<String> args) {
       final sum = protein + fat + carbs;
       problems.add('$id: macros sum to ${sum.toStringAsFixed(1)} g per 100 g');
     }
-    // Two readings of the same row, because the table holds both kinds: a row
-    // whose carbohydrate is a total with fibre inside it, and a row whose
-    // carbohydrate is what the body absorbs with fibre reported beside it.
-    // The two differ only by how fibre's 2 kcal/g is charged, and a row that
-    // satisfies neither is the defect worth failing the build for.
-    final asTotal = atwaterHolds(
-      kcal: kcal,
-      protein: protein,
-      fat: fat,
-      carbs: carbs,
-      fibre: fibre,
-      alcohol: alcohol,
-    );
-    final asAbsorbed = atwaterHolds(
-      kcal: kcal,
-      protein: protein,
-      fat: fat,
-      carbs: carbs + fibre,
-      fibre: fibre,
-      alcohol: alcohol,
-    );
-    if (!asTotal && !asAbsorbed) {
-      final implied = atwaterKcal(
-        protein: protein,
-        fat: fat,
-        carbs: carbs,
-        fibre: fibre,
-        alcohol: alcohol,
-      );
+    if (!atwaterHolds(kcal: kcal, protein: protein, fat: fat, carbs: carbs)) {
+      final implied = atwaterKcal(protein: protein, fat: fat, carbs: carbs);
       problems.add(
         '$id: Atwater ${implied.toStringAsFixed(0)} kcal vs '
         'stated ${kcal.toStringAsFixed(0)}',
       );
     }
 
-    for (final entry in food.entries) {
-      if (entry.key == 'photo') {
-        withPhoto++;
-        final path = 'assets/images/${entry.value}';
+    // The table carries four macros and a name. A nutrient column is not a
+    // style choice: every one this file used to allow was a number the app
+    // could not validate against anything, and eight of them turned out to be
+    // wrong in ways three separate repairs did not settle. The list is closed
+    // so a rebuild cannot quietly reintroduce one.
+    const allowed = {
+      'id', 'category', 'unit', 'names', 'translated',
+      'kcal', 'protein', 'fat', 'carbs',
+    };
+    for (final key in food.keys) {
+      if (key == 'photo') {
+        final path = 'assets/images/${food[key]}';
         photoFiles.add(path);
         continue;
       }
-      if (const {
-        'id',
-        'category',
-        'unit',
-        'names',
-        'translated',
-        'kcal',
-        'protein',
-        'fat',
-        'carbs',
-      }.contains(entry.key)) {
-        continue;
-      }
-      // Everything else is a micronutrient, and a micronutrient is a number.
-      withMicros++;
-      if (entry.value is! num || (entry.value as num) < 0) {
-        problems.add('$id: ${entry.key} is not a non-negative number');
+      if (!allowed.contains(key)) {
+        problems.add('$id: unexpected key "$key" — the table carries four '
+            'macros and no nutrient columns');
       }
     }
   }
@@ -204,8 +167,7 @@ void main(List<String> args) {
   if (problems.isEmpty) {
     final bytes = file.lengthSync();
     stdout.writeln(
-      'ok: ${foods.length} foods '
-      '($branded brand-only, $withPhoto with photo, $withMicros micronutrients), '
+      'ok: ${foods.length} foods ($branded brand-only, 0 nutrient columns), '
       '${(bytes / 1024).round()} KB',
     );
     return;

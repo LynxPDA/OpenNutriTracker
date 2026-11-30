@@ -7,33 +7,23 @@
 library;
 
 /// Atwater coefficients, kcal per gram.
-const kProtein = 4.0, kFat = 9.0, kCarbs = 4.0, kFibre = 2.0, kAlcohol = 7.0;
+const kProtein = 4.0, kFat = 9.0, kCarbs = 4.0;
 
 /// Energy the macros imply, in kcal per 100 g.
 ///
-/// Fibre is subtracted from carbohydrate before it is charged 4 kcal/g, and
-/// added back at 2: a table that reports carbohydrate "by difference" has
-/// already counted the fibre inside it, and charging all of it at 4
-/// double-counts. When the source does not report fibre the term is simply
-/// zero, which is the plain Atwater sum.
-///
-/// [alcohol] is ethanol in grams per 100 g, charged at its own 7 kcal/g. A
-/// drink that reports 33 g of ethanol and no carbohydrate is still 235 kcal,
-/// and without this term every wine and spirit in a catalogue fails the
-/// energy check for a reason that has nothing to do with a wrong number.
+/// The plain sum, with no fibre or ethanol term. This is a **rule change, not
+/// a bug fix**: the table used to carry fibre and alcohol columns, and the
+/// check credited fibre at 2 kcal/g and ethanol at 7 so that a row with a
+/// separate fibre figure and a glass of wine could both reconcile. Those
+/// columns are gone. What is stored now is carbohydrate as the label prints
+/// it, digested at 4, and a row whose stated energy needs a term this function
+/// does not have is a row that should not ship.
 double atwaterKcal({
   required double protein,
   required double fat,
   required double carbs,
-  double fibre = 0,
-  double alcohol = 0,
 }) {
-  final netCarbs = carbs - fibre < 0 ? 0.0 : carbs - fibre;
-  return protein * kProtein +
-      fat * kFat +
-      netCarbs * kCarbs +
-      fibre * kFibre +
-      alcohol * kAlcohol;
+  return protein * kProtein + fat * kFat + carbs * kCarbs;
 }
 
 /// How far the stated energy may sit from the energy its macros imply.
@@ -53,15 +43,11 @@ bool atwaterHolds({
   required double protein,
   required double fat,
   required double carbs,
-  double fibre = 0,
-  double alcohol = 0,
 }) {
   final implied = atwaterKcal(
     protein: protein,
     fat: fat,
     carbs: carbs,
-    fibre: fibre,
-    alcohol: alcohol,
   );
   final drift = (implied - kcal).abs();
   final relative = kcal * atwaterTolerance;
@@ -70,10 +56,9 @@ bool atwaterHolds({
 
 /// The most a food's macros can weigh, per 100 g.
 ///
-/// Fibre is not added on top of carbohydrate: where a source reports it
-/// separately it is already inside the carbohydrate figure, and where it does
-/// not it is absent. Adding it again is what turns a correct row of almonds
-/// into 105 g of macro in a 100 g food.
+/// Nothing is added on top of carbohydrate any more, but the ceiling stays:
+/// a rebuild that reintroduces a separate "of which" figure has to notice it
+/// is pushing the row past the weight of the food it describes.
 const maxMacroBulk = 101.0;
 
 /// True when protein, fat and carbohydrate still fit inside the food.
