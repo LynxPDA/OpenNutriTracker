@@ -5,7 +5,7 @@ before any network call, and so that common foods — buckwheat, kefir, borscht 
 are findable by their Russian name rather than by whatever Open Food Facts
 happens to hold for them.
 
-- Data: `assets/data/bundled_foods.json` — 7425 rows, 2.6 MB raw.
+- Data: `assets/data/bundled_foods.json` — 7090 rows, 2.9 MB raw.
 - Generator: `tools/bundled_foods/`.
 - Command: `just bundled_foods` to rebuild, `just check_bundled_foods` to check
   the committed file.
@@ -23,15 +23,13 @@ maintainer's machine.
   "unit": "g",
   "names": { "en": "...", "ru": "...", "de": "...", "es": "...", "zh": "..." },
   "translated": true,                // false when the name is Russian-only
-  "kcal": 92, "protein": 3.4, "fat": 0.6, "carbs": 19.9,
-  "fiber": 2.7, "sugars": 0.9, "saturatedFat": 0.1, "sodium": 4,
-  "calcium": 18, "iron": 1.3, "vitaminC": 0        // the rest of the panel
+  "kcal": 92, "protein": 3.4, "fat": 0.6, "carbs": 19.9
 }
 ```
 
-All values are per 100 g. `kcal`, `protein`, `fat` and `carbs` are required
-because a food without them cannot be logged; every other field is optional,
-because a missing number is honest and a wrong one is not.
+All values are per 100 g, and these four are the whole row: `kcal`, `protein`,
+`fat` and `carbs`. There is no mineral or vitamin column, on purpose — see
+"Four numbers, and no more" below.
 
 ### Two kinds of row
 
@@ -61,9 +59,36 @@ should be one food and not four. A seed row supplies the id, the category, the
 five names, the aliases and the serving weight.
 
 **Catalogue rows** — built from a public reference table of food composition,
-crawled once and committed. Every row in it carries a full micronutrient panel
-in the units the app displays, which is what makes the diary's nutrient section
-show more than macros for a food nobody has scanned a barcode for.
+crawled once and committed. They carry the same four numbers as a seed row and
+nothing else.
+
+### Four numbers, and no more
+
+The table used to carry a nutrient panel — twenty-odd minerals and vitamins,
+crawled from a source that publishes them. It no longer does, and the reason is
+that the panel could not be vouched for. Four defect classes came out of
+checking it against the macros and against another reference table:
+
+- **Two conventions in one column.** Some rows reported carbohydrate as the
+  total and some as what the body absorbs, so a row's own fibre could be added
+  twice or not at all.
+- **A unit that was wrong by a thousand.** One mineral arrived in micrograms
+  while the reader expected milligrams.
+- **Values a reference table contradicts by an order of magnitude.** A dried
+  seaweed at 133 mg of iron per 100 g is 47 times what the USDA publishes for
+  the same food.
+- **Numbers that contradict each other inside one row** — sugar above
+  carbohydrate, saturated fat above fat.
+
+A macro figure that is wrong shows up as a wrong total on the Home ring, which
+a user notices. A vitamin figure that is wrong shows up as nothing at all: it
+fills a bar nobody can sanity-check against what they ate. Rather than ship a
+panel with a handful of unverifiable columns, the app draws four numbers, and
+the table carries what it draws.
+
+The diary, the meal-detail card and the meal editor therefore report energy,
+protein, fat and carbohydrate. `MealNutrimentsDBO` still declares the old
+fields — a Hive field number is permanent — but nothing reads or writes them.
 
 ### What is deliberately absent
 
@@ -78,33 +103,34 @@ show more than macros for a food nobody has scanned a barcode for.
 `tools/bundled_foods/checks.dart` holds them, and `validate.dart` and the
 dataset test apply the same functions rather than copies of the arithmetic.
 
-- **Atwater must hold**: `4·protein + 9·fat + 4·netCarbs + 2·fibre +
-  7·alcohol` within 30 %, or 20 kcal, of the stated energy.
-- **A row may be read two ways, and must pass at least one.** A catalogue that
-  reports carbohydrate as a total has fibre inside it, so fibre is subtracted
-  before being charged 4 kcal/g and added back at 2. A catalogue that reports
-  only what the body absorbs has fibre beside the carbohydrate, so the plain
-  sum is right. The two readings differ only by how fibre's 2 kcal/g is
-  charged, and a row that satisfies neither is a row whose numbers contradict
-  each other.
-- **Alcohol is charged at 7 kcal/g.** Without that term a vodka reads 235 kcal
-  and 0.4 g of carbohydrate, and every wine and spirit in the table fails the
-  energy check for a reason that has nothing to do with a wrong number.
+- **Atwater must hold**: `4·protein + 9·fat + 4·carbs` within 30 %, or
+  20 kcal, of the stated energy. This is the plain sum. It used to allow a
+  second reading that charged fibre at 2 kcal/g and alcohol at 7, because the
+  table carried both; with neither column in the file there is one reading
+  left, and a row that fails it is a row whose numbers contradict each other.
+- **No nutrient column.** `carbs` here means what the reference table calls
+  digestible carbohydrate; a row that added its fibre into that number would
+  fail Atwater and be dropped. The validator rejects an unexpected key
+  outright, so a rebuild cannot quietly reintroduce a panel.
 - **Macros must fit inside 100 g** — `protein + fat + carbs ≤ 101`.
 - **No duplicate name in the same language**, after folding `ё → е`, case and
   punctuation.
 - **Every id is a permanent ASCII slug** under 80 characters, and `builtin:`
   prefixed. A logged intake stores it.
 
-### Why the Atwater rule counts fibre at 2 kcal/g
+### Why the plain Atwater sum is enough now
 
-The obvious formula, `4P + 9F + 4C`, rejects a large share of any real
-catalogue: a cabbage at 25 kcal/100 g implies 29. That is not an error in the
-cabbage; it is the formula double-charging fibre, which a source that reports
-carbohydrate "by difference" has already counted inside it. Subtracting fibre
-first and charging it 2 kcal/g brings the rejection rate down to the handful of
-rows that deserve it — dried spices and cocoa, where the carbohydrate is mostly
-fibre and ash.
+The old rule needed the fibre correction because the table carried a fibre
+column, and the `4P + 9F + 4C` sum then rejected a large share of any real
+catalogue: a cabbage at 25 kcal/100 g implies 29, because fibre that a source
+already counted inside its carbohydrate was being charged 4 kcal/g instead of
+2.
+
+That correction was a workaround for a column this table no longer has. The
+`carbs` a row stores is the digestible figure the source reports, so the plain
+sum is the right one, and the catalogue was rebuilt to match: the rows that had
+the fibre inside their carbohydrate were recalculated before the column was
+removed. A rebuild reads `carbs` the same way.
 
 ## Rebuilding
 

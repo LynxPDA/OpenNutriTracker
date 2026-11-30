@@ -170,12 +170,13 @@ row whose `source` is `off` and whose version is absent or below `1` is
 scaled into app units on import; a row at `1` or above is taken as-is. Rows
 from every other source are never scaled. Tooling that writes `off` rows in
 app units should set the version to `1`, or the importer will scale them a
-second time. The same repair runs once over the on-device data on the first
-launch after the upgrade — the diary, the Open Food Facts cache, the saved
-custom meals and the recipe library. Saved custom meals are not part of the
-bundle, so they are repaired on the device only (the app itself never saves
-an `off` product for reuse, so that box is covered for completeness rather
-than for a known row).
+second time.
+
+**The repair no longer runs.** The app stopped drawing micronutrients, so the
+`*100` fields on an Open Food Facts row are not read by any screen; a backup
+carrying them still imports, with the values stored as written, and
+`meal_data_version` is kept for the importers that still parse it. Nothing
+rewrites on-device rows on upgrade any more.
 
 ### `user_activity.json`
 
@@ -391,27 +392,13 @@ Header lookup is case-insensitive.
 | `carbs_per_100g`                | number | no       |                                                |
 | `fat_per_100g`                  | number | no       |                                                |
 | `protein_per_100g`              | number | no       |                                                |
-| `sugars_per_100g`               | number | no       |                                                |
-| `saturated_fat_per_100g`        | number | no       |                                                |
-| `fiber_per_100g`                | number | no       |                                                |
-| `monounsaturated_fat_per_100g`  | number | no       | Extended lipid profile (#237).                 |
-| `polyunsaturated_fat_per_100g`  | number | no       |                                                |
-| `trans_fat_per_100g`            | number | no       |                                                |
-| `cholesterol_per_100g`          | number | no       | mg.                                            |
-| `sodium_per_100g`               | number | no       | mg.                                            |
-| `potassium_per_100g`            | number | no       | mg.                                            |
-| `magnesium_per_100g`            | number | no       | mg.                                            |
-| `calcium_per_100g`              | number | no       | mg.                                            |
-| `iron_per_100g`                 | number | no       | mg.                                            |
-| `zinc_per_100g`                 | number | no       | mg.                                            |
-| `phosphorus_per_100g`           | number | no       | mg.                                            |
-| `vitamin_a_per_100g`            | number | no       | µg RAE.                                        |
-| `vitamin_c_per_100g`            | number | no       | mg.                                            |
-| `vitamin_d_per_100g`            | number | no       | µg.                                            |
-| `vitamin_b6_per_100g`           | number | no       | mg.                                            |
-| `vitamin_b12_per_100g`          | number | no       | µg.                                            |
-| `niacin_per_100g`               | number | no       | mg (B3).                                       |
 | `meal_data_version`             | number | no       | See [Micronutrient units](#micronutrient-units-on-open-food-facts-rows). |
+
+The bundle writes four nutrient columns and no more. A file from an older
+build may still carry `sugars_per_100g`, `saturated_fat_per_100g`,
+`fiber_per_100g` and the mineral and vitamin columns; the importer is
+header-driven, so it reads those when present and treats an absent column as
+null. Nothing writes them any more.
 
 ### `user_activity.csv`
 

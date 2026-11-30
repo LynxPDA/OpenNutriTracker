@@ -48,26 +48,6 @@ class CsvDataExporter {
     'carbs_per_100g',
     'fat_per_100g',
     'protein_per_100g',
-    'sugars_per_100g',
-    'saturated_fat_per_100g',
-    'fiber_per_100g',
-    'monounsaturated_fat_per_100g',
-    'polyunsaturated_fat_per_100g',
-    'trans_fat_per_100g',
-    'cholesterol_per_100g',
-    'sodium_per_100g',
-    'potassium_per_100g',
-    'magnesium_per_100g',
-    'calcium_per_100g',
-    'iron_per_100g',
-    'zinc_per_100g',
-    'phosphorus_per_100g',
-    'vitamin_a_per_100g',
-    'vitamin_c_per_100g',
-    'vitamin_d_per_100g',
-    'vitamin_b6_per_100g',
-    'vitamin_b12_per_100g',
-    'niacin_per_100g',
     // Appended last so an older CSV still parses. Mirrors
     // `MealDBO.dataVersion`: a row with `meal_source` of `off` and no value
     // here was written before #775 and holds its micronutrients in raw
@@ -140,26 +120,6 @@ class CsvDataExporter {
         _num(n.carbohydrates100),
         _num(n.fat100),
         _num(n.proteins100),
-        _num(n.sugars100),
-        _num(n.saturatedFat100),
-        _num(n.fiber100),
-        _num(n.monounsaturatedFat100),
-        _num(n.polyunsaturatedFat100),
-        _num(n.transFat100),
-        _num(n.cholesterol100),
-        _num(n.sodium100),
-        _num(n.potassium100),
-        _num(n.magnesium100),
-        _num(n.calcium100),
-        _num(n.iron100),
-        _num(n.zinc100),
-        _num(n.phosphorus100),
-        _num(n.vitaminA100),
-        _num(n.vitaminC100),
-        _num(n.vitaminD100),
-        _num(n.vitaminB6100),
-        _num(n.vitaminB12100),
-        _num(n.niacin100),
         _num(meal.dataVersion?.toDouble()),
       ];
       buf.writeln(cells.join(','));
@@ -232,9 +192,16 @@ class CsvDataExporter {
         carbohydrates100: _double(row['carbs_per_100g']),
         fat100: _double(row['fat_per_100g']),
         proteins100: _double(row['protein_per_100g']),
+        // The bundle no longer writes these three, but a file from an older
+        // build has the columns and the reader is header-driven, so an old
+        // backup still lands with whatever it recorded.
         sugars100: _double(row['sugars_per_100g']),
         saturatedFat100: _double(row['saturated_fat_per_100g']),
         fiber100: _double(row['fiber_per_100g']),
+        // Nothing writes these any more, but a backup from an older build
+        // still has the columns, and dropping them on import would silently
+        // lose data the user exported. `_zip` is header-driven, so a column
+        // the file lacks simply reads as null.
         monounsaturatedFat100: _double(row['monounsaturated_fat_per_100g']),
         polyunsaturatedFat100: _double(row['polyunsaturated_fat_per_100g']),
         transFat100: _double(row['trans_fat_per_100g']),

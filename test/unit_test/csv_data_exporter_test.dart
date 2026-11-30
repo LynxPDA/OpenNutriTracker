@@ -118,6 +118,65 @@ void main() {
       final header = csv.split('\n').first;
       expect(header, CsvDataExporter.intakeColumns.join(','));
     });
+
+    test('the bundle writes four nutrient columns, not twenty-four', () {
+      // The bundled table carries kcal, protein, fat and carbohydrate, so a
+      // backup has nothing to record for the rest. Listing the survivors by
+      // name rather than counting them keeps the test readable when a column
+      // is added for an unrelated reason.
+      expect(CsvDataExporter.intakeColumns, contains('kcal_per_100g'));
+      expect(CsvDataExporter.intakeColumns, contains('carbs_per_100g'));
+      expect(CsvDataExporter.intakeColumns, contains('fat_per_100g'));
+      expect(CsvDataExporter.intakeColumns, contains('protein_per_100g'));
+      for (final gone in [
+        'sodium_per_100g',
+        'iron_per_100g',
+        'calcium_per_100g',
+        'vitamin_d_per_100g',
+        'vitamin_b12_per_100g',
+        'niacin_per_100g',
+      ]) {
+        expect(CsvDataExporter.intakeColumns, isNot(contains(gone)));
+      }
+    });
+
+    test('a CSV carrying the old nutrient columns still parses them', () {
+      // A backup taken before the table lost its nutrient columns must still
+      // restore: the parser is header-driven, so the columns it no longer
+      // writes are read when a file supplies them.
+      final header = [
+        ...CsvDataExporter.intakeColumns,
+        'sodium_per_100g',
+        'vitamin_b12_per_100g',
+      ].join(',');
+      final row = <String, String>{
+        'id': 'old-intake',
+        'date_time': '2026-08-20T08:15:00.000',
+        'type': 'breakfast',
+        'amount': '100',
+        'unit': 'g',
+        'meal_code': '4008400402222',
+        'meal_name': 'Kinder Chocolate',
+        'meal_source': 'off',
+        'kcal_per_100g': '566',
+        'carbs_per_100g': '53.5',
+        'fat_per_100g': '35',
+        'protein_per_100g': '8.7',
+        'sodium_per_100g': '120',
+        'vitamin_b12_per_100g': '1.5',
+      };
+      final cells = [
+        ...CsvDataExporter.intakeColumns.map((c) => row[c] ?? ''),
+        row['sodium_per_100g']!,
+        row['vitamin_b12_per_100g']!,
+      ].join(',');
+
+      final parsed = CsvDataExporter.parseIntakesFromCsv('$header\n$cells\n').single;
+
+      expect(parsed.meal.nutriments.energyKcal100, 566);
+      expect(parsed.meal.nutriments.sodium100, 120);
+      expect(parsed.meal.nutriments.vitaminB12100, 1.5);
+    });
   });
 
   group('CsvDataExporter user-activity round-trip', () {
