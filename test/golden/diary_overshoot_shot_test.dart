@@ -9,10 +9,11 @@ import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
+import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
+import 'package:opennutritracker/core/presentation/widgets/macro_nutriments_widget.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/add_meal/presentation/bloc/favourite_toggle_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
-import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
@@ -21,11 +22,12 @@ import 'package:provider/provider.dart';
 
 import '../helpers/fake_favourites.dart';
 
-/// The Diary's nutrient panel with several nutrients past their reference.
+/// A logged meal far past the day's macro targets.
 ///
 /// `overshoot_shots_test` renders `GoalProgressBar` on its own, which shows
-/// the widget works but not that any screen uses it. The panel clamped every
-/// bar at 100 %, so 42 mg of sodium and 4200 mg looked the same.
+/// the widget works but not that a screen uses it. The Diary is the screen
+/// that does, and it must draw the bars past 100 % rather than clamping them:
+/// 20 g of carbohydrate and 200 g have to look different.
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,10 +43,21 @@ void main() {
       final loader = FontLoader(family)..addFont(Future.value(bytes));
       await loader.load();
     }
+    // Without the icon font every Material icon renders as an empty square,
+    // which turns a layout regression into something this golden cannot see.
+    final iconFile = File(
+      '/home/lynx/fvm/versions/3.44.6/bin/cache/artifacts/material_fonts/'
+      'MaterialIcons-Regular.otf',
+    );
+    if (iconFile.existsSync()) {
+      final iconLoader = FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.view(iconFile.readAsBytesSync().buffer)));
+      await iconLoader.load();
+    }
   });
 
-  /// 300 g of a food that is heavy on sodium, saturated fat and sugar, so
-  /// several ceiling rows are over at once.
+  /// 300 g of a very fatty, very carby food: 180 g of fat and 60 g of
+  /// carbohydrate against a tracked day that barely allows either.
   IntakeEntity heavyIntake() => IntakeEntity(
     id: 'intake-1',
     unit: 'g',
@@ -65,10 +78,9 @@ void main() {
         carbohydrates100: 20,
         fat100: 60,
         proteins100: 5,
-        sugars100: 60,
-        saturatedFat100: 25,
-        fiber100: 12,
-        sodium100: 1400,
+        sugars100: null,
+        saturatedFat100: null,
+        fiber100: null,
       ),
       source: MealSourceEntity.custom,
     ),
@@ -92,14 +104,27 @@ void main() {
           child: DayInfoWidget(
             selectedDay: DateTime(2026, 11, 24),
             currentDay: DateTime(2026, 11, 24),
-            trackedDayEntity: null,
+            // A day with a real carb ceiling, so the macro bars have
+            // something to be past: 300 g of crackers is 60 g of carbs
+            // against 50, 180 g of fat against 70 and 15 g of protein
+            // against 140.
+            trackedDayEntity: TrackedDayEntity(
+              day: DateTime(2026, 11, 24),
+              calorieGoal: 2000,
+              caloriesTracked: 1350,
+              carbsGoal: 50,
+              carbsTracked: 60,
+              fatGoal: 70,
+              fatTracked: 180,
+              proteinGoal: 140,
+              proteinTracked: 15,
+            ),
             userActivities: const [],
             breakfastIntake: [heavyIntake()],
             lunchIntake: const [],
             dinnerIntake: const [],
             snackIntake: const [],
             usesImperialUnits: false,
-            showMicronutrients: true,
             onDeleteIntake: (_, _) {},
             onDeleteActivity: (_, _) {},
             onCopyIntake: (_, _, _) {},
@@ -123,7 +148,7 @@ void main() {
 
   tearDown(() async => locator.reset());
 
-  testWidgets('the nutrient panel shows how far past a limit the day went', (
+  testWidgets('the diary draws the macro bars past their targets', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 3400);
@@ -133,20 +158,9 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    // The day's meal sections push the panel below the fold; a screenshot of
-    // the top of the screen would not contain the bars this test is about.
-    // `scrollUntilVisible` returns immediately here — a
-    // `SingleChildScrollView` builds every child, so the finder already
-    // matches and the scroll never runs.
-    // The panel is collapsed by default, so tapping the header is part of
-    // reaching the bars at all.
-    final header = find.byType(ExpansionTile);
-    await tester.ensureVisible(header);
-    await tester.pumpAndSettle();
-    await tester.tap(header);
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.byType(DailyNutrientPanel));
+    // The bars sit under the day's header, which the 300 g of crackers push
+    // far enough down that a screenshot of the top would not contain them.
+    await tester.ensureVisible(find.byType(MacroNutrientsView));
     await tester.pumpAndSettle();
 
     await expectLater(

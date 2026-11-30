@@ -12,7 +12,7 @@ import 'package:opennutritracker/core/utils/demo/demo_seeder.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/logger_config.dart';
 import 'package:opennutritracker/features/diary/diary_page.dart';
-import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
+import 'package:opennutritracker/core/presentation/widgets/macro_nutriments_widget.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_table_calendar.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
@@ -260,24 +260,17 @@ void main() {
       await _scrollDiaryTo(tester, diaryMeals);
       await _shoot(tester, binding, outDir, '02-diary-meals', diaryMeals);
 
-      // 3. The micronutrient panel, expanded. It is an ExpansionTile that
-      //    starts collapsed, so the shot needs the tap as well as the scroll.
-      await _scrollDiaryTo(tester, find.byType(DailyNutrientPanel));
-      await tester.tap(
-        find.descendant(
-          of: find.byType(DailyNutrientPanel),
-          matching: find.byType(ExpansionTile),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await _scrollDiaryTo(tester, find.byType(DailyNutrientPanel));
-      await _shoot(
-        tester,
-        binding,
-        outDir,
-        '03-micronutrients',
-        find.byType(DailyNutrientPanel),
-      );
+      // 3. The day's macro rings, which is what the Diary header draws when
+      //    a day is logged. There is no nutrient panel under them any more:
+      //    the bundled table carries four numbers, not thirty-five.
+      final diaryMacros = find
+          .descendant(
+            of: find.byType(DiaryPage),
+            matching: find.byType(MacroNutrientsView),
+          )
+          .first;
+      await _scrollDiaryTo(tester, diaryMacros);
+      await _shoot(tester, binding, outDir, '03-diary-macros', diaryMacros);
 
       // --- 4. Trends: streak, calorie line, daily averages ------------------
       await _tapNav(tester, 'nav-trends');

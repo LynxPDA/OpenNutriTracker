@@ -20,12 +20,6 @@ class DiaryLoadedState extends DiaryState {
   final bool showMealMacros;
   final bool showActivityTracking;
 
-  /// Whether Settings → Display has micronutrients switched on.
-  ///
-  /// The Diary's panel is the same information the meal detail shows, so one
-  /// switch has to govern both: an off switch that left the panel in place on
-  /// one screen and removed it on the other read as a broken setting (#237).
-  final bool showMicronutrients;
 
   /// The keys of the days with at least one entry logged, which are the
   /// days the calendar marks.
@@ -36,7 +30,6 @@ class DiaryLoadedState extends DiaryState {
     this.usesImperialUnits, {
     this.showMealMacros = true,
     this.showActivityTracking = true,
-    this.showMicronutrients = false,
     this.daysWithEntries = const {},
   });
 
@@ -46,7 +39,6 @@ class DiaryLoadedState extends DiaryState {
         usesImperialUnits,
         showMealMacros,
         showActivityTracking,
-        showMicronutrients,
         daysWithEntries,
       ];
 }

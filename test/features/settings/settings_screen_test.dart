@@ -499,6 +499,12 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // Two rows that used to sit above this one are gone, so the switch now
+    // lands closer to the bottom edge than the scroll-to-visible offset
+    // assumes; without this it is found, reported as visible, and still
+    // outside the 800x600 root when tapped.
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
 

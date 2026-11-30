@@ -35,7 +35,6 @@ import 'package:opennutritracker/features/settings/presentation/widgets/export_i
 import 'package:opennutritracker/features/settings/presentation/widgets/import_custom_food_data_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/food_sources_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/health_sync_screen.dart';
-import 'package:opennutritracker/features/settings/presentation/widgets/nutrient_visibility_screen.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/run_ai_endpoint_probe_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/ai_assist_dialog.dart';
@@ -49,7 +48,6 @@ import 'package:opennutritracker/features/settings/presentation/widgets/diary_da
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_adjustment_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/macro_split_dialog.dart';
-import 'package:opennutritracker/features/settings/presentation/widgets/nutrient_goals_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/per_meal_kcal_share_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:opennutritracker/features/settings/presentation/support/support_screen.dart';
@@ -360,14 +358,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => _showPerMealKcalShareDialog(context),
                   ),
                   SettingsTile(
-                    identifier: 'settings-nutrient-goals',
-                    palette: palette,
-                    icon: Icons.spa_rounded,
-                    title: S.of(context).settingsNutrientGoalsLabel,
-                    showChevron: true,
-                    onTap: () => _openNutrientGoalsScreen(context),
-                  ),
-                  SettingsTile(
                     identifier: 'settings-day-boundary',
                     palette: palette,
                     icon: Icons.schedule_rounded,
@@ -431,16 +421,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       reloadDiaryAndTrends();
                     },
                   ),
-                  _SettingsSwitchTile(
-                    palette: palette,
-                    icon: Icons.science_rounded,
-                    title: S.of(context).settingsShowMicronutrientsLabel,
-                    value: state.showMicronutrients,
-                    onChanged: (bool value) {
-                      _settingsBloc.setShowMicronutrients(value);
-                      _settingsBloc.add(LoadSettingsEvent());
-                    },
-                  ),
                   // #1518: one switch for every AI surface — the Snap meal tile,
                   // the AI badges, the set-up offer and the AI meal
                   // assistance row — and, while off, nothing is sent to a
@@ -457,18 +437,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       await _aiCredentials.setHidden(!value);
                       await _refreshAiAssistState();
                     },
-                  ),
-                  // #160 follow-up: lets the user pick which nutrients show
-                  // on the diary's daily nutrient panel. Lives next to the
-                  // meal-detail micronutrient toggle above; both shape what
-                  // the user sees from the same underlying nutrient data.
-                  SettingsTile(
-                    identifier: 'settings-nutrient-visibility',
-                    palette: palette,
-                    icon: Icons.tune_rounded,
-                    title: S.of(context).settingsNutrientsLabel,
-                    subtitle: S.of(context).settingsNutrientsSubtitle,
-                    onTap: () => _openNutrientVisibilityScreen(context),
                   ),
                 ],
               ),
@@ -1075,20 +1043,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _openNutrientGoalsScreen(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => NutrientGoalsScreen(
-          settingsBloc: _settingsBloc,
-          profileBloc: _profileBloc,
-          diaryBloc: _diaryBloc,
-          calendarDayBloc: _calendarDayBloc,
-          homeBloc: _homeBloc,
-        ),
-      ),
-    );
-  }
-
   void _showDayBoundaryDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -1112,11 +1066,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _openNutrientVisibilityScreen(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const NutrientVisibilityScreen()),
-    );
-  }
 
   Future<void> _refreshAiAssistState() async {
     final summary = await _aiCredentials.readSummary();

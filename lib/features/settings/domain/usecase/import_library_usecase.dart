@@ -8,7 +8,6 @@ import 'package:opennutritracker/core/domain/entity/recipe_entity.dart';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
-import 'package:opennutritracker/core/utils/off_micronutrient_repair.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/features/settings/domain/export_import_failure.dart';
 
@@ -98,14 +97,10 @@ class ImportLibraryUsecase {
 
     final importedRecipes = recipeFile == null
         ? const <RecipeDBO>[]
-        : _decode(recipeFile, RecipeDBO.fromJson, 'user_recipes.json')
-              .map(OffMicronutrientRepair.repairRecipe)
-              .toList();
+        : _decode(recipeFile, RecipeDBO.fromJson, 'user_recipes.json');
     final importedMeals = mealFile == null
         ? const <MealDBO>[]
-        : _decode(mealFile, MealDBO.fromJson, 'custom_meals.json')
-              .map(OffMicronutrientRepair.repairMeal)
-              .toList();
+        : _decode(mealFile, MealDBO.fromJson, 'custom_meals.json');
 
     var mealsAdded = 0;
     var mealsSkipped = 0;

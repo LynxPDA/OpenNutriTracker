@@ -9,11 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logging/logging.dart';
-import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/data/data_source/bundled_food_override_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/bundled_food_override_dbo.dart';
-import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/user_image_picker_tile.dart';
@@ -32,11 +30,6 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/navigation_predicates.dart';
 import 'package:opennutritracker/features/add_meal/presentation/log_tray.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
-// The nutrient keys the visibility map is stored under. Lives beside the
-// Diary panel that first used it; the editor reads the same identifiers so
-// hiding a nutrient in Settings hides it in both places.
-import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart'
-    show NutrientPanelKeys;
 import 'package:opennutritracker/features/edit_meal/presentation/bloc/edit_meal_bloc.dart';
 import 'package:opennutritracker/features/edit_meal/presentation/widgets/default_meal_image.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
@@ -82,17 +75,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
   final _carbsTextController = TextEditingController();
   final _fatTextController = TextEditingController();
   final _proteinTextController = TextEditingController();
-  // Advanced-mode micronutrient controllers (#232 follow-up: all 10 panel nutrients)
-  final _fiberTextController = TextEditingController();
-  final _saturatedFatTextController = TextEditingController();
-  final _sugarsTextController = TextEditingController();
-  final _sodiumTextController = TextEditingController();
-  final _calciumTextController = TextEditingController();
-  final _ironTextController = TextEditingController();
-  final _potassiumTextController = TextEditingController();
-  final _magnesiumTextController = TextEditingController();
-  final _vitaminDTextController = TextEditingController();
-  final _vitaminB12TextController = TextEditingController();
 
   final _units = ['g', 'ml', 'g/ml'];
   String? selectedUnit;
@@ -125,15 +107,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
   // rebuilt at save time.
   String? _localImagePath;
   bool _localImageCleared = false;
-
-  /// Whether the nutrient fields are shown at all. Settings carries a master
-  /// switch for micronutrients and, under it, a per-nutrient list; the editor
-  /// honoured neither, so with both off it still asked for fibre and vitamin
-  /// D. It is the only place those numbers are *typed in*, which made the
-  /// missing gate the most visible one. Resolved asynchronously in
-  /// [didChangeDependencies]; false until it arrives, so a slow read shows no
-  /// fields rather than a section that flickers away.
-  ConfigEntity? _config;
 
   @override
   void initState() {
@@ -188,36 +161,8 @@ class _EditMealScreenState extends State<EditMealScreen> {
     _fatTextController.text = _mealEntity.nutriments.fat100.toStringOrEmpty();
     _proteinTextController.text =
         _mealEntity.nutriments.proteins100.toStringOrEmpty();
-    _fiberTextController.text =
-        _mealEntity.nutriments.fiber100.toStringOrEmpty();
-    _saturatedFatTextController.text =
-        _mealEntity.nutriments.saturatedFat100.toStringOrEmpty();
-    _sugarsTextController.text =
-        _mealEntity.nutriments.sugars100.toStringOrEmpty();
-    _sodiumTextController.text =
-        _mealEntity.nutriments.sodium100.toStringOrEmpty();
-    _calciumTextController.text =
-        _mealEntity.nutriments.calcium100.toStringOrEmpty();
-    _ironTextController.text =
-        _mealEntity.nutriments.iron100.toStringOrEmpty();
-    _potassiumTextController.text =
-        _mealEntity.nutriments.potassium100.toStringOrEmpty();
-    _magnesiumTextController.text =
-        _mealEntity.nutriments.magnesium100.toStringOrEmpty();
-    _vitaminDTextController.text =
-        _mealEntity.nutriments.vitaminD100.toStringOrEmpty();
-    _vitaminB12TextController.text =
-        _mealEntity.nutriments.vitaminB12100.toStringOrEmpty();
     _localImagePath = _mealEntity.localImagePath;
     selectedUnit = _switchButtonUnit(_mealEntity.mealUnit);
-
-    // Read the nutrient visibility preferences for the fields below. Not
-    // awaited: the macros render from what is already on the entity, and the
-    // setState below only reveals the nutrient section once it is known.
-    locator<GetConfigUsecase>().getConfig().then((config) {
-      if (!mounted) return;
-      setState(() => _config = config);
-    });
 
     // A base row opens over the shipped values; a correction the user saved
     // earlier is what the form should show instead, and is what decides
@@ -406,8 +351,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
     final String macroHelper = isSimple
         ? S.of(context).customMealFormSimpleFieldHelper('g')
         : advancedHelper;
-    // perQtyHelper is the advanced-mode helper, passed to the micronutrient fields.
-    final String? perQtyHelper = isSimple ? null : advancedHelper;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -634,84 +577,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
               border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM)),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        if (!isSimple && _anyNutrientShown) ...[
-          const SizedBox(height: 32),
-          Text(
-            S.of(context).micronutrientsLabel,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          ..._microField(
-            NutrientPanelKeys.fiber,
-            _fiberTextController,
-            S.of(context).fiberLabel,
-            S.of(context).gramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.saturatedFat,
-            _saturatedFatTextController,
-            S.of(context).saturatedFatLabel,
-            S.of(context).gramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.sugar,
-            _sugarsTextController,
-            S.of(context).sugarLabel,
-            S.of(context).gramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.sodium,
-            _sodiumTextController,
-            S.of(context).sodiumLabel,
-            S.of(context).milligramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.calcium,
-            _calciumTextController,
-            S.of(context).calciumLabel,
-            S.of(context).milligramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.iron,
-            _ironTextController,
-            S.of(context).ironLabel,
-            S.of(context).milligramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.potassium,
-            _potassiumTextController,
-            S.of(context).potassiumLabel,
-            S.of(context).milligramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.magnesium,
-            _magnesiumTextController,
-            S.of(context).magnesiumLabel,
-            S.of(context).milligramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.vitaminD,
-            _vitaminDTextController,
-            S.of(context).vitaminDLabel,
-            S.of(context).microgramUnit,
-            perQtyHelper,
-          ),
-          ..._microField(
-            NutrientPanelKeys.vitaminB12,
-            _vitaminB12TextController,
-            S.of(context).vitaminB12Label,
-            S.of(context).microgramUnit,
-            perQtyHelper,
-          ),
-        ],
         // "Save for next time" keeps a custom-meal template. A base row lives
         // in the asset, not the library, so the switch could not do anything.
         if (!_editOnly && !isBuiltin) ...[
@@ -726,53 +591,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
           ),
         ],
       ],
-    );
-  }
-
-  /// Whether any nutrient field should be shown at all. The section header
-  /// and its fields are gated on this rather than on a single nutrient, so a
-  /// user who hid every row does not get an empty "Micronutrients" heading.
-  bool get _anyNutrientShown {
-    final config = _config;
-    if (config == null) return false;
-    return NutrientPanelKeys.all.any(config.isNutrientShown);
-  }
-
-  /// One nutrient field, or nothing when Settings hides that nutrient.
-  ///
-  /// Returns a list so the caller can spread it and still control the
-  /// spacing: a hidden field must not leave the 16 px divider behind, which
-  /// is why the gap is emitted here rather than between call sites.
-  List<Widget> _microField(
-    String nutrientKey,
-    TextEditingController controller,
-    String label,
-    String unit,
-    String? helperText,
-  ) {
-    if (!(_config?.isNutrientShown(nutrientKey) ?? false)) return const [];
-    return [
-      const SizedBox(height: 16),
-      _buildMicroField(controller, label, unit, helperText),
-    ];
-  }
-
-  Widget _buildMicroField(
-    TextEditingController controller,
-    String label,
-    String unit,
-    String? helperText,
-  ) {
-    return TextFormField(
-      controller: controller,
-      inputFormatters: CustomTextInputFormatter.doubleOnly(),
-      decoration: InputDecoration(
-        labelText: label,
-        suffixText: unit,
-        helperText: helperText,
-        border: const OutlineInputBorder(borderRadius: Dimens.borderRadiusM),
-      ),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
     );
   }
 
@@ -1004,16 +822,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
         String carbsText = _carbsTextController.text;
         String fatText = _fatTextController.text;
         String proteinText = _proteinTextController.text;
-        String fiberText = _fiberTextController.text;
-        String saturatedFatText = _saturatedFatTextController.text;
-        String sugarsText = _sugarsTextController.text;
-        String sodiumText = _sodiumTextController.text;
-        String calciumText = _calciumTextController.text;
-        String ironText = _ironTextController.text;
-        String potassiumText = _potassiumTextController.text;
-        String magnesiumText = _magnesiumTextController.text;
-        String vitaminDText = _vitaminDTextController.text;
-        String vitaminB12Text = _vitaminB12TextController.text;
         if (_isTotal) {
           final mealQty = double.tryParse(mealQuantity) ?? 0.0;
           final baseQtyForConversion =
@@ -1029,16 +837,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
             carbsText = convertTotal(carbsText);
             fatText = convertTotal(fatText);
             proteinText = convertTotal(proteinText);
-            fiberText = convertTotal(fiberText);
-            saturatedFatText = convertTotal(saturatedFatText);
-            sugarsText = convertTotal(sugarsText);
-            sodiumText = convertTotal(sodiumText);
-            calciumText = convertTotal(calciumText);
-            ironText = convertTotal(ironText);
-            potassiumText = convertTotal(potassiumText);
-            magnesiumText = convertTotal(magnesiumText);
-            vitaminDText = convertTotal(vitaminDText);
-            vitaminB12Text = convertTotal(vitaminB12Text);
           }
         }
 
@@ -1054,16 +852,6 @@ class _EditMealScreenState extends State<EditMealScreen> {
           carbsText,
           fatText,
           proteinText,
-          fiberText: fiberText,
-          saturatedFatText: saturatedFatText,
-          sugarsText: sugarsText,
-          sodiumText: sodiumText,
-          calciumText: calciumText,
-          ironText: ironText,
-          potassiumText: potassiumText,
-          magnesiumText: magnesiumText,
-          vitaminDText: vitaminDText,
-          vitaminB12Text: vitaminB12Text,
           barcodeOverride: rawBarcode,
           localImagePathOverride: _localImagePath,
           clearLocalImagePath: _localImageCleared && _localImagePath == null,

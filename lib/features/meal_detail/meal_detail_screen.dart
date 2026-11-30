@@ -54,7 +54,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   final quantityTextController = TextEditingController();
   late bool _usesImperialUnits;
   LogTray? _logTray;
-  bool _showMicronutrients = false;
   // #1126: preloaded from `ConfigEntity.defaultToRawFoodUnits`. False keeps
   // the pre-existing "serving wins whenever one exists" default; true
   // steers `_applyInitialSelection` to grams/oz (or ml/fl oz) instead.
@@ -115,7 +114,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     if (!mounted) return;
     final wasSelectionInitialised = _initialUnit != "";
     setState(() {
-      _showMicronutrients = config.showMicronutrients;
       _defaultToRawFoodUnits = config.defaultToRawFoodUnits;
     });
     // #1126: the config read is async, so `_applyInitialSelection` may have
@@ -465,7 +463,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     usesImperialUnits: _usesImperialUnits,
                     servingQuantity: meal.servingQuantity,
                     servingUnit: meal.servingUnit,
-                    showMicronutrients: _showMicronutrients,
                   ),
                   const SizedBox(height: 32.0),
                   MealInfoButton(

@@ -33,7 +33,6 @@ class DiaryBloc extends Bloc<DiaryEvent, DiaryState> {
       final usesImperialUnits = config.usesImperialFoodUnits;
       final showMealMacros = config.showMealMacros;
       final showActivityTracking = config.showActivityTracking;
-      final showMicronutrients = config.showMicronutrients;
 
       // #139: pin currentDay to the user's logical "today" so the
       // diary calendar's today-marker shifts with the configured boundary.
@@ -66,7 +65,6 @@ class DiaryBloc extends Bloc<DiaryEvent, DiaryState> {
         daysWithEntries: daysWithEntries,
         showMealMacros: showMealMacros,
         showActivityTracking: showActivityTracking,
-        showMicronutrients: showMicronutrients,
       ));
     });
   }

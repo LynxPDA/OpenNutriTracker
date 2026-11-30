@@ -17,7 +17,6 @@ import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
-import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutrient_panel.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_sort_type.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -59,10 +58,6 @@ class DayInfoWidget extends StatefulWidget {
   // per-day Activity section is hidden alongside the home one.
   final bool showActivityTracking;
 
-  /// Whether Settings → Display has micronutrients switched on. The panel
-  /// below and the meal-detail table are the same information, so they follow
-  /// one switch (#237).
-  final bool showMicronutrients;
   // Persisted per-meal sort preference loaded by [CalendarDayBloc]. Keys are
   // meal-type strings (breakfast / lunch / dinner / snack) and values are
   // [DiarySortType] enum indices. Null when the user has never picked a
@@ -108,7 +103,6 @@ class DayInfoWidget extends StatefulWidget {
     required this.usesImperialUnits,
     this.showMealMacros = true,
     this.showActivityTracking = true,
-    this.showMicronutrients = false,
     this.diarySortPreferences,
     required this.onDeleteIntake,
     required this.onDeleteActivity,
@@ -294,25 +288,6 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
                     ),
                   )
                 : const SizedBox(),
-            // #160 + #173 + #404: Daily micronutrient panel — aggregates
-            // ten nutrients (fibre, sodium, saturated fat, sugar, calcium,
-            // iron, potassium, vitamin D, vitamin B12, magnesium) across
-            // the day's intake list, with a Day/Week toggle that pulls the
-            // previous six days' intakes itself via the locator. The
-            // tracked-day entity is forwarded so the panel can prefer the
-            // user's per-nutrient targets from Settings → Nutrient goals
-            // when they've configured any (#173). No-op when there's
-            // nothing logged for the current day yet.
-            // Both conditions, and neither is redundant: the switch says
-            // whether the user wants the information at all, the intakes say
-            // whether there is any. A day with nothing logged would otherwise
-            // be a card of zeros.
-            if (widget.showMicronutrients && _allIntakes.isNotEmpty)
-              DailyNutrientPanel(
-                intakes: _allIntakes,
-                selectedDay: widget.selectedDay,
-                trackedDay: widget.trackedDayEntity,
-              ),
             if (widget.showActivityTracking) ...[
               const SizedBox(height: Dimens.spacing8),
               ActivityVerticalList(

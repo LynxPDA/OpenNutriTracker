@@ -2,7 +2,6 @@ import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
 import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
 import 'package:opennutritracker/core/utils/config_initializer.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
-import 'package:opennutritracker/core/utils/off_micronutrient_repair.dart';
 import 'package:opennutritracker/core/utils/secure_app_storage_provider.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/tracked_day_reconciler.dart';
@@ -40,10 +39,6 @@ class SwitchProfileUsecase {
     await _hiveDBProvider.switchProfile(profile.id, profile.boxSuffix);
     await _secureAppStorageProvider.setActiveProfileId(profile.id);
     await ensureConfigInitialized(_configDataSource);
-    // The target's intake log has not been opened since the upgrade if this
-    // profile was never active on the new build; repair it before the tab
-    // BLoCs reload against it (#1152).
-    await ensureOffMicronutrientsRepaired(_hiveDBProvider);
     // Same reason: a day total this profile took a NaN into on an older
     // build is rebuilt from its intakes before the tabs read it (#1254).
     // And the boundary is app-wide: if it moved while another profile was

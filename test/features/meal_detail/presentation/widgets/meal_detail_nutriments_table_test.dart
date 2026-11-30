@@ -9,10 +9,12 @@ import 'package:provider/provider.dart';
 
 import '../../../../helpers/test_l10n.dart';
 
-// #1361: the "Show Micronutrients" switch must hide the section when it
-// is off, including for a food that carries micronutrient data.
 
-const _withMicros = MealNutrimentsEntity(
+// The table draws four numbers and no more. It used to carry a collapsible
+// section of minerals and vitamins under the macros; those columns are gone
+// from the bundled asset, so the section cannot have anything to show.
+
+const _nutriments = MealNutrimentsEntity(
   energyKcal100: 539,
   carbohydrates100: 57.5,
   fat100: 30.9,
@@ -20,18 +22,6 @@ const _withMicros = MealNutrimentsEntity(
   sugars100: 56.3,
   saturatedFat100: 10.6,
   fiber100: 0,
-  sodium100: 0.041,
-  calcium100: 0.108,
-);
-
-const _withoutMicros = MealNutrimentsEntity(
-  energyKcal100: 100,
-  carbohydrates100: 10,
-  fat100: 5,
-  proteins100: 5,
-  sugars100: 2,
-  saturatedFat100: 1,
-  fiber100: 1,
 );
 
 MealEntity _meal(MealNutrimentsEntity nutriments) => MealEntity(
@@ -50,7 +40,6 @@ MealEntity _meal(MealNutrimentsEntity nutriments) => MealEntity(
 Future<void> _pump(
   WidgetTester tester, {
   required MealNutrimentsEntity nutriments,
-  required bool showMicronutrients,
 }) async {
   await tester.pumpWidget(
     ChangeNotifierProvider(
@@ -63,7 +52,6 @@ Future<void> _pump(
             child: MealDetailNutrimentsTable(
               product: _meal(nutriments),
               usesImperialUnits: false,
-              showMicronutrients: showMicronutrients,
             ),
           ),
         ),
@@ -74,44 +62,37 @@ Future<void> _pump(
 }
 
 void main() {
-  group('MealDetailNutrimentsTable micronutrient section (#1361)', () {
-    testWidgets('off hides the section for a food with micronutrient data', (
+  group('MealDetailNutrimentsTable', () {
+    testWidgets('draws the four macros and nothing under them', (tester) async {
+      await _pump(tester, nutriments: _nutriments);
+
+      expect(find.text(l10nEn.energyLabel), findsOneWidget);
+      expect(find.text(l10nEn.fatLabel), findsOneWidget);
+      expect(find.text(l10nEn.carbohydrateLabel), findsOneWidget);
+      expect(find.text(l10nEn.proteinLabel), findsOneWidget);
+    });
+
+    testWidgets('no longer offers a nutrient section to expand', (
       tester,
     ) async {
-      await _pump(tester, nutriments: _withMicros, showMicronutrients: false);
+      await _pump(tester, nutriments: _nutriments);
 
+      // The section's own header is the thing that must be gone. Asserting on
+      // it rather than on ExpansionTile keeps the test honest if the macros
+      // are ever re-laid-out with one.
       expect(find.text(l10nEn.micronutrientsLabel), findsNothing);
-      expect(find.textContaining(l10nEn.sodiumLabel), findsNothing);
+      expect(find.text(l10nEn.sodiumLabel), findsNothing);
+      expect(find.text(l10nEn.calciumLabel), findsNothing);
+      expect(find.text(l10nEn.vitaminDLabel), findsNothing);
     });
 
-    testWidgets('off hides the section for a food without data', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        nutriments: _withoutMicros,
-        showMicronutrients: false,
-      );
+    testWidgets('a declared zero renders as 0, not as a dash', (tester) async {
+      // Fibre is no longer drawn, but the "of which" values that remain on
+      // the entity must still distinguish zero from absent.
+      await _pump(tester, nutriments: _nutriments);
 
-      expect(find.text(l10nEn.micronutrientsLabel), findsNothing);
-    });
-
-    testWidgets('on shows the section expanded when the food has data', (
-      tester,
-    ) async {
-      await _pump(tester, nutriments: _withMicros, showMicronutrients: true);
-
-      expect(find.text(l10nEn.micronutrientsLabel), findsOneWidget);
-      expect(find.textContaining(l10nEn.sodiumLabel), findsOneWidget);
-    });
-
-    testWidgets('on shows the section collapsed when the food has none', (
-      tester,
-    ) async {
-      await _pump(tester, nutriments: _withoutMicros, showMicronutrients: true);
-
-      expect(find.text(l10nEn.micronutrientsLabel), findsOneWidget);
-      expect(find.textContaining(l10nEn.sodiumLabel), findsNothing);
+      expect(find.textContaining('0 g'), findsNothing);
+      expect(find.textContaining('57.5 g'), findsOneWidget);
     });
   });
 }

@@ -27,7 +27,6 @@ import 'package:opennutritracker/core/data/repository/water_intake_repository.da
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
 import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
-import 'package:opennutritracker/core/utils/off_micronutrient_repair.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/features/fasting/data/repository/fasting_repository.dart';
@@ -153,7 +152,7 @@ class ImportDataUsecase {
     final intakeDBOs = _decodeJsonList(
       _requireEntry(archive, userIntakeJsonFileName),
       IntakeDBO.fromJson,
-    ).map(OffMicronutrientRepair.repairIntake).toList();
+    );
 
     final trackedDayDBOs = _decodeJsonList(
       _requireEntry(archive, trackedDayJsonFileName),
@@ -169,7 +168,7 @@ class ImportDataUsecase {
         : _decodeJsonList(
             recipeFile,
             RecipeDBO.fromJson,
-          ).map(OffMicronutrientRepair.repairRecipe).toList();
+          );
 
     final weightLogFile = archive.findFile(weightLogJsonFileName);
     final weightLogDBOs = weightLogFile == null
@@ -347,7 +346,7 @@ class ImportDataUsecase {
     final intakeDBOs = _decodeCsv(
       _requireEntry(archive, userIntakeCsvFileName),
       CsvDataExporter.parseIntakesFromCsv,
-    ).map(OffMicronutrientRepair.repairIntake).toList();
+    );
     final trackedDayDBOs = _decodeCsv(
       _requireEntry(archive, trackedDayCsvFileName),
       CsvDataExporter.parseTrackedDaysFromCsv,

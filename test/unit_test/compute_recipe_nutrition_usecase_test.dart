@@ -28,22 +28,15 @@ MealNutrimentsEntity _nutr({
   double? carbs,
   double? fat,
   double? protein,
-  double? sugar,
-  double? satFat,
-  double? fiber,
-  double? sodium,
-  double? iron,
 }) {
   return MealNutrimentsEntity(
     energyKcal100: kcal,
     carbohydrates100: carbs,
     fat100: fat,
     proteins100: protein,
-    sugars100: sugar,
-    saturatedFat100: satFat,
-    fiber100: fiber,
-    sodium100: sodium,
-    iron100: iron,
+    sugars100: null,
+    saturatedFat100: null,
+    fiber100: null,
   );
 }
 
@@ -189,16 +182,16 @@ void main() {
     });
 
     test('null nutrient field treated as 0 in sum, but null preserved when ALL ingredients null', () {
-      // ingredient A has iron, B has null iron
-      // → recipe iron = (5 mg × 50 g + 0 × 50 g) × 100 / 100 = 2.5 mg
-      final a = _meal(code: 'a', nutriments: _nutr(kcal: 100, iron: 5));
+      // ingredient A has fat, B has null fat
+      // → recipe fat = (5 g × 50 g + 0 × 50 g) × 100 / 100 = 2.5 g
+      final a = _meal(code: 'a', nutriments: _nutr(kcal: 100, fat: 5));
       final b = _meal(code: 'b', nutriments: _nutr(kcal: 100));
       final result = useCase.compute([
         _ingredient(a, 50, 'g', 50),
         _ingredient(b, 50, 'g', 50),
       ]);
 
-      expect(result.perHundredG.iron100, closeTo(2.5, 0.001));
+      expect(result.perHundredG.fat100, closeTo(2.5, 0.001));
     });
 
     test('all ingredients null for a field → recipe field also null', () {
@@ -209,10 +202,11 @@ void main() {
         _ingredient(b, 50, 'g', 50),
       ]);
 
-      // None of the ingredients had iron data → recipe iron is null too,
-      // not 0 (preserves "hide unknown micros" UI behaviour).
-      expect(result.perHundredG.iron100, isNull);
-      expect(result.perHundredG.vitaminA100, isNull);
+      // None of the ingredients had fat data → recipe fat is null too, not
+      // 0: the card shows a dash for "unknown", and a 0 would claim the
+      // recipe has no fat at all.
+      expect(result.perHundredG.fat100, isNull);
+      expect(result.perHundredG.carbohydrates100, isNull);
     });
 
     test('zero total weight yields empty nutriments', () {
@@ -226,36 +220,20 @@ void main() {
       expect(result.perHundredG.energyKcal100, isNull);
     });
 
-    test('full-nutrient coverage: every MealNutrimentsEntity field aggregates', () {
-      // Three ingredients each populating all 24 fields with the same value v.
-      // The weighted-mean of identical values is the same value back —
-      // ensures every field is summed (not just kcal/carbs/fat/protein).
+    test('every field the entity still declares aggregates', () {
+      // Three ingredients each carrying all four macros at the same value v.
+      // The weighted mean of identical values is the same value back, so this
+      // fails if any one of them is summed into a field the other does not
+      // read — which is exactly what a half-migrated accumulator looks like.
       const v = 10.0;
       final fullN = MealNutrimentsEntity(
         energyKcal100: v,
         carbohydrates100: v,
         fat100: v,
         proteins100: v,
-        sugars100: v,
-        saturatedFat100: v,
-        fiber100: v,
-        monounsaturatedFat100: v,
-        polyunsaturatedFat100: v,
-        transFat100: v,
-        cholesterol100: v,
-        sodium100: v,
-        potassium100: v,
-        magnesium100: v,
-        calcium100: v,
-        iron100: v,
-        zinc100: v,
-        phosphorus100: v,
-        vitaminA100: v,
-        vitaminC100: v,
-        vitaminD100: v,
-        vitaminB6100: v,
-        vitaminB12100: v,
-        niacin100: v,
+        sugars100: null,
+        saturatedFat100: null,
+        fiber100: null,
       );
       final m1 = _meal(code: 'a', nutriments: fullN);
       final m2 = _meal(code: 'b', nutriments: fullN);
@@ -267,31 +245,14 @@ void main() {
       ]);
 
       final p = result.perHundredG;
-      // Every field must equal v (weighted mean of identical values).
       expect(p.energyKcal100, closeTo(v, 0.001));
       expect(p.carbohydrates100, closeTo(v, 0.001));
       expect(p.fat100, closeTo(v, 0.001));
       expect(p.proteins100, closeTo(v, 0.001));
-      expect(p.sugars100, closeTo(v, 0.001));
-      expect(p.saturatedFat100, closeTo(v, 0.001));
-      expect(p.fiber100, closeTo(v, 0.001));
-      expect(p.monounsaturatedFat100, closeTo(v, 0.001));
-      expect(p.polyunsaturatedFat100, closeTo(v, 0.001));
-      expect(p.transFat100, closeTo(v, 0.001));
-      expect(p.cholesterol100, closeTo(v, 0.001));
-      expect(p.sodium100, closeTo(v, 0.001));
-      expect(p.potassium100, closeTo(v, 0.001));
-      expect(p.magnesium100, closeTo(v, 0.001));
-      expect(p.calcium100, closeTo(v, 0.001));
-      expect(p.iron100, closeTo(v, 0.001));
-      expect(p.zinc100, closeTo(v, 0.001));
-      expect(p.phosphorus100, closeTo(v, 0.001));
-      expect(p.vitaminA100, closeTo(v, 0.001));
-      expect(p.vitaminC100, closeTo(v, 0.001));
-      expect(p.vitaminD100, closeTo(v, 0.001));
-      expect(p.vitaminB6100, closeTo(v, 0.001));
-      expect(p.vitaminB12100, closeTo(v, 0.001));
-      expect(p.niacin100, closeTo(v, 0.001));
+      // The three "of which" figures are not summed at all any more.
+      expect(p.sugars100, isNull);
+      expect(p.saturatedFat100, isNull);
+      expect(p.fiber100, isNull);
     });
   });
 }

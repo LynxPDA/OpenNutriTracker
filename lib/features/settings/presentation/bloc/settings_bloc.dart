@@ -72,7 +72,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           selectedLocale: userConfig.selectedLocale,
           offCacheCount: offCacheCount,
           offCacheSizeBytes: offCacheSizeBytes,
-          showMicronutrients: userConfig.showMicronutrients,
           showWaterTracking: userConfig.showWaterTracking,
           usesKilojoules: userConfig.usesKilojoules,
           dayStartOffsetHours: userConfig.dayStartOffsetHours,
@@ -140,10 +139,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> setSelectedLocale(String? locale) =>
       _addConfigUsecase.setSelectedLocale(locale);
-
-  void setShowMicronutrients(bool show) {
-    _addConfigUsecase.setConfigShowMicronutrients(show);
-  }
 
   void setShowWaterTracking(bool show) {
     _addConfigUsecase.setConfigShowWaterTracking(show);

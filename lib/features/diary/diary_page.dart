@@ -92,7 +92,6 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
             state.usesImperialUnits,
             state.showMealMacros,
             state.showActivityTracking,
-            state.showMicronutrients,
             state.daysWithEntries,
           );
         }
@@ -119,7 +118,6 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     bool usesImperialUnits,
     bool showMealMacros,
     bool showActivityTracking,
-    bool showMicronutrients,
     Set<String> daysWithEntries,
   ) {
     return ListView(
@@ -176,7 +174,6 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
                 usesImperialUnits: usesImperialUnits,
                 showMealMacros: showMealMacros,
                 showActivityTracking: showActivityTracking,
-                showMicronutrients: showMicronutrients,
                 breakfastKcalTarget: state.breakfastKcalTarget,
                 lunchKcalTarget: state.lunchKcalTarget,
                 dinnerKcalTarget: state.dinnerKcalTarget,

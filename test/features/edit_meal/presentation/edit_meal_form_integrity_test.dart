@@ -58,43 +58,8 @@ const _builtin = MealEntity(
     sugars100: 1.1,
     saturatedFat100: 0.7,
     fiber100: 9,
-    sodium100: 3,
-    calcium100: 20,
-    iron100: 2.6,
-    potassium100: 320,
-    magnesium100: 120,
-    vitaminD100: null,
-    vitaminB12100: null,
   ),
   source: MealSourceEntity.builtin,
-);
-
-const _off = MealEntity(
-  code: '4008400402222',
-  name: 'Kinder Chocolate',
-  url: null,
-  mealQuantity: null,
-  mealUnit: 'g',
-  servingQuantity: null,
-  servingUnit: 'g',
-  servingSize: null,
-  nutriments: MealNutrimentsEntity(
-    energyKcal100: 566,
-    carbohydrates100: 53.5,
-    fat100: 35,
-    proteins100: 8.7,
-    sugars100: 53.5,
-    saturatedFat100: 22.8,
-    fiber100: null,
-    sodium100: 128,
-    calcium100: 220,
-    iron100: 1.1,
-    potassium100: 380,
-    magnesium100: 24,
-    vitaminD100: null,
-    vitaminB12100: null,
-  ),
-  source: MealSourceEntity.off,
 );
 
 class _Config implements GetConfigUsecase {
@@ -104,10 +69,6 @@ class _Config implements GetConfigUsecase {
     true,
     false,
     AppThemeEntity.system,
-    // The editor's nutrient fields follow the display setting, so a fixture
-    // with the panel off would hide them in every mode and pin nothing about
-    // the mode. This is a user who has the section enabled.
-    showMicronutrients: true,
   );
 
   @override
@@ -357,32 +318,5 @@ void main() {
   });
 
   group('an Open Food Facts product', () {
-    testWidgets('keeps every micronutrient visible and on the way to save', (
-      tester,
-    ) async {
-      await _pump(tester, meal: _off, editOnly: false);
-
-      // Hidden in Simple mode, which an OFF row fell into because the toggle
-      // that would move it to Advanced is rendered for custom meals alone.
-      // The section sits well below the fold, and a ListView only builds what
-      // it has scrolled to.
-      await _reveal(tester, find.text(l10nRu.micronutrientsLabel));
-      expect(find.text(l10nRu.micronutrientsLabel), findsOneWidget);
-
-      await _reveal(tester, find.text(l10nRu.fiberLabel));
-      await tester.enterText(
-        find.widgetWithText(TextFormField, l10nRu.fiberLabel),
-        '7',
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsIdentifier('edit-meal-save'));
-      await tester.pumpAndSettle();
-
-      expect(
-        overlay.overrides,
-        isEmpty,
-        reason: 'an OFF edit is a new food, never a base-row override',
-      );
-    });
   });
 }

@@ -23,7 +23,6 @@ import 'package:opennutritracker/features/settings/presentation/bloc/settings_bl
 import 'package:opennutritracker/features/settings/presentation/widgets/diary_day_boundary_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_adjustment_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/macro_split_dialog.dart';
-import 'package:opennutritracker/features/settings/presentation/widgets/nutrient_goals_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
 
@@ -226,34 +225,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settingsBloc.trackedDayUpdates, [_logicalDay]);
-  });
-
-  testWidgets('nutrient goals are read from and written to the logical day', (
-    tester,
-  ) async {
-    final settingsBloc = _FakeSettingsBloc();
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: const [S.delegate],
-        supportedLocales: S.supportedLocales,
-        home: NutrientGoalsScreen(
-          settingsBloc: settingsBloc,
-          profileBloc: _FakeProfileBloc(),
-          diaryBloc: _RecordingDiaryBloc(),
-          calendarDayBloc: _FakeCalendarDayBloc(),
-          homeBloc: _FakeHomeBloc(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(settingsBloc.trackedDayReads, [_logicalDay]);
-
-    await tester.tap(find.bySemanticsIdentifier('nutrient-goals-save'));
-    await tester.pumpAndSettle();
-
-    // The row check/creation and the per-nutrient write share one day.
-    expect(settingsBloc.trackedDayUpdates, [_logicalDay]);
-    expect(settingsBloc.nutrientGoalWrites, [_logicalDay]);
   });
 
   testWidgets('saving the day boundary reloads the Diary', (tester) async {

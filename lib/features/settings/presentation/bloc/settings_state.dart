@@ -30,7 +30,6 @@ class SettingsLoadedState extends SettingsState {
   final String? selectedLocale;
   final int offCacheCount;
   final int offCacheSizeBytes;
-  final bool showMicronutrients; // #237
 
   /// Whether the water chip is drawn on Home and the water card in Trends.
   /// Defaults to on: a returning install that never touched it keeps seeing
@@ -72,7 +71,6 @@ class SettingsLoadedState extends SettingsState {
     this.selectedLocale,
     this.offCacheCount = 0,
     this.offCacheSizeBytes = 0,
-    this.showMicronutrients = false,
     this.showWaterTracking = true,
     this.usesKilojoules = false,
     this.dayStartOffsetHours = 0,
@@ -102,7 +100,6 @@ class SettingsLoadedState extends SettingsState {
         selectedLocale,
         offCacheCount,
         offCacheSizeBytes,
-        showMicronutrients,
         showWaterTracking,
         usesKilojoules,
         dayStartOffsetHours,
