@@ -198,10 +198,6 @@ class _BundledFood {
   final double fat;
   final double carbs;
 
-  /// Nutrients the table carries, already keyed by the app's own field names.
-  /// Most rows have none, which is why they are a map and not columns.
-  final Map<String, double> micros;
-
   /// Every token of every name, folded — the keys this row is filed under.
   final List<String> tokens;
 
@@ -216,19 +212,12 @@ class _BundledFood {
     required this.protein,
     required this.fat,
     required this.carbs,
-    required this.micros,
     required this.tokens,
     required this.sortKey,
   });
 
   factory _BundledFood.fromJson(Map<String, dynamic> json) {
     final names = (json['names'] as Map?)?.cast<String, String>() ?? const {};
-    final micros = <String, double>{};
-    for (final entry in json.entries) {
-      if (_reservedKeys.contains(entry.key)) continue;
-      final value = entry.value;
-      if (value is num && value > 0) micros[entry.key] = value.toDouble();
-    }
     final tokens = <String>{
       for (final name in names.values) ...BundledFoodDataSource._tokenize(name),
     }.toList();
@@ -240,25 +229,11 @@ class _BundledFood {
       protein: (json['protein'] as num).toDouble(),
       fat: (json['fat'] as num).toDouble(),
       carbs: (json['carbs'] as num).toDouble(),
-      micros: micros,
       tokens: tokens,
       sortKey: names['ru'] ?? names.values.first,
     );
   }
 
-  /// The keys the table uses for something other than a nutrient. Anything not
-  /// listed here is read as a micronutrient, so a new one in the asset needs no
-  /// change on this side.
-  static const _reservedKeys = {
-    'id',
-    'unit',
-    'names',
-    'translated',
-    'kcal',
-    'protein',
-    'fat',
-    'carbs',
-  };
 
   bool matchesPrefix(String foldedQuery) =>
       _fold(sortKey).startsWith(foldedQuery) ||
@@ -293,43 +268,9 @@ class _BundledFood {
         proteins100: override?.protein ?? protein,
         fat100: override?.fat ?? fat,
         carbohydrates100: override?.carbs ?? carbs,
-        fiber100: micros['fiber'],
-        sugars100: micros['sugars'],
-        saturatedFat100: micros['saturatedFat'],
-        monounsaturatedFat100: micros['monounsaturatedFat'],
-        polyunsaturatedFat100: micros['polyunsaturatedFat'],
-        cholesterol100: micros['cholesterol'],
-        sodium100: micros['sodium'],
-        potassium100: micros['potassium'],
-        magnesium100: micros['magnesium'],
-        calcium100: micros['calcium'],
-        iron100: micros['iron'],
-        zinc100: micros['zinc'],
-        phosphorus100: micros['phosphorus'],
-        vitaminA100: micros['vitaminA'],
-        vitaminC100: micros['vitaminC'],
-        vitaminD100: micros['vitaminD'],
-        vitaminB6100: micros['vitaminB6'],
-        vitaminB12100: micros['vitaminB12'],
-        niacin100: micros['vitaminB3'],
-        vitaminB1100: micros['vitaminB1'],
-        vitaminB2100: micros['vitaminB2'],
-        vitaminB5100: micros['vitaminB5'],
-        vitaminE100: micros['vitaminE'],
-        vitaminK100: micros['vitaminK'],
-        folate100: micros['folate'],
-        biotin100: micros['biotin'],
-        choline100: micros['choline'],
-        copper100: micros['copper'],
-        manganese100: micros['manganese'],
-        selenium100: micros['selenium'],
-        iodine100: micros['iodine'],
-        chromium100: micros['chromium'],
-        molybdenum100: micros['molybdenum'],
-        fluoride100: micros['fluoride'],
-        omega3100: micros['omega3'],
-        omega6100: micros['omega6'],
-        alcohol100: micros['alcohol'],
+        sugars100: null,
+        saturatedFat100: null,
+        fiber100: null,
       ),
       source: MealSourceEntity.builtin,
     );
