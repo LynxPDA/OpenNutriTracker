@@ -130,22 +130,24 @@ class LogTray extends ChangeNotifier {
 ///
 /// One serving where the food has one the app can scale, unless the user
 /// prefers raw units (#1126); otherwise 100 g/ml, or 1 oz/fl oz in imperial.
-/// Null when the food lacks the values the detail screen requires before it
-/// lets anything be added — the caller opens that screen instead, so the
-/// user sees why.
+/// Null only when the food has no energy at all: a product that states its
+/// calories but not, say, its fat is still loggable, and a zero for the
+/// missing macro would be a claim the label never made. The caller opens the
+/// detail screen for a food with no energy, so the user sees why — and that
+/// screen offers a manual entry, which is the only way such a row can be
+/// logged.
 LogTrayItem? defaultLogTrayItem(
   BuildContext context,
   MealEntity meal, {
   required bool usesImperialUnits,
   required bool defaultToRawFoodUnits,
 }) {
-  final n = meal.nutriments;
-  if (n.energyKcal100 == null ||
-      n.carbohydrates100 == null ||
-      n.fat100 == null ||
-      n.proteins100 == null) {
-    return null;
-  }
+  // Energy alone decides. Open Food Facts routinely has a calorie figure
+  // without all three macros — a drink with no protein line, a cheese with no
+  // carbohydrate line — and refusing those made a perfectly usable product
+  // un-loggable from the + while the detail screen's table already renders a
+  // missing macro as a dash.
+  if (meal.nutriments.energyKcal100 == null) return null;
 
   final String unit;
   final double quantity;

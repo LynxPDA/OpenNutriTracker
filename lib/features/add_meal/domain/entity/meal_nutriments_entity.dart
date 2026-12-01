@@ -73,9 +73,18 @@ class MealNutrimentsEntity extends Equatable {
     // 1. OFF product nutriments can either be String, int, double or null
     // 2. Extension function asDoubleOrNull does not work on a dynamic data
     // type, so cast to it Object?
+    //
+    // `energy-kcal_100g` is what a product page shows in kilocalories, but it
+    // is derived: a contributor who typed only the kilojoule figure from the
+    // label leaves it absent. Falling back to that figure keeps the food
+    // loggable, and 1 kcal = 4.184 kJ is the conversion the label itself
+    // uses — the alternative was telling the user the product has no energy.
+    final kcal = (offNutriments.energy_kcal_100g as Object?).asDoubleOrNull();
+    final kj = (offNutriments.energy_kj_100g as Object?).asDoubleOrNull();
+    final energyKcal = kcal ?? (kj == null ? null : kj / 4.184);
+
     return MealNutrimentsEntity(
-      energyKcal100:
-          (offNutriments.energy_kcal_100g as Object?).asDoubleOrNull(),
+      energyKcal100: energyKcal,
       carbohydrates100:
           (offNutriments.carbohydrates_100g as Object?).asDoubleOrNull(),
       fat100: (offNutriments.fat_100g as Object?).asDoubleOrNull(),

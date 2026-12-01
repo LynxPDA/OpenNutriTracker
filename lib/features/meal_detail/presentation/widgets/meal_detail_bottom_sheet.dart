@@ -365,14 +365,18 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
 
   /// The labels of the required values the product lacks, so the warning
   /// can say which one is missing (#1474).
+  ///
+  /// Only energy is required. A missing macro used to block the Add button
+  /// as well, which made a product with a calorie figure and two of its three
+  /// macros impossible to log at all — and Open Food Facts has many of those,
+  /// because a label may state protein and fat but not carbohydrate. The
+  /// table and the summary already draw a missing macro as a dash rather than
+  /// a zero, so the row stays honest without being refused.
   List<String> _missingRequiredProductInfo() {
     final productNutriments = widget.product.nutriments;
     final s = S.of(context);
     return [
       if (productNutriments.energyKcal100 == null) s.energyLabel,
-      if (productNutriments.carbohydrates100 == null) s.carbohydrateLabel,
-      if (productNutriments.fat100 == null) s.fatLabel,
-      if (productNutriments.proteins100 == null) s.proteinLabel,
     ];
   }
 

@@ -46,7 +46,7 @@ import '../../../helpers/test_l10n.dart';
 
 MealEntity _meal(
   String name, {
-  double kcal100 = 200,
+  double? kcal100 = 200,
   String? mealUnit = 'g',
   double? servingQuantity,
   String? servingSize,
@@ -508,8 +508,26 @@ void main() {
       expect(item.amount, closeTo(28.35, 0.01));
     });
 
-    testWidgets('a food missing a macro has no default', (tester) async {
-      expect(await resolve(tester, _meal('Odd', complete: false)), isNull);
+    testWidgets('a food missing a macro still gets a default', (tester) async {
+      // Open Food Facts has many products that state energy and two of their
+      // three macros. Refusing those made them un-loggable from the + even
+      // though the detail screen draws the missing one as a dash.
+      final item = await resolve(tester, _meal('Odd', complete: false));
+
+      expect(item, isNotNull);
+      expect(item!.unit, 'g');
+      expect(item.amount, 100);
+    });
+
+    testWidgets('a food with no energy at all still has no default', (
+      tester,
+    ) async {
+      // Energy is the one figure nothing can stand in for: without it the
+      // row would add zero calories to the day.
+      expect(
+        await resolve(tester, _meal('No kcal', kcal100: null)),
+        isNull,
+      );
     });
   });
 
@@ -914,14 +932,32 @@ void main() {
       expect(find.byKey(const Key('main')), findsOneWidget);
     });
 
-    testWidgets('a food missing a macro opens its detail instead', (
+    testWidgets('a food missing a macro goes on the list like any other', (
       tester,
     ) async {
+      // It used to open the detail screen, which was the only place the
+      // refusal made sense: the + could not decide an amount for a food it
+      // considered incomplete. Energy is what an amount needs, and this food
+      // has it.
       await _register([_meal('Odd', complete: false)]);
       final pushed = <RouteSettings>[];
       await _openAddMeal(tester, pushed);
 
       await _tapPlus(tester, 'Odd');
+      await tester.pumpAndSettle();
+
+      expect(pushed, isEmpty);
+      expect(_logButton(), findsOneWidget);
+    });
+
+    testWidgets('a food with no energy opens its detail instead', (
+      tester,
+    ) async {
+      await _register([_meal('No kcal', kcal100: null)]);
+      final pushed = <RouteSettings>[];
+      await _openAddMeal(tester, pushed);
+
+      await _tapPlus(tester, 'No kcal');
       await tester.pumpAndSettle();
 
       expect(pushed.single.name, NavigationOptions.mealDetailRoute);

@@ -137,11 +137,13 @@ void main() {
   Finder inTable(Finder matching) =>
       find.descendant(of: find.byType(Table), matching: matching);
 
-  testWidgets('a missing fat value shows as missing and is named', (
+  testWidgets('a missing fat value shows as a dash, and does not block', (
     tester,
   ) async {
     await pumpMealDetail(tester, _driedApple(fat100: null));
 
+    // The dash matters more than the warning did: it is what stops the row
+    // from claiming a food has no fat when the label simply did not say.
     expect(
       inSummary(l10nEn.fatLabel, find.text(missingNutrientPlaceholder)),
       findsOneWidget,
@@ -152,11 +154,10 @@ void main() {
     // ("0.0 g"); a real zero has to be absent in that form.
     expect(inTable(find.text('0.0 g')), findsNothing);
 
-    expect(find.textContaining(l10nEn.missingProductInfo), findsOneWidget);
-    expect(
-      find.textContaining(l10nEn.missingProductInfoFields(l10nEn.fatLabel)),
-      findsOneWidget,
-    );
+    // A missing macro is no longer a reason to refuse the food: Open Food
+    // Facts has plenty of products whose label states energy without every
+    // macro, and the screen already draws the gap honestly.
+    expect(find.textContaining(l10nEn.missingProductInfo), findsNothing);
   });
 
   testWidgets('a real 0 g fat shows as 0, with no warning', (tester) async {
@@ -169,7 +170,7 @@ void main() {
     expect(find.textContaining(l10nEn.missingProductInfo), findsNothing);
   });
 
-  testWidgets('missing energy and fat show as missing and are both named', (
+  testWidgets('missing energy alone is named, and the food is refused', (
     tester,
   ) async {
     await pumpMealDetail(
@@ -180,13 +181,21 @@ void main() {
     // The summary's kcal, its fat, and the table's energy and fat rows.
     expect(find.text(missingNutrientPlaceholder), findsNWidgets(4));
     expect(inTable(find.text(missingNutrientPlaceholder)), findsNWidgets(2));
+    // Only energy is named: the missing fat is drawn as a dash, not raised
+    // as a reason the food cannot be logged.
+    expect(
+      find.textContaining(
+        l10nEn.missingProductInfoFields(l10nEn.energyLabel),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.textContaining(
         l10nEn.missingProductInfoFields(
           '${l10nEn.energyLabel}, ${l10nEn.fatLabel}',
         ),
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 }

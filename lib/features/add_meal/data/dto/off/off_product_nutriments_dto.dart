@@ -9,6 +9,12 @@ class OFFProductNutrimentsDTO {
   // Energy Values
   @JsonKey(name: 'energy-kcal_100g')
   final dynamic energy_kcal_100g; // can be String, int, double or null
+  // Open Food Facts does not always derive `energy-kcal_100g`: a product
+  // entered with only the kilojoule figure from its label has this populated
+  // and the kcal field absent. Reading both and converting is the difference
+  // between a loggable food and one the app says it cannot add.
+  @JsonKey(name: 'energy-kj_100g')
+  final dynamic energy_kj_100g; // can be String, int, double or null
   // @JsonKey(name: 'energy-kcal')
   // final double? energy_kcal;
   // @JsonKey(name: 'energy-kcal_serving')
@@ -95,6 +101,7 @@ class OFFProductNutrimentsDTO {
   OFFProductNutrimentsDTO({
     //required this.energy_kcal,
     required this.energy_kcal_100g,
+    this.energy_kj_100g,
     // required this.energy_kcal_serving,
     // required this.energy_kcal_unit,
     // required this.energy_kcal_value,

@@ -136,6 +136,46 @@ void main() {
       expect(entity.proteins100, 12.0);
     });
 
+    test('reads energy in kilojoules when the kcal field is absent', () {
+      // A product whose label states only kilojoules leaves
+      // `energy-kcal_100g` unpopulated on Open Food Facts. Without this
+      // fallback the food reads as having no energy at all, which is what
+      // made it impossible to log.
+      final entity = MealNutrimentsEntity.fromOffNutriments(
+        OFFProductNutrimentsDTO(
+          energy_kcal_100g: null,
+          energy_kj_100g: 2252,
+          carbohydrates_100g: 57.5,
+          fat_100g: 30.9,
+          proteins_100g: 6.3,
+          sugars_100g: null,
+          saturated_fat_100g: null,
+          fiber_100g: null,
+        ),
+      );
+
+      expect(entity.energyKcal100, closeTo(538.24, 0.01));
+    });
+
+    test('prefers the stated kcal over the kilojoule figure', () {
+      // Both are present on most products. The stated one is what the label
+      // carries, so it wins over a division that could disagree slightly.
+      final entity = MealNutrimentsEntity.fromOffNutriments(
+        OFFProductNutrimentsDTO(
+          energy_kcal_100g: 539,
+          energy_kj_100g: 2252,
+          carbohydrates_100g: null,
+          fat_100g: null,
+          proteins_100g: null,
+          sugars_100g: null,
+          saturated_fat_100g: null,
+          fiber_100g: null,
+        ),
+      );
+
+      expect(entity.energyKcal100, 539);
+    });
+
     test('returns empty entity when DTO is null', () {
       final entity = MealNutrimentsEntity.fromOffNutriments(null);
       expect(entity.energyKcal100, isNull);
