@@ -29,7 +29,11 @@ next to its CSV counterpart will not find one.
 | `weight_log.json`                | Weight history.                                          |
 | `custom_activity_templates.json` | Saved custom activities — name and typical kcal.         |
 | `goal_settings.json`             | The profile's goal settings. See [below](#goal_settingsjson). |
+| `user_custom_meals.json`         | The products you typed in yourself. See [below](#the-library-files). |
 | `user_favourites.json`           | The starred foods and meals, each with a meal snapshot. See [below](#user_favouritesjson). |
+| `water_intake.json`              | The water log, one row per entry. See [below](#the-library-files). |
+| `fasting_sessions.json`          | Fasting history: start, target and completion. See [below](#the-library-files). |
+| `bundled_food_overrides.json`    | Your corrections to the shipped food table. See [below](#the-library-files). |
 | `tracked_day_boundary.json`      | The day boundary the tracked days are keyed by. See [below](#tracked_day_boundaryjson--tracked_day_boundarycsv). |
 
 **CSV bundle**
@@ -320,6 +324,40 @@ Array of recipe records, each holding an `ingredients` list referencing
 external food items by code. The nested-ingredient shape makes CSV a poor fit
 here, so recipes ship as JSON only. See `lib/core/data/dbo/recipe_dbo.dart`
 for the precise field list.
+
+### The library files
+
+Four files carry things that live only in the app's own boxes, never in the
+remote food databases. Each is written by a JSON export and read back by the
+JSON importer; a bundle from a build that predates one simply lacks the file,
+and the import treats a missing file as "nothing to restore" rather than as an
+error, so an older backup still restores.
+
+| File                          | Written from            | Restored by            |
+| ----------------------------- | ----------------------- | ---------------------- |
+| `user_custom_meals.json`      | the custom-meal box     | upsert by meal identity |
+| `water_intake.json`           | the water-intake box    | append                 |
+| `fasting_sessions.json`       | the fasting box         | upsert by session id   |
+| `bundled_food_overrides.json` | the override box        | replace, then reload   |
+
+`user_custom_meals.json` upserts on [meal identity](../lib/core/utils/meal_identity.dart)
+— the barcode, else the name — so re-importing your own backup does not
+duplicate a product, and importing a friend's does. `ImportLibraryUsecase` is
+the inverse case: it *skips* a name already in the library rather than
+overwriting it, because their "Oatmeal" must not replace yours with their
+calories.
+
+`bundled_food_overrides.json` holds the user's corrections to the shipped food
+table. The asset itself travels with the APK rather than in the backup, so
+without this file a restore on a new phone would show the shipped numbers and
+quietly drop every correction.
+
+`water_intake.json` and `fasting_sessions.json` exist because both logs used to
+live only in Hive: a restored backup brought the diary back and then left the
+water chip empty and the fasting history gone.
+
+Neither file has a CSV counterpart, and the CSV importer does not look for
+them.
 
 ### `user_favourites.json`
 

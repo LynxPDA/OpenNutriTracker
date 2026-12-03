@@ -46,6 +46,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../helpers/fake_hive_db_provider.dart';
+import '../helpers/test_l10n.dart';
 import '../helpers/hive_test_setup.dart';
 
 /// Covers the three datasets the bundle used to drop on the floor: the
@@ -186,6 +187,42 @@ void main() {
       ['on-device'],
       reason: 'a missing water file leaves the device log alone',
     );
+  });
+
+  test('a CSV export carries none of the three, and the warning says so', () async {
+    // CSV has no shape for a custom meal's nested nutriments and no column
+    // convention for a water log, so these three are JSON-only. That is a
+    // deliberate limit, not an oversight — but it is only honest if the
+    // dialog says it, because a user who picks CSV for a backup has no
+    // other way to learn what they just left behind.
+    final source = await _openAll('csv_src');
+    await source.customMealBox.add(_meal('Porridge'));
+
+    final archive = await _exporterFor(source.provider).assembleArchive(
+      format: ExportFormat.csv,
+      userActivityJsonFileName: ExportImportBloc.userActivityJsonFileName,
+      userIntakeJsonFileName: ExportImportBloc.userIntakeJsonFileName,
+      trackedDayJsonFileName: ExportImportBloc.trackedDayJsonFileName,
+      recipeJsonFileName: ExportImportBloc.recipeJsonFileName,
+      weightLogJsonFileName: ExportImportBloc.weightLogJsonFileName,
+      customActivityTemplateJsonFileName:
+          ExportImportBloc.customActivityTemplateJsonFileName,
+    );
+
+    for (final name in [
+      ExportImportBloc.customMealJsonFileName,
+      ExportImportBloc.waterIntakeJsonFileName,
+      ExportImportBloc.fastingSessionJsonFileName,
+    ]) {
+      expect(archive.findFile(name), isNull, reason: '$name is JSON-only');
+    }
+
+    // The note is what tells the user; without these four words it named
+    // recipes and photos and silently omitted the rest.
+    final note = l10nEn.exportImportCsvRecipesNote;
+    expect(note, contains('products'));
+    expect(note, contains('water'));
+    expect(note, contains('fasting'));
   });
 }
 

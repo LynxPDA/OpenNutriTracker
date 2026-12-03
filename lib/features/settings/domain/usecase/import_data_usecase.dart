@@ -144,11 +144,11 @@ class ImportDataUsecase {
       UserActivityDBO.fromJson,
     );
 
-    // A bundle written by a build before #775 carries its Open Food Facts
-    // micronutrients in raw grams and no `dataVersion` on the meal; scale
-    // those rows on the way in, the same way the startup pass does for rows
-    // already on disk (#1152). A bundle from a repaired build carries the
-    // stamp and passes through unchanged.
+    // Every bundle this build writes, and every one it can read, stores
+    // energy and the three macros only — in the app's own units since #775,
+    // and nothing left to rescale since the micronutrients were removed. A
+    // bundle from an older build passes through unchanged: its extra
+    // `dataVersion` and its unread nutrient columns are simply ignored.
     final intakeDBOs = _decodeJsonList(
       _requireEntry(archive, userIntakeJsonFileName),
       IntakeDBO.fromJson,
@@ -161,7 +161,6 @@ class ImportDataUsecase {
 
     // Recipes, the weight log and Custom activity templates (#70
     // follow-up) are optional so zips from older versions still import.
-    // Ingredient snapshots get the same Open Food Facts repair as intakes.
     final recipeFile = archive.findFile(recipeJsonFileName);
     final recipeDBOs = recipeFile == null
         ? null
@@ -206,8 +205,8 @@ class ImportDataUsecase {
         : _decodeJsonList(templateFile, CustomActivityTemplateDBO.fromJson);
 
     // Favourites (#1307), absent from zips written before the list existed.
-    // Their meal snapshots are always stamped with the current
-    // `dataVersion`, so they need no Open Food Facts repair.
+    // Their meal snapshots carry no nutrient columns of their own beyond
+    // the four macros, so they restore as stored.
     final favouriteFile = archive.findFile(favouriteJsonFileName);
     final favouriteDBOs = favouriteFile == null
         ? null
@@ -341,8 +340,9 @@ class ImportDataUsecase {
       _requireEntry(archive, userActivityCsvFileName),
       CsvDataExporter.parseUserActivitiesFromCsv,
     );
-    // Same pre-#775 scaling as the JSON leg: a CSV without the
-    // `meal_data_version` column came from a build that wrote raw grams.
+    // As on the JSON leg, a CSV from a build that predates the current
+    // column set still parses: `parseIntakesFromCsv` reads a column by
+    // name and treats an absent one as null.
     final intakeDBOs = _decodeCsv(
       _requireEntry(archive, userIntakeCsvFileName),
       CsvDataExporter.parseIntakesFromCsv,
