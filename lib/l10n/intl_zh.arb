@@ -1553,14 +1553,12 @@
   "foodSourceOwnProductsDescription": "你创建或保存的食物",
   "foodSourceOwnProductsLabel": "我的",
   "foodSourceRecipesDescription": "用食材搭配出的餐食",
-  "foodSourceDiaryDescription": "你已记录过的食物",
   "foodSourceBundledLabel": "基础食物",
   "foodSourceBundledDescription": "常见食物的离线数据表",
   "libraryShareLabel": "分享食品和食谱",
   "foodSourcesHelpText": "搜索结果来自以下来源。你自己的产品、食谱和日记保存在本机；Open Food Facts 需要联网，负责产品和条码搜索。",
   "foodSourceOwnProductsDescription": "你创建或保存的食物",
   "foodSourceRecipesDescription": "用食材搭配出的餐食",
-  "foodSourceDiaryDescription": "你已记录过的食物",
   "foodSourceBundledLabel": "基础食物",
   "foodSourceBundledDescription": "常见食物的离线数据表"
 }

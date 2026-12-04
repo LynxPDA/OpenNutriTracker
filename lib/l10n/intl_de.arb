@@ -1583,14 +1583,12 @@
   "foodSourceOwnProductsDescription": "Lebensmittel, die du angelegt oder gespeichert hast",
   "foodSourceOwnProductsLabel": "Eigenes",
   "foodSourceRecipesDescription": "Gerichte aus deinen Zutaten",
-  "foodSourceDiaryDescription": "Lebensmittel, die du bereits erfasst hast",
   "foodSourceBundledLabel": "Grundnahrungsmittel",
   "foodSourceBundledDescription": "Offline-Tabelle mit gängigen Lebensmitteln",
   "libraryShareLabel": "Produkte & Rezepte teilen",
   "foodSourcesHelpText": "Die Suchergebnisse stammen aus diesen Quellen. Deine eigenen Produkte, Rezepte und dein Tagebuch liegen auf diesem Gerät; Open Food Facts ist online und liefert die Produkt- und Barcode-Suche.",
   "foodSourceOwnProductsDescription": "Lebensmittel, die du angelegt oder gespeichert hast",
   "foodSourceRecipesDescription": "Gerichte aus deinen Zutaten",
-  "foodSourceDiaryDescription": "Lebensmittel, die du bereits erfasst hast",
   "foodSourceBundledLabel": "Grundnahrungsmittel",
   "foodSourceBundledDescription": "Offline-Tabelle mit gängigen Lebensmitteln"
 }

@@ -241,7 +241,7 @@
       }
     }
   },
-  "foodSourcesHelpText": "Search results come from these sources. Your own products, recipes and diary are on this device; Open Food Facts is online and powers the product and barcode search.",
+  "foodSourcesHelpText": "Search results come from these sources. Your own products, recipes and the bundled table live on this device; Open Food Facts works online and answers both the product search and the barcode scan.",
   "@foodSourcesHelpText": {
     "description": "Intro line on Settings → Food sources. Names what the list below controls and where each kind of source lives (device vs online)."
   },
@@ -257,7 +257,6 @@
   "@foodSourceRecipesDescription": {
     "description": "Subtitle for the recipes food source switch."
   },
-  "foodSourceDiaryDescription": "Foods you have already logged",
   "@foodSourceDiaryDescription": {
     "description": "Subtitle for the diary-history food source switch."
   },

@@ -1,20 +1,23 @@
 /// One place the food search can draw from.
 ///
 /// After the Supabase backend was removed the set is short: the device's own
-/// tiers (own products, recipes, diary, the bundled table) plus Open Food
-/// Facts. Every one of them has a switch, and every switch filters something.
-/// A picker listing databases the app cannot reach would be a row of switches
+/// tiers (own products, recipes, the bundled table) plus Open Food Facts.
+/// Every one of them has a switch, and every switch filters something. A
+/// picker listing databases the app cannot reach would be a row of switches
 /// that change nothing, which is what this replaced.
+///
+/// The diary is deliberately not a source. It was listed once, as "foods you
+/// have already logged, which stay searchable after their template is
+/// deleted", but nothing searched it under that key: a logged food is reached
+/// through Recent and the custom-meal library, neither of which this screen
+/// controls. The switch changed nothing, which is exactly the fault this list
+/// was rebuilt to remove.
 enum FoodSourceEntity {
   /// Foods the user created or saved — the CustomMealBox.
   ownProducts('own_products'),
 
   /// User-authored composite meals.
   recipes('recipes'),
-
-  /// Foods already logged, which stay searchable after their template is
-  /// deleted.
-  diary('diary'),
 
   /// The bundled offline base table.
   bundled('bundled'),
@@ -40,7 +43,6 @@ enum FoodSourceEntity {
     FoodSourceEntity.off => 'https://world.openfoodfacts.org',
     FoodSourceEntity.ownProducts ||
     FoodSourceEntity.recipes ||
-    FoodSourceEntity.diary ||
     FoodSourceEntity.bundled => null,
   };
 
@@ -53,7 +55,6 @@ enum FoodSourceEntity {
   static const List<FoodSourceEntity> selectable = [
     ownProducts,
     recipes,
-    diary,
     bundled,
   ];
 
@@ -61,7 +62,6 @@ enum FoodSourceEntity {
   static const List<FoodSourceEntity> all = [
     ownProducts,
     recipes,
-    diary,
     bundled,
     off,
   ];

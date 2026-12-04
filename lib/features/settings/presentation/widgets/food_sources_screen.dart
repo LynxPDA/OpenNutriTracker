@@ -12,8 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Settings → Food sources: which tiers the search draws from.
 ///
-/// The list is [FoodSourceEntity.all] — own products, recipes, the diary, the
-/// bundled table and Open Food Facts — with a switch each. Every switch on
+/// The list is [FoodSourceEntity.all] — own products, recipes, the bundled
+/// table and Open Food Facts — with a switch each. Every switch on
 /// this screen filters a tier the app actually searches; a switch that
 /// changes nothing is the fault this screen replaced.
 ///
@@ -128,7 +128,6 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
   String _label(S s, FoodSourceEntity source) => switch (source) {
     FoodSourceEntity.ownProducts => s.foodSourceOwnProductsLabel,
     FoodSourceEntity.recipes => s.recipesLabel,
-    FoodSourceEntity.diary => s.diaryLabel,
     FoodSourceEntity.bundled => s.foodSourceBundledLabel,
     FoodSourceEntity.off => OFFConst.offSourceName,
   };
@@ -143,7 +142,6 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
   String _description(S s, FoodSourceEntity source) => switch (source) {
     FoodSourceEntity.ownProducts => s.foodSourceOwnProductsDescription,
     FoodSourceEntity.recipes => s.foodSourceRecipesDescription,
-    FoodSourceEntity.diary => s.foodSourceDiaryDescription,
     FoodSourceEntity.bundled => s.foodSourceBundledDescription,
     FoodSourceEntity.off => s.foodSourceOffDescription,
   };

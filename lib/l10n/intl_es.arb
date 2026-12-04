@@ -1881,14 +1881,12 @@
   "foodSourceOwnProductsDescription": "Alimentos que has creado o guardado",
   "foodSourceOwnProductsLabel": "Mío",
   "foodSourceRecipesDescription": "Platos hechos con tus ingredientes",
-  "foodSourceDiaryDescription": "Alimentos que ya has registrado",
   "foodSourceBundledLabel": "Alimentos básicos",
   "foodSourceBundledDescription": "Tabla sin conexión de alimentos comunes",
   "libraryShareLabel": "Compartir productos y recetas",
   "foodSourcesHelpText": "Los resultados de búsqueda provienen de estas fuentes. Tus propios productos, recetas y tu diario están en este dispositivo; Open Food Facts está en línea y alimenta la búsqueda de productos y códigos de barras.",
   "foodSourceOwnProductsDescription": "Alimentos que has creado o guardado",
   "foodSourceRecipesDescription": "Platos hechos con tus ingredientes",
-  "foodSourceDiaryDescription": "Alimentos que ya has registrado",
   "foodSourceBundledLabel": "Alimentos básicos",
   "foodSourceBundledDescription": "Tabla sin conexión de alimentos comunes"
 }
