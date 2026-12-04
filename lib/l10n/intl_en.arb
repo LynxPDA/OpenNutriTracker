@@ -824,7 +824,7 @@
   "mealUnitLabel": "Meal unit",
   "micronutrientsLabel": "Micronutrients",
   "milliliterUnit": "ml",
-  "missingProductInfo": "Product missing required kcal or macronutrients information",
+  "missingProductInfo": "Product missing its required calorie information",
   "missingProductInfoFields": "Missing: {fields}",
   "@missingProductInfoFields": {
     "description": "Under the missing-information warning on the food detail screen; names the required values the food lacks. {fields} is a comma-separated list of the nutrient labels, e.g. 'Missing: fat, protein'.",

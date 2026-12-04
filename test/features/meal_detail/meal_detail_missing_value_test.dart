@@ -39,7 +39,11 @@ import '../../helpers/test_l10n.dart';
 // A missing value shows as missing, a real 0 as 0, and the warning names
 // what is missing.
 
-MealEntity _driedApple({double? energyKcal100 = 242, double? fat100}) =>
+MealEntity _driedApple({
+  double? energyKcal100 = 242,
+  double? fat100,
+  double? carbohydrates100 = 53.4,
+}) =>
     MealEntity(
       code: 'missing-value-test',
       name: 'Apfel getrocknet',
@@ -51,7 +55,7 @@ MealEntity _driedApple({double? energyKcal100 = 242, double? fat100}) =>
       servingSize: null,
       nutriments: MealNutrimentsEntity(
         energyKcal100: energyKcal100,
-        carbohydrates100: 53.4,
+        carbohydrates100: carbohydrates100,
         fat100: fat100,
         proteins100: 1.3,
         sugars100: 50,
@@ -158,6 +162,34 @@ void main() {
     // Facts has plenty of products whose label states energy without every
     // macro, and the screen already draws the gap honestly.
     expect(find.textContaining(l10nEn.missingProductInfo), findsNothing);
+  });
+
+  testWidgets('a food with no carbohydrate row opens with no warning at all', (
+    tester,
+  ) async {
+    // The reported case: an Open Food Facts product whose label stated
+    // energy, protein and fat but no carbohydrate. The sheet used to greet it
+    // with "the product is missing kcal or macronutrients", which named a
+    // value the user has no way to supply and refused nothing that mattered.
+    await pumpMealDetail(tester, _driedApple(carbohydrates100: null));
+
+    expect(find.textContaining(l10nEn.missingProductInfo), findsNothing);
+    expect(find.textContaining(l10nEn.missingProductInfoFields('')), findsNothing);
+    // The macro still draws, with a dash where carbohydrate would be.
+    expect(
+      inSummary(l10nEn.carbsLabel, find.text(missingNutrientPlaceholder)),
+      findsOneWidget,
+    );
+    // ...and the food can be added. The identifier sits on the Semantics
+    // wrapper, so the button is read from inside it.
+    expect(find.bySemanticsIdentifier('meal-detail-add'), findsOneWidget);
+    final add = tester.widget<FilledButton>(
+      find.descendant(
+        of: find.bySemanticsIdentifier('meal-detail-add'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(add.onPressed, isNotNull);
   });
 
   testWidgets('a real 0 g fat shows as 0, with no warning', (tester) async {

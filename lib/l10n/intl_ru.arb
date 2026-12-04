@@ -542,7 +542,7 @@
   "mealUnitLabel": "Единица измерения",
   "micronutrientsLabel": "Микронутриенты",
   "milliliterUnit": "мл",
-  "missingProductInfo": "У продукта не хватает данных о калорийности или макронутриентах",
+  "missingProductInfo": "У продукта не хватает данных о калорийности",
   "monounsaturatedFatLabel": "мононенасыщенные жиры",
   "newCustomMealLabel": "Новый свой продукт",
   "noActivityRecentlyAddedLabel": "Активности недавно не добавлялись",
