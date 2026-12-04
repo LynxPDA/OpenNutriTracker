@@ -1,6 +1,7 @@
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
+import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_food_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/domain/entity/food_source_entity.dart';
@@ -44,14 +45,25 @@ class SearchProductsUseCase {
   final RecipeDataSource _recipeDataSource;
   final GetConfigUsecase _getConfigUsecase;
 
+  /// The table that ships in the APK.
+  ///
+  /// It was never wired into this use case: the data source existed, was
+  /// tested, and had a switch in Settings → Food sources, but no search path
+  /// called `search()` — so "Базовые продукты" was a source the app promised
+  /// and never queried, and a food that is only in the shipped table could not
+  /// be found at all. Optional so a test that only exercises the remote and
+  /// library tiers can build the use case without a table.
+  final BundledFoodDataSource? _bundledFoodDataSource;
+
   SearchProductsUseCase(
     this._productsRepository,
     this._getIntakeUsecase,
     this._customMealDataSource,
     this._cachedOffMealDataSource,
     this._recipeDataSource,
-    this._getConfigUsecase,
-  );
+    this._getConfigUsecase, [
+    this._bundledFoodDataSource,
+  ]);
 
   /// [skipRemote] limits the search to local matches (custom meals, recipes,
   /// recent intake, cached results) and does not touch the network — used for
@@ -61,8 +73,12 @@ class SearchProductsUseCase {
     bool skipRemote = false,
   }) async {
     if (skipRemote) {
-      return _buildResult(searchString, const [],
-          remoteSkipped: true, cacheSource: MealSourceEntity.off);
+      return _buildResult(
+        searchString,
+        const [],
+        remoteSkipped: true,
+        cacheSource: MealSourceEntity.off,
+      );
     }
     final remote = await _safeRemoteCall(
       'OFF',
@@ -74,8 +90,12 @@ class SearchProductsUseCase {
     // get their timestamp refreshed and stay until 90 days after the
     // last selection.
     await _cacheRemoteResults(remote.meals);
-    return _buildResult(searchString, remote.meals,
-        remoteFailed: remote.failed, cacheSource: MealSourceEntity.off);
+    return _buildResult(
+      searchString,
+      remote.meals,
+      remoteFailed: remote.failed,
+      cacheSource: MealSourceEntity.off,
+    );
   }
 
   /// Searches the reference-food corpus. "FDC" here names the *data* (USDA
@@ -96,8 +116,12 @@ class SearchProductsUseCase {
     bool forResolution = false,
   }) async {
     if (skipRemote) {
-      return _buildResult(searchString, const [],
-          remoteSkipped: true, cacheSource: MealSourceEntity.fdc);
+      return _buildResult(
+        searchString,
+        const [],
+        remoteSkipped: true,
+        cacheSource: MealSourceEntity.fdc,
+      );
     }
     final remote = await _safeRemoteCall(
       'FDC',
@@ -107,8 +131,12 @@ class SearchProductsUseCase {
       ),
     );
     await _cacheRemoteResults(remote.meals);
-    return _buildResult(searchString, remote.meals,
-        remoteFailed: remote.failed, cacheSource: MealSourceEntity.fdc);
+    return _buildResult(
+      searchString,
+      remote.meals,
+      remoteFailed: remote.failed,
+      cacheSource: MealSourceEntity.fdc,
+    );
   }
 
   /// The full Open Food Facts record behind a thin text-search hit, or null
@@ -125,8 +153,9 @@ class SearchProductsUseCase {
     // earlier (its timestamp got bumped via the intent path) keeps that
     // newer timestamp even when a subsequent search re-includes it,
     // letting it remain at the top of the cache-sorted list.
-    await _cachedOffMealDataSource
-        .cacheFromSearch(remote.map(MealDBO.fromMealEntity));
+    await _cachedOffMealDataSource.cacheFromSearch(
+      remote.map(MealDBO.fromMealEntity),
+    );
   }
 
   /// Run a remote search and fall back to an empty list when the source
@@ -211,6 +240,25 @@ class SearchProductsUseCase {
         .where((meal) => _mealMatchesSearch(meal, normalizedSearchString))
         .toList();
 
+    final config = await _getConfigUsecase.getConfig();
+
+    // The shipped table, when its switch is on. It is the only local tier
+    // that answers a word like "грибы" without the network: the asset holds
+    // 7090 rows and searches them in memory.
+    final bundled = _bundledFoodDataSource;
+    final bundledEnabled = config.isFoodSourceEnabled(
+      FoodSourceEntity.bundled.code,
+    );
+    // `load()` is idempotent and returns immediately once the table is
+    // indexed; calling it here rather than at startup keeps the 7090-row
+    // parse off the first frame for a user who never searches.
+    if (bundled != null && bundledEnabled && !bundled.isLoaded) {
+      await bundled.load();
+    }
+    final fromBundled = bundled == null || !bundledEnabled
+        ? const <MealEntity>[]
+        : bundled.search(searchString).toList();
+
     final recentIntake = await _getIntakeUsecase.getRecentIntake();
 
     // Sorted with the most recently touched entries first.
@@ -238,7 +286,6 @@ class SearchProductsUseCase {
     // persisted field agrees between the two — the cache was just written
     // from the page — so the fresh entity stands in for the cached copy
     // (see [_freshest]).
-    final config = await _getConfigUsecase.getConfig();
     final offEnabled = config.isFoodSourceEnabled(FoodSourceEntity.off.code);
     final freshByKey = {
       for (final meal in remoteResults) _dedupKey(meal): meal,
@@ -289,6 +336,7 @@ class SearchProductsUseCase {
       meals: _deduplicateMeals([
         ...fromCustomMealBox,
         ...fromRecipes,
+        ...fromBundled,
         ...fromCache.where(logged),
         ...fromRemote.where(logged),
         ...fromRemote,

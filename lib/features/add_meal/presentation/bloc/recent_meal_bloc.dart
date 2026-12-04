@@ -21,6 +21,7 @@ class RecentMealBloc extends Bloc<RecentMealEvent, RecentMealState> {
 
   final GetIntakeUsecase _getIntakeUsecase;
   final GetConfigUsecase _getConfigUsecase;
+
   /// Null in a test that only exercises filtering or loading: with no
   /// library to compare against, the custom-meal filter is skipped and the
   /// snapshot is the diary as stored. Production always passes both.
@@ -105,10 +106,12 @@ class RecentMealBloc extends Bloc<RecentMealEvent, RecentMealState> {
         .toSet();
     final recipeKeys = recipes
         .getAllRecipes()
-        .map((dbo) => mealIdentity(
-              RecipeEntity.fromDBO(dbo).toMealEntity().code,
-              RecipeEntity.fromDBO(dbo).toMealEntity().name,
-            ))
+        .map(
+          (dbo) => mealIdentity(
+            RecipeEntity.fromDBO(dbo).toMealEntity().code,
+            RecipeEntity.fromDBO(dbo).toMealEntity().name,
+          ),
+        )
         .whereType<String>()
         .toSet();
 
