@@ -73,11 +73,24 @@ void main() {
       expect(resolveFoodEmoji('strawberries'), '🍓');
       expect(resolveFoodEmoji('potatoes'), '🥔');
       expect(resolveFoodEmoji('tomatoes'), '🍅');
-      expect(resolveFoodEmoji('fungi'), '🍄');
     });
   });
 
   group('resolveFoodEmoji — no false positives', () {
+    test('mushrooms use the neutral icon, not a fly agaric', () {
+      expect(
+        resolveFoodEmoji('Шампиньоны', tokens: ['Champignon mushrooms']),
+        isNull,
+      );
+      expect(resolveFoodEmoji('fungi'), isNull);
+    });
+
+    test('mushrooms do not override the dish icon', () {
+      expect(resolveFoodEmoji('Mushroom pizza'), '🍕');
+      expect(resolveFoodEmoji('Mushroom soup'), '🍲');
+      expect(resolveFoodEmoji('Truffle cheese'), '🧀');
+      expect(resolveFoodEmoji('Mushroom nuggets'), isNull);
+    });
     test('unknown noun returns null (no fallback fabrication)', () {
       // 'seaweed' is intentionally omitted — no good emoji.
       expect(resolveFoodEmoji('seaweed'), isNull);

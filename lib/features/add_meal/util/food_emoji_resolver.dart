@@ -73,7 +73,7 @@ String? _lookup(String text) {
 /// [_variantsOf] when building [_nounToEmoji]: a regular `+s` plural and,
 /// for multi-word nouns, the same forms with spaces collapsed
 /// ("olive oil" → also matches "oliveoil" / "oliveoils"). So only list
-/// the canonical singular here. Irregular plurals (-ies, -oes, fungus→fungi)
+/// the canonical singular here. Irregular plurals (-ies, -oes)
 /// must still be listed explicitly because the variant generator only
 /// handles regular cases.
 const Map<String, List<String>> _emojiToNouns = {
@@ -129,7 +129,8 @@ const Map<String, List<String>> _emojiToNouns = {
   '🍃': ['spinach', 'kale', 'rucola', 'arugula', 'collard green'],
   '🥒': ['cucumber', 'pickle', 'zucchini', 'courgette'],
   '🌶️': ['pepper', 'chili'],
-  '🍄': ['mushroom', 'fungus', 'fungi', 'truffle'],
+  // The red fly agaric is not an edible-mushroom icon. Leave mushroom
+  // words unmapped so a dish can resolve to its own icon or the generic one.
   '🍆': ['eggplant', 'aubergine'],
   '🎃': ['squash', 'pumpkin', 'pumpkin flour'],
   '🥑': ['avocado', 'guacamole'],
