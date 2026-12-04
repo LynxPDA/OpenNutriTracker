@@ -110,12 +110,26 @@ void main() {
     expect(await resolvedNames('фокачча'), contains('Фокачча'));
   });
 
-  test('a logged food answers the resolver after its template is gone',
+  test('a logged food whose template is gone does not answer the resolver',
       () async {
-    // The user logged "Греческий йогурт 2%" and later deleted the custom
-    // meal. The intake history is what remembers it, and the custom-meal box
-    // is deliberately empty here.
+    // This used to resolve, and deliberately no longer does. The diary is not
+    // a search source: a row that exists only because it was typed in once
+    // would otherwise be offered back as a match for every later phrase, and
+    // an inexact AI resolution writing into the same tier would fill search
+    // with rows nobody chose. The resolver reads the same tiers search does,
+    // so it follows the same rule.
     intakes.intake.add(_intake(_meal('Греческий йогурт 2%', MealSourceDBO.custom)));
+
+    expect(await resolves('греческий йогурт'), isFalse);
+  });
+
+  test('a logged food kept in the library still answers the resolver',
+      () async {
+    // The other half: once the food is in the library it *is* one of the
+    // user's own, and logging it must not hide it.
+    final yogurt = _meal('Греческий йогурт 2%', MealSourceDBO.custom);
+    customMeals.meals.add(yogurt);
+    intakes.intake.add(_intake(yogurt));
 
     expect(await resolves('греческий йогурт'), isTrue);
   });

@@ -6,9 +6,7 @@ import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/off_const.dart';
-import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
 import 'package:opennutritracker/generated/l10n.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Settings → Food sources: which tiers the search draws from.
 ///
@@ -51,22 +49,6 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
     await locator<AddConfigUsecase>().setConfigFoodSourceToggles(_toggles);
   }
 
-  /// Opens the source's public website in the in-app browser (Custom Tabs /
-  /// SFSafariViewController) so the user stays inside the app.
-  Future<void> _openSourceInfo(String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = S.of(context).errorOpeningBrowser;
-    if (await tryLaunchExternalUrl(url, mode: LaunchMode.inAppBrowserView)) {
-      return;
-    }
-    messenger.showSnackBar(SnackBar(content: Text(errorText)));
-  }
-
-  Widget _infoButton(String url) => IconButton(
-    icon: const Icon(Icons.info_outline_rounded),
-    onPressed: () => _openSourceInfo(url),
-  );
-
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -103,9 +85,6 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
                       subtitle: Text(_subtitle(s, source)),
                       value: _toggles[source.code] ?? true,
                       onChanged: (value) => _toggle(source, value),
-                      secondary: source.infoUrl == null
-                          ? null
-                          : _infoButton(source.infoUrl!),
                     ),
                   ),
                 // No fixed Open Food Facts row below the list: it is one of

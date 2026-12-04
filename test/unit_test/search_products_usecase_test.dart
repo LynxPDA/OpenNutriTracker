@@ -246,16 +246,72 @@ void main() {
           code: 'off-api', name: 'Tofu Product', source: MealSourceEntity.off);
 
       productsRepository.offResults['tofu'] = [offApiResult];
+      // The user's own foods come from the library. A diary row that is not
+      // in it is not a search source (see `fromIntakeHistory`'s removal), so
+      // these two only exercise what the library contributes.
+      customMealDataSource.meals.addAll([
+        MealDBO.fromMealEntity(customNoMatch),
+        MealDBO.fromMealEntity(customMatch),
+      ]);
       getIntakeUsecase.recentIntake = [
-        _intake('i1', customNoMatch),
         _intake('i2', offMatchFromHistory),
-        _intake('i3', customMatch),
       ];
 
       final result = await useCase.searchOFFProductsByString('tofu');
 
       expect(result.meals, [customMatch, offApiResult]);
       expect(result.remoteSourceEmpty, isFalse);
+    });
+
+    test('a diary-only food is not a search result', () async {
+      // The rule this pins: search answers from the library, recipes, the
+      // bundled table and Open Food Facts. A row that exists only because
+      // somebody typed it into the diary once — a Quick Add, or a future
+      // inexact AI resolution — must not reappear here, or the list fills
+      // with rows nobody chose.
+      final diaryOnly = _meal(
+          code: 'custom-quick-add',
+          name: 'Шаурма',
+          source: MealSourceEntity.custom);
+      final offApiResult = _meal(
+          code: 'off-api', name: 'Шаурма Product', source: MealSourceEntity.off);
+
+      productsRepository.offResults['шаурма'] = [offApiResult];
+      getIntakeUsecase.recentIntake = [_intake('i1', diaryOnly)];
+
+      final result = await useCase.searchOFFProductsByString('шаурма');
+
+      expect(
+        result.meals.map((m) => m.code),
+        isNot(contains('custom-quick-add')),
+        reason: 'the diary row stays out of search',
+      );
+      expect(result.meals.map((m) => m.code), contains('off-api'));
+    });
+
+    test('the same food does appear once it is in the library', () async {
+      // The other half of the rule: the diary alone is not enough, but a row
+      // the user has kept in their library is the user's own food and belongs
+      // in search.
+      final saved = _meal(
+          code: 'custom-quick-add',
+          name: 'Шаурма',
+          source: MealSourceEntity.custom);
+      final offApiResult = _meal(
+          code: 'off-api', name: 'Шаурма Product', source: MealSourceEntity.off);
+
+      productsRepository.offResults['шаурма'] = [offApiResult];
+      customMealDataSource.meals.add(MealDBO.fromMealEntity(saved));
+      getIntakeUsecase.recentIntake = [_intake('i1', saved)];
+
+      final result = await useCase.searchOFFProductsByString('шаурма');
+
+      expect(result.meals.map((m) => m.code), contains('custom-quick-add'));
+      // Still one row, not one from the library and one from the diary.
+      expect(
+        result.meals.where((m) => m.code == 'custom-quick-add').length,
+        1,
+      );
     });
 
     test('deduplicates repeated custom meals for FDC search', () async {
@@ -269,6 +325,7 @@ void main() {
           source: MealSourceEntity.fdc);
 
       productsRepository.fdcResults['apple'] = [fdcApiResult];
+      customMealDataSource.meals.add(MealDBO.fromMealEntity(customMatch));
       getIntakeUsecase.recentIntake = [
         _intake('i1', customMatch),
         _intake('i2', customMatch),
@@ -313,6 +370,7 @@ void main() {
           source: MealSourceEntity.fdc);
 
       productsRepository.fdcResults['ALMOND'] = [fdcApiResult];
+      customMealDataSource.meals.add(MealDBO.fromMealEntity(customBrandMatch));
       getIntakeUsecase.recentIntake = [_intake('i1', customBrandMatch)];
 
       final result = await useCase.searchFDCFoodByString('ALMOND');
@@ -343,6 +401,7 @@ void main() {
           source: MealSourceEntity.off);
 
       productsRepository.offResults['peanut'] = [offApiResult];
+      customMealDataSource.meals.add(MealDBO.fromMealEntity(customNoCode));
       getIntakeUsecase.recentIntake = [
         _intake('i1', customNoCode),
         _intake('i2', customNoCode),
@@ -363,6 +422,7 @@ void main() {
             source: MealSourceEntity.custom);
 
         productsRepository.offThrowOn.add('tofu');
+        customMealDataSource.meals.add(MealDBO.fromMealEntity(customMatch));
         getIntakeUsecase.recentIntake = [_intake('i1', customMatch)];
 
         final result = await useCase.searchOFFProductsByString('tofu');
@@ -382,6 +442,7 @@ void main() {
             source: MealSourceEntity.custom);
 
         productsRepository.fdcThrowOn.add('apple');
+        customMealDataSource.meals.add(MealDBO.fromMealEntity(customMatch));
         getIntakeUsecase.recentIntake = [_intake('i1', customMatch)];
 
         final result = await useCase.searchFDCFoodByString('apple');
@@ -417,6 +478,7 @@ void main() {
             source: MealSourceEntity.custom);
 
         // No offResults entry for 'tofu' → fake returns []
+        customMealDataSource.meals.add(MealDBO.fromMealEntity(customMatch));
         getIntakeUsecase.recentIntake = [_intake('i1', customMatch)];
 
         final result = await useCase.searchOFFProductsByString('tofu');

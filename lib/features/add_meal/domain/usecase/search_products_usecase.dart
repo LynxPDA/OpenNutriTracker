@@ -179,13 +179,25 @@ class SearchProductsUseCase {
     //     own creations before scrolling into remote-cache hits. The
     //     MealItemCard renders a "Recipe" chip + accent border so they're
     //     visually distinguishable from cached OFF/FDC entries.
-    //  3. Recent intake history: custom-meal copies the user has logged
-    //     even after the original template was deleted.
-    //  4. Cached OFF/FDC results: products we previously fetched from the
+    //  3. Cached OFF/FDC results: products we previously fetched from the
     //     network. Lets repeat searches and offline use work without a
     //     round-trip — and means freshly-imported users will hit increasing
     //     local hit-rates as they use the app over weeks.
-    // All four are passed through the same dedup helper alongside fresh
+    //
+    // The diary is deliberately not a source. It used to contribute a fourth
+    // tier — custom-meal copies the user had logged, kept searchable after
+    // their template was deleted — and that tier was where a Quick Add row
+    // ("Шаурма", 250 g, typed by hand) reappeared in every later search for
+    // "шаур". Search is meant to answer with things the user can recognise
+    // from a database: their library, their recipes, the shipped table, Open
+    // Food Facts. A one-off handwritten entry is none of those, and an
+    // inexact AI resolution would fill the same tier with rows nobody chose.
+    //
+    // The diary still *ranks* the results below (see [loggedKeys]): a food
+    // the user has logged before sorts above one they have not, which is a
+    // hint about what they eat rather than a claim that they created it.
+    //
+    // Every source is passed through the same dedup helper alongside fresh
     // remote results.
     final fromCustomMealBox = _customMealDataSource
         .getAllCustomMeals()
@@ -200,11 +212,6 @@ class SearchProductsUseCase {
         .toList();
 
     final recentIntake = await _getIntakeUsecase.getRecentIntake();
-    final fromIntakeHistory = recentIntake
-        .map((intake) => intake.meal)
-        .where((meal) => meal.source == MealSourceEntity.custom)
-        .where((meal) => _mealMatchesSearch(meal, normalizedSearchString))
-        .toList();
 
     // Sorted with the most recently touched entries first.
     //
@@ -282,7 +289,6 @@ class SearchProductsUseCase {
       meals: _deduplicateMeals([
         ...fromCustomMealBox,
         ...fromRecipes,
-        ...fromIntakeHistory,
         ...fromCache.where(logged),
         ...fromRemote.where(logged),
         ...fromRemote,

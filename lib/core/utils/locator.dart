@@ -379,7 +379,9 @@ Future<void> initLocator() async {
     () => ProductsBloc(locator(), locator()),
   );
   locator.registerFactory<FoodBloc>(() => FoodBloc(locator(), locator()));
-  locator.registerFactory(() => RecentMealBloc(locator(), locator()));
+  locator.registerFactory(
+    () => RecentMealBloc(locator(), locator(), locator(), locator()),
+  );
   // #1307: the add-food Favourites source. Factory, and closed by the screen,
   // because it holds a subscription to the favourites box.
   locator.registerFactory(() => FavouriteMealBloc(locator(), locator()));

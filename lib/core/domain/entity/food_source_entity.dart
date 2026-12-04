@@ -35,17 +35,6 @@ enum FoodSourceEntity {
 
   const FoodSourceEntity(this.code);
 
-  /// The source's public site, opened by the info button beside its switch.
-  ///
-  /// Null for the device's own tiers: they have no site to read, and a button
-  /// that opened nothing would be worse than none.
-  String? get infoUrl => switch (this) {
-    FoodSourceEntity.off => 'https://world.openfoodfacts.org',
-    FoodSourceEntity.ownProducts ||
-    FoodSourceEntity.recipes ||
-    FoodSourceEntity.bundled => null,
-  };
-
   /// Sources with a switch in the picker.
   ///
   /// Open Food Facts is excluded because it is the only online source left

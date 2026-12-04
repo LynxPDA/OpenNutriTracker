@@ -2,11 +2,15 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
 import 'package:opennutritracker/core/utils/local_meal_matcher.dart';
+import 'package:opennutritracker/core/utils/meal_identity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/core/domain/entity/recipe_entity.dart';
 
 part 'recent_meal_event.dart';
 
@@ -17,6 +21,11 @@ class RecentMealBloc extends Bloc<RecentMealEvent, RecentMealState> {
 
   final GetIntakeUsecase _getIntakeUsecase;
   final GetConfigUsecase _getConfigUsecase;
+  /// Null in a test that only exercises filtering or loading: with no
+  /// library to compare against, the custom-meal filter is skipped and the
+  /// snapshot is the diary as stored. Production always passes both.
+  final CustomMealDataSource? _customMealDataSource;
+  final RecipeDataSource? _recipeDataSource;
 
   /// The recent history and unit preference from the last read of storage.
   /// Loading recents copies and sorts the whole intake box, so keystrokes
@@ -25,8 +34,12 @@ class RecentMealBloc extends Bloc<RecentMealEvent, RecentMealState> {
   /// running waits for that load rather than starting a second one.
   Future<_RecentSnapshot>? _snapshot;
 
-  RecentMealBloc(this._getIntakeUsecase, this._getConfigUsecase)
-      : super(RecentMealInitial()) {
+  RecentMealBloc(
+    this._getIntakeUsecase,
+    this._getConfigUsecase, [
+    this._customMealDataSource,
+    this._recipeDataSource,
+  ]) : super(RecentMealInitial()) {
     on<LoadRecentMealEvent>((event, emit) async {
       _snapshot = null;
       await _emitFiltered(event.searchString, emit);
@@ -67,9 +80,53 @@ class RecentMealBloc extends Bloc<RecentMealEvent, RecentMealState> {
     }
   }
 
+  /// The intake rows that may appear in Recent.
+  ///
+  /// Recent is a list of foods to log again, and it used to be built straight
+  /// from the diary — so a Quick Add row typed once ("Шаурма", 250 g) sat in
+  /// it forever, and an inexact AI resolution would have filled it with rows
+  /// nobody chose. The row is kept only when the same food is reachable from
+  /// a source the user can point at: their own library or a recipe. That is
+  /// the same rule Search follows, so the two lists agree about what is a
+  /// food and what was a one-off entry.
+  ///
+  /// Order is untouched: the intake list is already most-recent-first, and
+  /// filtering preserves it.
+  Future<List<IntakeEntity>> _snapshotFiltered() async {
+    final recentIntake = await _getIntakeUsecase.getRecentIntake();
+    final customMeals = _customMealDataSource;
+    final recipes = _recipeDataSource;
+    if (customMeals == null || recipes == null) return recentIntake;
+
+    final libraryKeys = customMeals
+        .getAllCustomMeals()
+        .map((dbo) => mealIdentity(dbo.code, dbo.name))
+        .whereType<String>()
+        .toSet();
+    final recipeKeys = recipes
+        .getAllRecipes()
+        .map((dbo) => mealIdentity(
+              RecipeEntity.fromDBO(dbo).toMealEntity().code,
+              RecipeEntity.fromDBO(dbo).toMealEntity().name,
+            ))
+        .whereType<String>()
+        .toSet();
+
+    return recentIntake.where((intake) {
+      final meal = intake.meal;
+      // Only the user's own tiers are checkable here: an OFF or built-in row
+      // is a database record, not something a Quick Add produces, and it
+      // stays reachable through search even when no template exists.
+      if (meal.source != MealSourceEntity.custom) return true;
+      final key = mealIdentity(meal.code, meal.name);
+      if (key == null) return false;
+      return libraryKeys.contains(key) || recipeKeys.contains(key);
+    }).toList();
+  }
+
   Future<_RecentSnapshot> _loadSnapshot() async {
     final config = await _getConfigUsecase.getConfig();
-    final recentIntake = await _getIntakeUsecase.getRecentIntake();
+    final recentIntake = await _snapshotFiltered();
     return _RecentSnapshot(recentIntake, config.usesImperialFoodUnits);
   }
 
