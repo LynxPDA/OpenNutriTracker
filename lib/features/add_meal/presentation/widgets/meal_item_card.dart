@@ -17,6 +17,8 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.da
 import 'package:opennutritracker/features/add_meal/presentation/widgets/favourite_toggle_button.dart';
 import 'package:opennutritracker/features/add_meal/util/food_emoji_resolver.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
+import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_detail_nutriments_table.dart'
+    show missingNutrientPlaceholder;
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
 
@@ -244,25 +246,33 @@ class MealItemCard extends StatelessWidget {
   /// Energy and the three macros per the amounts the card already names —
   /// 100 g for a base row, one serving where the food carries one.
   ///
-  /// Null when the record has no energy figure, so a card never prints
+  /// Null only when the record has no energy figure, so a card never prints
   /// "0 kcal" for a food whose calories are simply unknown.
+  ///
+  /// A macro the source did not state is drawn as the same em dash the detail
+  /// screen uses, not hidden. Hiding the whole line was the older shape, and
+  /// it made a food with energy and two of the three macros look like a food
+  /// with no nutrition at all — the line vanished while the food was
+  /// perfectly loggable. One missing macro is common on Open Food Facts: a
+  /// drink states carbohydrate and no protein, a cheese states fat and no
+  /// carbohydrate.
   Widget? _buildNutritionLine(BuildContext context, AppPalette palette) {
     final nutriments = mealEntity.nutriments;
     final kcal = nutriments.energyKcal100;
     if (kcal == null) return null;
-    final protein = nutriments.proteins100;
-    final fat = nutriments.fat100;
-    final carbs = nutriments.carbohydrates100;
-    if (protein == null || fat == null || carbs == null) return null;
 
     final grammar = S.of(context);
+    String macro(double? value) =>
+        value == null ? missingNutrientPlaceholder : value.roundToPrecision(1)
+            .toString();
     // "330 ккал · Б 9 · Ж 2.4 · У 67" — one line per card, shrunk to fit
-    // rather than wrapped, so the row of four stays a row of four.
+    // rather than wrapped, so the row of four stays a row of four. With a
+    // dash in place of an unknown macro it stays a row of four as well.
     final text =
         '${EnergyDisplay.formatWithUnit(context, kcal)}'
-        ' · ${grammar.proteinLabelShort} ${protein.roundToPrecision(1)}'
-        ' · ${grammar.fatLabelShort} ${fat.roundToPrecision(1)}'
-        ' · ${grammar.carbsLabelShort} ${carbs.roundToPrecision(1)}';
+        ' · ${grammar.proteinLabelShort} ${macro(nutriments.proteins100)}'
+        ' · ${grammar.fatLabelShort} ${macro(nutriments.fat100)}'
+        ' · ${grammar.carbsLabelShort} ${macro(nutriments.carbohydrates100)}';
     return AutoSizeText(
       text,
       maxLines: 1,

@@ -145,6 +145,32 @@ void main() {
     expect(find.textContaining('ккал'), findsNothing);
   });
 
+  testWidgets('a food missing one macro keeps its line, with a dash there', (
+    tester,
+  ) async {
+    // A drink states carbohydrate and no protein; a cheese states fat and no
+    // carbohydrate. Both are common on Open Food Facts and both are loggable,
+    // so the line must not disappear just because one of four numbers is
+    // absent — that made the card look like a food with no nutrition at all.
+    await pumpCard(tester, _meal(proteins100: null));
+
+    expect(find.textContaining('330'), findsOneWidget);
+    expect(find.textContaining('у 67.0'), findsOneWidget);
+    expect(find.textContaining('—'), findsOneWidget);
+    // The absent macro must not read as a real zero.
+    expect(find.textContaining('б 0'), findsNothing);
+  });
+
+  testWidgets('a food with energy and all three macros is unaffected', (
+    tester,
+  ) async {
+    // The dash is for the unknown case only; a complete food still prints
+    // three numbers and no placeholder.
+    await pumpCard(tester, _meal());
+
+    expect(find.textContaining('—'), findsNothing);
+  });
+
   testWidgets('the line shrinks instead of overflowing at a doubled font', (
     tester,
   ) async {

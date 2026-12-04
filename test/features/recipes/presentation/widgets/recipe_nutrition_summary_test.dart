@@ -71,6 +71,65 @@ void main() {
     );
   });
 
+  testWidgets('an ingredient that never stated a macro yields a dash, not 0', (
+    tester,
+  ) async {
+    // An ingredient snapshot from a source that left carbohydrate blank used
+    // to total to "0 г" — which claims the recipe contains none, when the
+    // truth is that nobody stated any. The dash says the second thing.
+    await tester.pumpWidget(
+      _wrap(
+        locale: 'ru',
+        child: RecipeNutritionSummary(
+          nutrimentsPer100: MealNutrimentsEntity(
+            energyKcal100: 200,
+            proteins100: 10,
+            fat100: 5,
+            carbohydrates100: null,
+            sugars100: null,
+            saturatedFat100: null,
+            fiber100: null,
+          ),
+          totalWeightG: 500,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The dash has to be in the *total* cell, the big figure at the top of
+    // the card — not merely somewhere on the per-100 g line, which would let
+    // a broken total slip through.
+    final cells = tester
+        .widgetList<Text>(find.descendant(
+          of: find.byType(Row),
+          matching: find.byType(Text),
+        ))
+        .map((t) => t.data ?? '')
+        .toList();
+    expect(cells, contains('—'), reason: 'the carbohydrate total is a dash');
+    // 0 would be the lie this guards against.
+    expect(cells, isNot(contains('0')));
+  });
+
+  testWidgets('a fully stated recipe shows no dash at all', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        locale: 'ru',
+        child: RecipeNutritionSummary(
+          nutrimentsPer100: _per100(),
+          totalWeightG: 500,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .join('|');
+    expect(texts, isNot(contains('—')));
+  });
+
   testWidgets('the per-100 line spaces its unit like the rest of the app', (
     tester,
   ) async {
