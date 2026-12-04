@@ -133,9 +133,12 @@ class _FoodSearchTabViewState extends State<FoodSearchTabView>
           return _pendingSpinner;
         }
         if (state is ProductsLoadedState) {
+          if (query.trim().length < minQueryLength) {
+            return const DefaultsResultsWidget();
+          }
+          if (state.query != query) return _pendingSpinner;
           if (state.products.isEmpty) {
-            return query.trim().length >= minQueryLength &&
-                    state.query != query
+            return state.remotePending
                 ? _pendingSpinner
                 : const NoResultsWidget();
           }
@@ -181,12 +184,11 @@ class _FoodSearchTabViewState extends State<FoodSearchTabView>
           return _pendingSpinner;
         }
         if (state is FoodLoadedState) {
-          if (state.food.isEmpty) {
-            return query.trim().length >= minQueryLength &&
-                    state.query != query
-                ? _pendingSpinner
-                : const NoResultsWidget();
+          if (query.trim().length < minQueryLength) {
+            return const DefaultsResultsWidget();
           }
+          if (state.query != query) return _pendingSpinner;
+          if (state.food.isEmpty) return const NoResultsWidget();
           return ListView.builder(
             itemCount: state.food.length + (state.remoteSourceEmpty ? 1 : 0),
             itemBuilder: (context, index) {

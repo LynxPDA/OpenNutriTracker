@@ -843,7 +843,6 @@
   "noResultsScanBarcode": "Scan barcode",
   "noResultsCreateCustomFood": "Create custom food",
   "noResultsSearchAll": "Search all",
-  "partialResultsNotice": "One food source didn't respond. Some results might be missing.",
   "notAvailableLabel": "N/A",
   "nothingAddedLabel": "Nothing added",
   "notificationsDailyReminderBody": "Don't forget to log your meals today!",

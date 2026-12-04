@@ -1343,7 +1343,6 @@
     }
   },
   "noResultsSearchAll": "搜索全部",
-  "partialResultsNotice": "有一个食物来源未响应，部分结果可能缺失。",
   "partialResultsAllSourcesDownNotice": "没有在线食物来源响应，仅显示已保存的食物。",
   "paCalisthenicsVigorous": "自重训练（高强度）",
   "paCalisthenicsVigorousDesc": "高强度运动（例如：俯卧撑、仰卧起坐、引体向上、开合跳、波比跳）",

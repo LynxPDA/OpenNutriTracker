@@ -1633,7 +1633,6 @@
   "minuteShortLabel": "min",
   "missingProductInfoFields": "Falta: {fields}",
   "noResultsSearchAll": "Buscar en todo",
-  "partialResultsNotice": "Una fuente de alimentos no respondió. Puede que falten algunos resultados.",
   "partialResultsAllSourcesDownNotice": "Ninguna fuente de alimentos en línea respondió. Solo se muestran tus alimentos guardados.",
   "onboardingPageProgressSemantic": "Página {current} de {total}",
   "onboardingMacrosChangeLaterHint": "Puedes cambiarlo más tarde en Ajustes → {category} → {item}.",

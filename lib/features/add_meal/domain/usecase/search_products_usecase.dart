@@ -65,9 +65,8 @@ class SearchProductsUseCase {
     this._bundledFoodDataSource,
   ]);
 
-  /// [skipRemote] limits the search to local matches (custom meals, recipes,
-  /// recent intake, cached results) and does not touch the network — used for
-  /// short as-you-type queries.
+  /// [skipRemote] searches only the library, recipes, bundled foods and
+  /// cached matches. It is the first phase of interactive product search.
   Future<SearchProductsResult> searchOFFProductsByString(
     String searchString, {
     bool skipRemote = false,
@@ -159,19 +158,22 @@ class SearchProductsUseCase {
   }
 
   /// Run a remote search and fall back to an empty list when the source
-  /// throws (rate limit, timeout, network failure, etc). The caller still
-  /// receives matching custom meals from local intake history even when the
-  /// remote API is unavailable; [failed] tells that fallback apart from a
-  /// source that answered with zero rows.
+  /// throws (rate limit, timeout, network failure, etc). The deadline
+  /// includes repository work such as fetching serving information. OFF
+  /// transport has its own shorter budget and closes its clients on expiry.
+  /// [failed] distinguishes this from a successful empty response.
   Future<({List<MealEntity> meals, bool failed})> _safeRemoteCall(
     String sourceLabel,
     Future<List<MealEntity>> Function() call,
   ) async {
     try {
-      return (meals: await call(), failed: false);
+      return (
+        meals: await call().timeout(const Duration(seconds: 10)),
+        failed: false,
+      );
     } catch (exception, stack) {
       _log.warning(
-        '$sourceLabel search failed; falling back to custom-meal results only',
+        '$sourceLabel search failed; falling back to local matches',
         exception,
         stack,
       );

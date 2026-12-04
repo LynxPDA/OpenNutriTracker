@@ -15,6 +15,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 class OFFDataSource {
   static const _timeoutDuration = Duration(seconds: 60);
+  static const _primarySearchTimeout = Duration(seconds: 3);
+  static const _fallbackSearchTimeout = Duration(seconds: 5);
 
   /// How long to skip Search-a-licious after a failure before probing it
   /// again. Its outages historically last hours, and every probe of a dead
@@ -52,18 +54,17 @@ class OFFDataSource {
 
   Future<OFFWordResponseDTO> fetchSearchWordResults(String searchString) async {
     try {
-      return await withRetry(() async {
-        // Search-a-licious runs on its own infrastructure and goes down
-        // independently of the main OFF site — its 502s can last hours.
-        // After a failure the circuit breaker sends searches straight to
-        // the classic API for [_salCooldown] instead of paying the dead
-        // round-trip on every keystroke, then probes again.
+      final userAgent = await AppConst.getUserAgentString();
+      // One attempt per endpoint. Retrying and backing off here would make
+      // a text search wait behind requests for text the user has since edited.
         final skipUntil = _skipSalUntil;
         final salInCooldown = skipUntil != null && _now().isBefore(skipUntil);
         if (!salInCooldown) {
           try {
             final result = await _fetchWordResults(
               OFFConst.getOffWordSearchUrl(searchString, langs: _searchLangs()),
+            userAgent,
+            _primarySearchTimeout,
             );
             _skipSalUntil = null;
             return result;
@@ -77,8 +78,9 @@ class OFFDataSource {
         }
         return await _fetchWordResults(
           OFFConst.getOffLegacyWordSearchUrl(searchString),
+        userAgent,
+        _fallbackSearchTimeout,
         );
-      });
     } catch (exception, stacktrace) {
       log.severe('Exception while getting OFF word search $exception');
       Sentry.captureException(exception, stackTrace: stacktrace);
@@ -86,11 +88,22 @@ class OFFDataSource {
     }
   }
 
-  Future<OFFWordResponseDTO> _fetchWordResults(Uri searchUrl) async {
-    final userAgentString = await AppConst.getUserAgentString();
-    final httpClient = ONTHttpClient(userAgentString, _clientFactory());
-    final response =
-        await httpClient.get(searchUrl).timeout(_timeoutDuration);
+  Future<OFFWordResponseDTO> _fetchWordResults(
+    Uri searchUrl,
+    String userAgent,
+    Duration timeout,
+  ) async {
+    final client = _clientFactory();
+    final http.Response response;
+    try {
+      response = await ONTHttpClient(
+        userAgent,
+        client,
+      ).get(searchUrl).timeout(timeout);
+    } finally {
+      // Close the underlying client, including when Future.timeout fires.
+      client.close();
+    }
     log.fine('Fetching OFF results from: $searchUrl');
     if (response.statusCode == OFFConst.offHttpSuccessCode) {
       final wordResponse = OFFWordResponseDTO.fromJson(

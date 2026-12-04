@@ -30,9 +30,16 @@ class ProductsRepository {
   static const _localCountryBoost = 1.3;
 
   final OFFDataSource _offDataSource;
-  final SpFoodDataSource _spBackendDataSource;
 
-  ProductsRepository(this._offDataSource, this._spBackendDataSource);
+  /// The removed backend, kept only for the resolver's tests.
+  ///
+  /// No production locator registers a `SupabaseClient` any more, so a
+  /// repository built without this answers Open Food Facts and nothing else.
+  /// The field stays so a caller that still asks for the reference corpus
+  /// gets an empty page rather than a lookup failure.
+  final SpFoodDataSource? _spBackendDataSource;
+
+  ProductsRepository(this._offDataSource, [this._spBackendDataSource]);
 
   Future<List<MealEntity>> getOFFProductsByString(String searchString) async {
     final offWordResponse = await _offDataSource.fetchSearchWordResults(
@@ -109,7 +116,9 @@ class ProductsRepository {
     String searchString, {
     bool forResolution = false,
   }) async {
-    final spWordResponse = await _spBackendDataSource.fetchSearchWordResults(
+    final backend = _spBackendDataSource;
+    if (backend == null) return const [];
+    final spWordResponse = await backend.fetchSearchWordResults(
       searchString,
       forResolution: forResolution,
     );
@@ -132,14 +141,11 @@ class ProductsRepository {
     // same page and neither depends on the other, so serialising them would
     // just add a round trip to every search.
     final (labels, portions) = await (
-      _spBackendDataSource.fetchPortionLabels(ids),
-      _spBackendDataSource.fetchPortions(ids),
+      backend.fetchPortionLabels(ids),
+      backend.fetchPortions(ids),
     ).wait;
 
-    return [
-      for (final meal in products)
-        _decorate(meal, labels, portions),
-    ];
+    return [for (final meal in products) _decorate(meal, labels, portions)];
   }
 
   /// Applies whichever of the two lookups had something for this meal.

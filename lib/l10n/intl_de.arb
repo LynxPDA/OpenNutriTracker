@@ -1335,7 +1335,6 @@
   "minuteShortLabel": "Min.",
   "missingProductInfoFields": "Fehlt: {fields}",
   "noResultsSearchAll": "Alle durchsuchen",
-  "partialResultsNotice": "Eine Datenquelle hat nicht geantwortet. Einige Ergebnisse können fehlen.",
   "partialResultsAllSourcesDownNotice": "Keine Online-Datenquelle hat geantwortet. Es werden nur deine gespeicherten Lebensmittel gezeigt.",
   "onboardingPageProgressSemantic": "Seite {current} von {total}",
   "onboardingMacrosChangeLaterHint": "Das kannst du später unter Einstellungen → {category} → {item} ändern.",

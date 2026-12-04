@@ -58,11 +58,15 @@ class BundledFoodDataSource {
 
   int get rowCount => _foods?.length ?? 0;
 
-  /// Reads and indexes the asset. Idempotent, so a second call is a no-op —
-  /// several blocs call it as they come alive.
+  Future<void>? _loading;
+
+  /// Concurrent first searches share the same asset read and index build.
   Future<void> load() async {
     if (_foods != null) return;
+    await (_loading ??= _load().whenComplete(() => _loading = null));
+  }
 
+  Future<void> _load() async {
     final raw = await _bundle.loadString(assetPath);
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final rows = (decoded['foods'] as List).cast<Map<String, dynamic>>();
@@ -233,7 +237,6 @@ class _BundledFood {
       sortKey: names['ru'] ?? names.values.first,
     );
   }
-
 
   bool matchesPrefix(String foldedQuery) =>
       _fold(sortKey).startsWith(foldedQuery) ||

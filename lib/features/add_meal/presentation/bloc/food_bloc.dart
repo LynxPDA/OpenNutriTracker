@@ -15,6 +15,7 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
 
   final SearchProductsUseCase _searchProductUseCase;
   final GetConfigUsecase _getConfigUsecase;
+  final bool _localOnly;
 
   String _searchString = "";
 
@@ -26,8 +27,10 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
   /// See [ProductsBloc]: only the latest search run of any event may emit.
   int _generation = 0;
 
-  FoodBloc(this._searchProductUseCase, this._getConfigUsecase)
-      : super(FoodInitial()) {
+  FoodBloc(this._searchProductUseCase, this._getConfigUsecase, {
+    bool localOnly = false,
+  }) : _localOnly = localOnly,
+       super(FoodInitial()) {
     on<LoadFoodEvent>(
       (event, emit) => _loadFood(event.searchString, emit, force: true),
     );
@@ -71,17 +74,13 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
     // must not orphan the in-flight run it deferred to.
     final run = ++_generation;
     _searchString = searchString;
-    // See ProductsBloc: keep visible results during a refinement, but an
-    // empty list blanks to the spinner rather than a premature "no results".
-    final current = state;
-    if (current is! FoodLoadedState || current.food.isEmpty) {
       emit(FoodLoadingState());
-    }
     try {
+      final config = await _getConfigUsecase.getConfig();
       final result = await _searchProductUseCase.searchFDCFoodByString(
         searchString,
+        skipRemote: _localOnly,
       );
-      final config = await _getConfigUsecase.getConfig();
       // See ProductsBloc: a newer run of any event type supersedes this one.
       if (emit.isDone || run != _generation) return;
       emit(

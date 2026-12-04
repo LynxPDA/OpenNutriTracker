@@ -1,14 +1,12 @@
-// End-to-end coverage for #578 (PR #1282): a provider outage in the "All"
-// search must not read as "no matching foods".
-//
-// The provider failure starts where it does in the app — the repository
-// throws — and travels through the real SearchProductsUseCase (which
-// swallows it and falls back to local matches), the real Products/Food
-// blocs, and the real AddMealScreen. Only the repository, the local data
-// sources and the config are faked.
+// An unavailable online source must not hide usable results or add an
+// outage banner to them. Exercise the real screen, blocs and search use case.
+
+import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
@@ -21,6 +19,9 @@ import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
+import 'package:opennutritracker/core/utils/app_locale.dart';
+import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
+import 'package:opennutritracker/features/add_meal/data/data_sources/bundled_food_data_source.dart';
 import 'package:opennutritracker/features/add_meal/data/repository/products_repository.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
@@ -34,22 +35,46 @@ import 'package:opennutritracker/features/add_meal/presentation/bloc/food_bloc.d
 import 'package:opennutritracker/features/add_meal/presentation/bloc/products_bloc.dart';
 import 'package:opennutritracker/features/add_meal/presentation/bloc/recent_meal_bloc.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/no_results_widget.dart';
-import 'package:opennutritracker/features/add_meal/presentation/widgets/partial_results_notice.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:provider/provider.dart';
 
 import '../../../helpers/fake_favourites.dart';
 import '../../../helpers/test_l10n.dart';
 
+class _TestBundledAsset extends CachingAssetBundle {
+  final ByteData data;
+
+  _TestBundledAsset(this.data);
+
+  @override
+  Future<ByteData> load(String key) async {
+    expect(key, BundledFoodDataSource.assetPath);
+    return data;
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    final bytes = await load(key);
+    return utf8.decode(
+      bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+    );
+  }
+}
+
 class _FakeProductsRepository implements ProductsRepository {
   bool offThrows = false;
   bool fdcThrows = false;
+  Future<List<MealEntity>>? offGate;
+  int offCalls = 0;
+  int fdcCalls = 0;
   List<MealEntity> offResults = const [];
   List<MealEntity> fdcResults = const [];
 
   @override
   Future<List<MealEntity>> getOFFProductsByString(String searchString) async {
+    offCalls++;
     if (offThrows) throw Exception('OFF HTTP 429');
-    return offResults;
+    return offGate ?? offResults;
   }
 
   @override
@@ -57,6 +82,7 @@ class _FakeProductsRepository implements ProductsRepository {
     String searchString, {
     bool forResolution = false,
   }) async {
+    fdcCalls++;
     if (fdcThrows) throw Exception('Supabase timeout');
     return fdcResults;
   }
@@ -145,6 +171,7 @@ SearchProductsUseCase _useCase(
   _FakeProductsRepository repository,
   GetConfigUsecase config, {
   _FakeCustomMealDataSource? customMeals,
+  BundledFoodDataSource? bundled,
 }) => SearchProductsUseCase(
   repository,
   _FakeGetIntakeUsecase(),
@@ -152,6 +179,7 @@ SearchProductsUseCase _useCase(
   _FakeRemoteSearchCacheDataSource(),
   _FakeRecipeDataSource(),
   config,
+  bundled,
 );
 
 final getIt = GetIt.instance;
@@ -160,15 +188,25 @@ late _FakeProductsRepository _repository;
 late _FakeCustomMealDataSource _customMeals;
 FakeFavourites? _favourites;
 
-Future<void> _register() async {
+Future<void> _register({
+  BundledFoodDataSource? bundled,
+  bool localOnly = false,
+}) async {
   await getIt.reset();
   _repository = _FakeProductsRepository();
   _customMeals = _FakeCustomMealDataSource();
   final config = _FakeGetConfigUsecase();
-  final useCase = _useCase(_repository, config, customMeals: _customMeals);
+  final useCase = _useCase(
+    _repository,
+    config,
+    customMeals: _customMeals,
+    bundled: bundled,
+  );
   getIt.registerFactory<AddMealBloc>(() => AddMealBloc(config));
   getIt.registerFactory<ProductsBloc>(() => ProductsBloc(useCase, config));
-  getIt.registerFactory<FoodBloc>(() => FoodBloc(useCase, config));
+  getIt.registerFactory<FoodBloc>(
+    () => FoodBloc(useCase, config, localOnly: localOnly),
+  );
   getIt.registerFactory<RecentMealBloc>(
     () => RecentMealBloc(_FakeGetIntakeUsecase(), config),
   );
@@ -183,7 +221,11 @@ Future<void> _register() async {
   );
 }
 
-Widget _app() => MaterialApp(
+Widget _app({Locale? locale}) => ChangeNotifierProvider<EnergyUnitProvider>(
+  create: (_) => EnergyUnitProvider(),
+  child: MaterialApp(
+    locale: locale,
+    debugShowCheckedModeBanner: false,
   localizationsDelegates: const [
     S.delegate,
     GlobalMaterialLocalizations.delegate,
@@ -201,12 +243,12 @@ Widget _app() => MaterialApp(
     ),
     builder: (_) => const AddMealScreen(),
   ),
+  ),
 );
 
 /// A result card: the name is the first span of a rich title, after which
 /// the card appends the brand.
-Finder _card(String name) =>
-    find.textContaining(name, findRichText: true);
+Finder _card(String name) => find.textContaining(name, findRichText: true);
 
 /// Opens the screen and submits [query], which searches All.
 Future<void> _search(WidgetTester tester, String query) async {
@@ -222,7 +264,8 @@ Future<void> _search(WidgetTester tester, String query) async {
 
 void main() {
   group('Search blocs carry provider failures on the loaded state', () {
-    test('a throwing OFF source loads, flagged as failed, not as empty',
+    test(
+      'a throwing OFF source loads, flagged as failed, not as empty',
         () async {
       final repository = _FakeProductsRepository()..offThrows = true;
       final config = _FakeGetConfigUsecase();
@@ -238,9 +281,13 @@ void main() {
       repository.offThrows = false;
       bloc.add(const LoadProductsEvent(searchString: 'apples'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect((bloc.state as ProductsLoadedState).remoteSourceFailed, isFalse,
-          reason: 'a zero-row answer is not a failure');
-    });
+        expect(
+          (bloc.state as ProductsLoadedState).remoteSourceFailed,
+          isFalse,
+          reason: 'a zero-row answer is not a failure',
+        );
+      },
+    );
 
     test('a throwing Supabase source loads, flagged as failed', () async {
       final repository = _FakeProductsRepository()..fdcThrows = true;
@@ -297,7 +344,41 @@ void main() {
   group('AddMealScreen All search with a provider outage', () {
     tearDown(() async => getIt.reset());
 
-    testWidgets('one provider down: results plus the partial notice', (
+    testWidgets('cold bundled search shows mushrooms before OFF responds', (
+      tester,
+    ) async {
+      AppLocale.select('ru');
+      addTearDown(() => AppLocale.select(null));
+      final raw = await tester.runAsync(
+        () => rootBundle.load(BundledFoodDataSource.assetPath),
+      );
+      final table = BundledFoodDataSource(_TestBundledAsset(raw!));
+      await _register(bundled: table, localOnly: true);
+      final gate = Completer<List<MealEntity>>();
+      _repository.offGate = gate.future;
+
+      await tester.pumpWidget(_app(locale: const Locale('ru')));
+      await tester.pumpAndSettle();
+      expect(table.isLoaded, isFalse);
+      await tester.enterText(find.byType(TextField).first, 'грибы');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.pump();
+
+      expect(_repository.offCalls, 1);
+      expect(_repository.fdcCalls, 0);
+      expect(gate.isCompleted, isFalse);
+      expect(_card('Белые грибы Hortex'), findsOneWidget);
+      expect(find.text('🍄'), findsNothing);
+      expect(find.byType(NoResultsWidget), findsNothing);
+
+      gate.complete([_meal('Грибы сушёные', MealSourceEntity.off)]);
+      await tester.pumpAndSettle();
+      expect(_card('Грибы сушёные'), findsOneWidget);
+      expect(_card('Белые грибы Hortex'), findsOneWidget);
+    });
+
+    testWidgets('one provider down: results without an outage banner', (
       tester,
     ) async {
       await _register();
@@ -308,13 +389,12 @@ void main() {
       await _search(tester, 'apple');
 
       expect(_card('Apple, raw'), findsOneWidget);
-      expect(find.byType(PartialResultsNotice), findsOneWidget);
-      expect(find.text(l10nEn.partialResultsNotice), findsOneWidget);
+      expect(find.bySemanticsIdentifier('search-partial-results-retry'), findsNothing);
     });
 
-    testWidgets(
-        'both providers down but saved foods match: the list, with the '
-        'partial notice and a Retry for both', (tester) async {
+    testWidgets('both providers down: saved foods remain usable', (
+      tester,
+    ) async {
       await _register();
       _customMeals.meals.add(
         MealDBO.fromMealEntity(_meal('Apple pie', MealSourceEntity.custom)),
@@ -325,30 +405,12 @@ void main() {
 
       await _search(tester, 'apple');
 
-      // One banner for every outage: the old "no online source answered"
-      // wording fired on an ordinary offline search once sources could be
-      // switched off, telling the user something failed when it had not.
       expect(_card('Apple pie'), findsOneWidget);
-      expect(find.text(l10nEn.partialResultsNotice), findsOneWidget);
+      expect(find.bySemanticsIdentifier('search-partial-results-retry'), findsNothing);
       expect(find.text(l10nEn.errorFetchingProductData), findsNothing);
-
-      // Both recover; the notice's Retry re-runs both searches.
-      _repository
-        ..offThrows = false
-        ..fdcThrows = false
-        ..offResults = [_meal('Apple juice', MealSourceEntity.off)]
-        ..fdcResults = [_meal('Apple, raw', MealSourceEntity.fdc)];
-      await tester.tap(
-        find.bySemanticsIdentifier('search-partial-results-retry'),
-      );
-      await tester.pumpAndSettle();
-
-      expect(_card('Apple juice'), findsOneWidget);
-      expect(_card('Apple, raw'), findsOneWidget);
-      expect(find.byType(PartialResultsNotice), findsNothing);
     });
 
-    testWidgets('one provider down, other empty: notice above no-results', (
+    testWidgets('one provider down, other empty: plain no-results', (
       tester,
     ) async {
       await _register();
@@ -356,13 +418,17 @@ void main() {
 
       await _search(tester, 'apple');
 
-      expect(find.byType(PartialResultsNotice), findsOneWidget);
+      expect(
+        find.bySemanticsIdentifier('search-partial-results-retry'),
+        findsNothing,
+      );
       expect(find.byType(NoResultsWidget), findsOneWidget);
     });
 
     testWidgets(
         'both providers down on a landscape phone: the error scrolls instead '
-        'of overflowing, and Retry stays reachable', (tester) async {
+      'of overflowing, and Retry stays reachable',
+      (tester) async {
       // 800 x 360 logical: a phone on its side, where the space left under
       // the search field, chips and header is shorter than the error.
       tester.view.physicalSize = const Size(2400, 1080);
@@ -381,8 +447,11 @@ void main() {
       tester.takeException();
       await _search(tester, 'apple');
 
-      expect(tester.takeException(), isNull,
-          reason: 'the error must not overflow the results area');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'the error must not overflow the results area',
+        );
       final retry = find.bySemanticsIdentifier('search-all-retry');
       await tester.scrollUntilVisible(
         retry,
@@ -396,7 +465,8 @@ void main() {
       await tester.tap(retry);
       await tester.pumpAndSettle();
       expect(_card('Apple, raw'), findsOneWidget);
-    });
+      },
+    );
 
     testWidgets('both providers down: an error with an identified Retry', (
       tester,
@@ -424,7 +494,10 @@ void main() {
 
       expect(_card('Apple juice'), findsOneWidget);
       expect(_card('Apple, raw'), findsOneWidget);
-      expect(find.byType(PartialResultsNotice), findsNothing);
+      expect(
+        find.bySemanticsIdentifier('search-partial-results-retry'),
+        findsNothing,
+      );
     });
 
     testWidgets('both providers answer empty: plain no-results, no notice', (
@@ -435,7 +508,10 @@ void main() {
       await _search(tester, 'apple');
 
       expect(find.byType(NoResultsWidget), findsOneWidget);
-      expect(find.byType(PartialResultsNotice), findsNothing);
+      expect(
+        find.bySemanticsIdentifier('search-partial-results-retry'),
+        findsNothing,
+      );
       expect(find.text(l10nEn.errorFetchingProductData), findsNothing);
     });
   });

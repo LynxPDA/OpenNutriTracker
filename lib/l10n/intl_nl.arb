@@ -396,7 +396,6 @@
   "noResultsScanBarcode": "Scan barcode",
   "noResultsCreateCustomFood": "Aangepast item maken",
   "noResultsSearchAll": "Alles doorzoeken",
-  "partialResultsNotice": "Eén gegevensbron heeft niet geantwoord. Sommige resultaten kunnen ontbreken.",
   "partialResultsAllSourcesDownNotice": "Geen online gegevensbronnen hebben geantwoord. Alleen opgeslagen items tonen.",
   "notAvailableLabel": "N/A",
   "nothingAddedLabel": "Niets toegevoegd",

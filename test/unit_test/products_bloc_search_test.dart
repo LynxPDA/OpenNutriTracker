@@ -21,6 +21,7 @@ class _FakeSearchProductsUseCase implements SearchProductsUseCase {
     String searchString, {
     bool skipRemote = false,
   }) {
+    if (skipRemote) return Future.value(_emptyResult);
     queries.add(searchString);
     final completer = Completer<SearchProductsResult>();
     calls.add(completer);
@@ -32,7 +33,7 @@ class _FakeSearchProductsUseCase implements SearchProductsUseCase {
     String searchString, {
     bool skipRemote = false,
     bool forResolution = false,
-  }) => searchOFFProductsByString(searchString);
+  }) => searchOFFProductsByString(searchString, skipRemote: skipRemote);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -149,8 +150,14 @@ void main() {
       // state must not linger (it renders as "no results").
       bloc.add(const SearchInputChangedEvent(searchString: 'banana'));
       await _settleDebounce();
-      expect(bloc.state, isA<ProductsLoadingState>(),
-          reason: 'empty results must blank to a spinner during the search');
+      expect(bloc.state, isA<ProductsLoadedState>());
+      final pending = bloc.state as ProductsLoadedState;
+      expect(pending.query, 'banana');
+      expect(
+        pending.remotePending,
+        isTrue,
+        reason: 'empty provisional results must still show a spinner',
+      );
 
       useCase.calls.last.complete(_emptyResult);
       await Future<void>.delayed(const Duration(milliseconds: 50));

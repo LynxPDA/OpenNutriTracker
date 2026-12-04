@@ -12,7 +12,6 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/navigation_predicates.dart';
 import 'package:opennutritracker/features/add_meal/data/repository/products_repository.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_item_card.dart';
-import 'package:opennutritracker/features/add_meal/presentation/widgets/partial_results_notice.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/add_meal/presentation/bloc/add_meal_bloc.dart';
@@ -538,7 +537,9 @@ class _AddMealScreenState extends State<AddMealScreen> {
     if (state is ProductsLoadingState) return true;
     if (query.trim().length < minQueryLength) return false;
     if (state is ProductsInitial) return true;
-    if (state is ProductsLoadedState) return state.query != query;
+    if (state is ProductsLoadedState) {
+      return state.query != query || state.remotePending;
+    }
     return false;
   }
 
@@ -580,86 +581,39 @@ class _AddMealScreenState extends State<AddMealScreen> {
                   return BlocBuilder<FoodBloc, FoodState>(
                     bloc: _foodBloc,
                     builder: (context, fs) {
-                      // Wait for BOTH sources (OFF and the Supabase backend)
-                      // before rendering the merged list — showing whichever
-                      // lands first would make results pop in and shift when
-                      // the second source arrives. A failed source counts as
-                      // answered so one outage doesn't block the other's
-                      // results, but it is tracked separately from a genuine
-                      // zero-result answer so the two never look the same.
-                      if (_productsPending(ps, query) ||
-                          _foodPending(fs, query)) {
-                        return _pendingSpinner;
-                      }
-                      // A provider timeout or rate limit doesn't fail the
-                      // bloc: the use case falls back to local matches and
-                      // flags the gap on the loaded state instead.
-                      final productsFailed = ps is ProductsFailedState ||
-                          (ps is ProductsLoadedState && ps.remoteSourceFailed);
-                      final foodFailed = fs is FoodFailedState ||
-                          (fs is FoodLoadedState && fs.remoteSourceFailed);
-                      final VoidCallback retryFailed =
-                          productsFailed && foodFailed
-                          ? _onAllSourcesRefreshButtonPressed
-                          : (productsFailed
-                                ? _onProductsRefreshButtonPressed
-                                : _onFoodRefreshButtonPressed);
-                      final products = ps is ProductsLoadedState
+                      final products =
+                          ps is ProductsLoadedState && ps.query == query
                           ? ps.products
                           : const <MealEntity>[];
-                      final foods = fs is FoodLoadedState
+                      final foods = fs is FoodLoadedState && fs.query == query
                           ? fs.food
                           : const <MealEntity>[];
                       final merged = mergeAndRankMeals(products, foods, query);
                       final imperial = ps is ProductsLoadedState
                           ? ps.usesImperialUnits
-                          : (fs is FoodLoadedState
-                                ? fs.usesImperialUnits
-                                : false);
+                          : (fs is FoodLoadedState && fs.usesImperialUnits);
                       if (merged.isEmpty) {
-                        if (ps is ProductsInitial && fs is FoodInitial) {
+                        if (_productsPending(ps, query) ||
+                            _foodPending(fs, query)) {
+                          return _pendingSpinner;
+                        }
+                        if (query.trim().length < minQueryLength) {
                           return const DefaultsResultsWidget();
                         }
+                        final productsFailed =
+                            ps is ProductsFailedState ||
+                            (ps is ProductsLoadedState &&
+                                ps.remoteSourceFailed);
+                        final foodFailed =
+                            fs is FoodFailedState ||
+                            (fs is FoodLoadedState && fs.remoteSourceFailed);
                         if (productsFailed && foodFailed) {
-                          // Scrollable for the same reason as the partial
-                          // branch below: on a landscape phone the space
-                          // left in this Expanded is shorter than the error,
-                          // which would overflow and push Retry off screen.
                           return SingleChildScrollView(
                             child: ErrorDialog(
-                              errorText:
-                                  S.of(context).errorFetchingProductData,
+                              errorText: S.of(context).errorFetchingProductData,
                               onRefreshPressed:
                                   _onAllSourcesRefreshButtonPressed,
                               retryIdentifier: 'search-all-retry',
-                            ),
-                          );
-                        }
-                        // Exactly one source failed: the other genuinely has
-                        // zero matches, so this is not a hard error, but it
-                        // is not a confirmed "no results" from both sources
-                        // either — say so instead of only offering the
-                        // scan/create actions a real zero-result state gets.
-                        if (productsFailed || foodFailed) {
-                          // SingleChildScrollView, not a plain Column: this
-                          // sits directly inside the Expanded above, and
-                          // NoResultsWidget alone already relies on its own
-                          // internal scroll view to stay overflow-safe on a
-                          // short viewport (see the landscape overflow this
-                          // screen hit in #165). Stacking a second widget on
-                          // top of it without that same protection would
-                          // reintroduce that overflow.
-                          return SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PartialResultsNotice(onRetry: retryFailed),
-                                NoResultsWidget(
-                                  onScanBarcode: _onBarcodeIconPressed,
-                                  onCreateCustomFood: () =>
-                                      _onCustomAddButtonPressed(imperial),
-                                ),
-                              ],
                             ),
                           );
                         }
@@ -669,14 +623,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                               _onCustomAddButtonPressed(imperial),
                         );
                       }
-                      return Column(
-                        children: [
-                          // Both down with local matches left: say nothing
-                          // online answered, not that one source is missing.
-                          if (productsFailed || foodFailed)
-                            PartialResultsNotice(onRetry: retryFailed),
-                          Expanded(
-                            child: Semantics(
+                      return Semantics(
                               identifier: 'add-meal-all-list',
                               container: true,
                               child: ListView.builder(
@@ -684,9 +631,6 @@ class _AddMealScreenState extends State<AddMealScreen> {
                                 itemBuilder: (context, index) =>
                                     _mealCard(merged[index], imperial),
                               ),
-                            ),
-                          ),
-                        ],
                       );
                     },
                   );
@@ -709,6 +653,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                 } else if (state is ProductsLoadingState) {
                   return _pendingSpinner;
                 } else if (state is ProductsLoadedState) {
+                  if (state.query != query) return _pendingSpinner;
                   if (state.products.isEmpty) {
                     return Flexible(
                       child: _productsPending(state, query)
@@ -767,6 +712,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                 } else if (state is FoodLoadingState) {
                   return _pendingSpinner;
                 } else if (state is FoodLoadedState) {
+                  if (state.query != query) return _pendingSpinner;
                   if (state.food.isEmpty) {
                     return Flexible(
                       child: _foodPending(state, query)
@@ -786,7 +732,8 @@ class _AddMealScreenState extends State<AddMealScreen> {
                       container: true,
                       child: ListView.builder(
                         itemCount:
-                          state.food.length + (state.remoteSourceEmpty ? 1 : 0),
+                            state.food.length +
+                            (state.remoteSourceEmpty ? 1 : 0),
                         itemBuilder: (context, index) {
                           if (index == state.food.length) {
                             return const NoResultsWidget();

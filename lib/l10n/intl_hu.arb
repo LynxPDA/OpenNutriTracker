@@ -1682,7 +1682,6 @@
       }
     }
   },
-  "partialResultsNotice": "Egy élelmiszer-forrás nem adott választ. Lehet, hogy néhány eredmény hiányzik.",
   "partialResultsAllSourcesDownNotice": "Egyetlen online élelmiszer-forrás sem válaszolt. Csak a mentett élelmiszerek jelennek meg.",
   "addMealSnapMealLabel": "Gyorsétkezés",
   "addMealDescribeLabel": "Leírás",

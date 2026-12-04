@@ -1288,7 +1288,6 @@
   "noResultsScanBarcode": "Сканировать штрихкод",
   "noResultsCreateCustomFood": "Создать свой продукт",
   "noResultsSearchAll": "Поиск везде",
-  "partialResultsNotice": "Один из источников данных не ответил. Некоторые результаты могут отсутствовать.",
   "partialResultsAllSourcesDownNotice": "Ни один онлайн источник данных не ответил. Показаны только сохраненные продукты.",
   "onboardingAdultEquationNotice": "Цели калорий рассчитаны с помощью уравнений для взрослых. В возрасте до 19, проконсультируйтесь с врачом или диетологом.",
   "onboardingBlockedActivitySnack": "Выберите уровень вашей активности, чтобы продолжить",

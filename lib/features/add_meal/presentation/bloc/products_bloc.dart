@@ -41,24 +41,15 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       (event, emit) => _loadProducts(event.searchString, emit),
       transformer: debounceRestartable(searchDebounceDuration),
     );
-    // Retry re-runs the last query through the normal path, so the result
-    // carries the unit preference and provider-failure flag like any other
-    // search. Blank to the spinner first: Retry needs visible feedback even
-    // when the failed results are still on screen.
-    on<RefreshProductsEvent>((event, emit) async {
-      if (_searchString.trim().length >= minQueryLength) {
-        emit(ProductsLoadingState());
-      }
-      await _loadProducts(_searchString, emit, force: true);
-    });
+    on<RefreshProductsEvent>(
+      (event, emit) => _loadProducts(_searchString, emit, force: true),
+    );
   }
 
   /// Shared search routine for the immediate and debounced events.
   ///
-  /// [force] runs even when the query is unchanged — set on the immediate
-  /// path so an explicit submit always re-queries the remote source. A
-  /// fresh search keeps any existing results on screen rather than
-  /// blanking to a spinner, so typing doesn't flicker.
+  /// [force] runs even when the query is unchanged. Local matches remain
+  /// usable while the online phase completes.
   Future<void> _loadProducts(
     String searchString,
     Emitter<ProductsState> emit, {
@@ -78,27 +69,39 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       if (state is! ProductsInitial) emit(ProductsInitial());
       return;
     }
-    // Skip when this exact query's results are already on screen.
-    if (!force && searchString == _completedQuery) {
+    // Skip when this exact query's results are already on screen. The
+    // last check matters when the field went "apple" -> "appl" -> "apple":
+    // the first query is still remembered as completed, but "appl" has
+    // since superseded those results.
+    if (!force &&
+        searchString == _completedQuery &&
+        searchString == _searchString) {
       return;
     }
     // Bumped only for a run that actually searches: a skipped duplicate
     // must not orphan the in-flight run it deferred to.
     final run = ++_generation;
     _searchString = searchString;
-    // The no-blank rule keeps existing results visible while a refinement
-    // is in flight — but only when there are results to keep. An empty
-    // list would render as a premature "no results", so blank to the
-    // spinner instead.
-    final current = state;
-    if (current is! ProductsLoadedState || current.products.isEmpty) {
+    // A previous query must not remain selectable during this search.
       emit(ProductsLoadingState());
-    }
     try {
+      final config = await _getConfigUsecase.getConfig();
+      final local = await _searchProductUseCase.searchOFFProductsByString(
+        searchString,
+        skipRemote: true,
+      );
+      if (emit.isDone || run != _generation) return;
+      emit(
+        ProductsLoadedState(
+          products: local.meals,
+          usesImperialUnits: config.usesImperialFoodUnits,
+          query: searchString,
+          remotePending: true,
+        ),
+      );
       final result = await _searchProductUseCase.searchOFFProductsByString(
         searchString,
       );
-      final config = await _getConfigUsecase.getConfig();
       // Cancelled by a newer debounced event while awaiting: the emit below
       // would be a no-op, so this run must not register as completed. A
       // newer run of another event type (submit, Retry, typing) is not
@@ -113,12 +116,26 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
           query: searchString,
         ),
       );
-      _completedQuery = searchString;
+      _completedQuery = result.remoteSourceFailed ? null : searchString;
     } catch (error) {
-      if (run != _generation) return;
+      if (emit.isDone || run != _generation) return;
       log.severe(error);
       _completedQuery = null;
-      if (!emit.isDone) emit(ProductsFailedState());
+      final current = state;
+      if (current is ProductsLoadedState &&
+          current.remotePending &&
+          current.products.isNotEmpty) {
+        emit(
+          ProductsLoadedState(
+            products: current.products,
+            usesImperialUnits: current.usesImperialUnits,
+            query: searchString,
+            remoteSourceFailed: true,
+          ),
+        );
+      } else {
+        emit(ProductsFailedState());
+      }
     }
   }
 }
